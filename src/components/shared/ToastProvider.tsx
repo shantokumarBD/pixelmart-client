@@ -102,7 +102,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         dismissToast(id);
       }, 4000);
     },
-    [dismissToast]
+    [dismissToast],
   );
 
   return (
@@ -120,7 +120,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={toast.id}
               role={style.role}
-              className="pointer-events-auto w-full bg-snow border border-fog rounded-card shadow-[0_12px_32px_-12px_rgba(11,18,32,0.16)] overflow-hidden"
+              className="pointer-events-auto w-full bg-snow border border-fog rounded-thumb shadow-[0_12px_32px_-12px_rgba(11,18,32,0.16)] overflow-hidden"
             >
               <div className="p-3.5 flex items-center gap-3">
                 <span
@@ -151,7 +151,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               </div>
 
               <div className="h-1 w-full bg-chalk">
-                <div className={`h-full w-full ${style.barClass}`} />
+                <div
+                  className={`h-full w-full origin-right ${style.barClass}`}
+                  style={{ animation: "toast-shrink 4s linear forwards" }}
+                />
               </div>
             </div>
           );
