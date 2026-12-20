@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope, Sora } from "next/font/google";
 import "./globals.css";
+import { ToastProvider } from "@/components/shared/ToastProvider";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -16,7 +17,8 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: "PixelMart — Digital Product Marketplace",
-  description: "Discover, purchase, and securely download digital creative assets.",
+  description:
+    "Discover, purchase, and securely download digital creative assets.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -25,8 +27,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${sora.variable} ${manrope.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-chalk text-midnight font-body">
-        {children}
+      <body className="bg-chalk text-midnight font-body antialiased selection:bg-volt selection:text-midnight">
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );
