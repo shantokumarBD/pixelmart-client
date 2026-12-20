@@ -10,6 +10,7 @@ const serverEnvSchema = z.object({
   JWT_SECRET: z
     .string()
     .min(32, "JWT_SECRET must be at least 32 characters"),
+  IMGBB_API_KEY: z.string().min(1, "IMGBB_API_KEY is required"),
 });
 
 const parsed = serverEnvSchema.safeParse(process.env);
@@ -21,5 +22,5 @@ if (!parsed.success) {
   throw new Error(`Invalid server environment variables:\n${messages.join("\n")}`);
 }
 
+export const serverEnv = parsed.data;
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
-export const serverEnv: ServerEnv = parsed.data;
