@@ -2,6 +2,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { ROUTES } from "@/constants/domain";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 function PixelMartLogo() {
   return (
@@ -9,15 +16,26 @@ function PixelMartLogo() {
       href={ROUTES.home}
       className="inline-flex items-center gap-2.5 rounded-pill pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt"
     >
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <svg
+        width="26"
+        height="26"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+      >
         <rect x="0" y="0" width="8" height="8" fill="#FFFFFF" />
         <rect x="8" y="0" width="8" height="8" fill="#FFFFFF" />
         <path d="M16 0H20C22.2091 0 24 1.79086 24 4V8H16V0Z" fill="#C8F23D" />
         <rect x="0" y="8" width="8" height="8" fill="#FFFFFF" />
-        <path d="M16 8H24V12C24 14.2091 22.2091 16 20 16H16V8Z" fill="#FFFFFF" />
+        <path
+          d="M16 8H24V12C24 14.2091 22.2091 16 20 16H16V8Z"
+          fill="#FFFFFF"
+        />
         <rect x="0" y="16" width="8" height="8" fill="#FFFFFF" />
       </svg>
-      <span className="font-h3 text-h3 text-snow tracking-tight">PixelMart</span>
+      <span className="font-h3 text-h3 text-snow tracking-tight">
+        PixelMart
+      </span>
     </Link>
   );
 }
@@ -57,7 +75,8 @@ export default function LoginPage() {
               Welcome back to PixelMart.
             </h1>
             <p className="font-body text-body text-fog">
-              Log in to manage your library, track creator sales, and download digital assets.
+              Log in to manage your library, track creator sales, and download
+              digital assets.
             </p>
           </div>
 
@@ -94,24 +113,26 @@ export default function LoginPage() {
         aria-label="Login form"
         className="lg:col-span-6 bg-chalk flex items-center justify-center p-6 sm:p-10"
       >
-        <div className="w-full max-w-[440px] bg-snow border border-fog rounded-card p-6 sm:p-8 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex flex-col gap-5">
-          <div className="flex flex-col gap-1.5">
-            <h2 className="font-h2 text-h2 text-midnight">Log in</h2>
-            <p className="font-body text-body-sm text-slate">
+        <Card className="w-full max-w-[440px] sm:[--card-spacing:--spacing(8)]">
+          <CardHeader>
+            <CardTitle>Log in</CardTitle>
+            <CardDescription>
               Enter your email and password to continue.
-            </p>
-          </div>
+            </CardDescription>
+          </CardHeader>
 
-          <Suspense
-            fallback={
-              <p className="font-body text-body-sm text-slate py-6 text-center">
-                Loading login form...
-              </p>
-            }
-          >
-            <LoginForm />
-          </Suspense>
-        </div>
+          <CardContent>
+            <Suspense
+              fallback={
+                <p className="font-body text-body-sm text-slate py-6 text-center">
+                  Loading login form...
+                </p>
+              }
+            >
+              <LoginForm />
+            </Suspense>
+          </CardContent>
+        </Card>
       </section>
     </main>
   );

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { CheckCircle2, Circle, Eye, EyeOff } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 interface PasswordInputProps {
   id: string;
@@ -50,12 +52,10 @@ export function PasswordInput({
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="font-label text-label-md text-midnight">
-        {label}
-      </label>
+      <Label htmlFor={id}>{label}</Label>
 
       <div className="relative flex items-center">
-        <input
+        <Input
           id={id}
           name={name}
           type={showPassword ? "text" : "password"}
@@ -63,15 +63,11 @@ export function PasswordInput({
           required={required}
           disabled={disabled}
           placeholder={placeholder}
-          aria-invalid={error ? "true" : "false"}
+          aria-invalid={error ? true : undefined}
           onChange={
             showStrength ? (e) => setTypedPassword(e.target.value) : undefined
           }
-          className={`w-full h-12 pl-4 pr-12 rounded-input bg-snow border text-body-sm text-midnight placeholder:text-slate focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-snow disabled:opacity-60 ${
-            error
-              ? "border-error focus-visible:ring-error"
-              : "border-fog focus:border-iris focus-visible:ring-iris"
-          }`}
+          className="pr-12"
         />
 
         <button
