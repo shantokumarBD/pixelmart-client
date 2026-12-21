@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope, Sora } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/shared/ToastProvider";
+import { clientEnv } from "@/lib/env";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -16,9 +17,26 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "PixelMart — Digital Product Marketplace",
+  metadataBase: new URL(clientEnv.NEXT_PUBLIC_APP_URL),
+  title: {
+    default: "PixelMart — Digital Product Marketplace",
+    template: "%s | PixelMart",
+  },
   description:
-    "Discover, purchase, and securely download digital creative assets.",
+    "Discover, purchase, and securely download UI kits, website templates, source code, illustrations, and digital craft.",
+  openGraph: {
+    type: "website",
+    siteName: "PixelMart",
+    title: "PixelMart — Digital Product Marketplace",
+    description:
+      "Discover, purchase, and securely download UI kits, website templates, source code, illustrations, and digital craft.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PixelMart — Digital Product Marketplace",
+    description:
+      "Discover, purchase, and securely download digital creative assets.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

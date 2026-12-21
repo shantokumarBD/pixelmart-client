@@ -8,6 +8,7 @@
   --color-midnight: #0B1220;
   --color-slate: #5B6578;
   --color-volt: #C8F23D;
+  --color-on-volt: #0B1220;
   --color-volt-deep: #5E7A00;
   --color-iris: #4A44E8;
   --color-fog: #E3E6DD;
@@ -31,11 +32,20 @@
   --radius-input: 12px;
   --radius-thumb: 16px;
   --radius-card: 24px;
+  --radius-pill: 9999px;
 
   --font-display: var(--font-sora), sans-serif;
+  --font-h1: var(--font-sora), sans-serif;
+  --font-h2: var(--font-sora), sans-serif;
+  --font-h3: var(--font-sora), sans-serif;
+  --font-h4: var(--font-sora), sans-serif;
+  --font-eyebrow: var(--font-sora), sans-serif;
+  --font-heading: var(--font-sora), sans-serif;
   --font-body: var(--font-manrope), sans-serif;
   --font-sans: var(--font-manrope), sans-serif;
-  --font-heading: var(--font-sora), sans-serif;
+  --font-caption: var(--font-manrope), sans-serif;
+  --font-price: var(--font-manrope), sans-serif;
+  --font-label: var(--font-manrope), sans-serif;
 
   --text-display: 64px;
   --text-display--line-height: 68px;
@@ -44,16 +54,35 @@
   --text-h1: 44px;
   --text-h1--line-height: 48px;
   --text-h1--letter-spacing: -0.88px;
+  --text-h1--font-weight: 700;
   --text-h2: 32px;
   --text-h2--line-height: 38px;
   --text-h2--letter-spacing: -0.48px;
+  --text-h2--font-weight: 700;
   --text-h3: 22px;
   --text-h3--line-height: 28px;
+  --text-h3--font-weight: 600;
   --text-h4: 18px;
   --text-h4--line-height: 24px;
+  --text-h4--font-weight: 600;
   --text-eyebrow: 12px;
   --text-eyebrow--line-height: 16px;
   --text-eyebrow--letter-spacing: 0.96px;
+  --text-eyebrow--font-weight: 600;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 22px;
+  --text-caption: 12px;
+  --text-caption--line-height: 18px;
+  --text-caption--font-weight: 500;
+  --text-label-lg: 16px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 14px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--font-weight: 600;
   --text-price-lg: 32px;
   --text-price-lg--line-height: 36px;
   --text-price-md: 18px;
@@ -159,6 +188,18 @@
   h4 {
     @apply font-display;
   }
+}
+
+@utility duration-micro {
+  transition-duration: 150ms;
+}
+
+@utility duration-standard {
+  transition-duration: 250ms;
+}
+
+@utility duration-expressive {
+  transition-duration: 450ms;
 }
 
 .pixel-corner {

@@ -56,7 +56,7 @@ export const MAX_IMAGE_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export const ROUTES = {
   home: "/",
-  explore: "/explore",
+  explore:"/explore-products",
   productDetails: (slug: string) => `/products/${slug}`,
   sellerProfile: (id: string) => `/sellers/${id}`,
   becomeSeller: "/become-seller",

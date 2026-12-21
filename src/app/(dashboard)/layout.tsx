@@ -1,7 +1,15 @@
 import { Suspense, type ReactNode } from "react";
-import { DashboardShell, type DashboardUser } from "@/components/dashboard/DashboardShell";
+import type { Metadata } from "next";
+import {
+  DashboardShell,
+  type DashboardUser,
+} from "@/components/dashboard/DashboardShell";
 import { ROUTES, type UserRole } from "@/constants/domain";
 import { requireAuth } from "@/lib/auth/session";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 function normalizeRole(role?: string | null): UserRole {
   if (role === "ADMIN" || role === "SELLER") return role;

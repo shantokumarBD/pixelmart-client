@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import {
   updateAdminUserRoleAction,
@@ -15,11 +14,11 @@ import {
   RoleBadge,
 } from "@/components/dashboard/ManageUserModal";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
-import { useToast } from "@/components/shared/ToastProvider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { UserRole, UserStatus } from "@/constants/domain";
+import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { formatDate } from "@/lib/format";
 
 interface AdminUsersViewProps {
@@ -27,15 +26,13 @@ interface AdminUsersViewProps {
 }
 
 export function AdminUsersView({ initialUsers }: AdminUsersViewProps) {
-  const router = useRouter();
-  const { showToast } = useToast();
+  const { isSubmitting, runAction } = useAsyncAction();
 
   const [users, setUsers] = useState<AdminUserItem[]>(initialUsers);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<"ALL" | UserRole>("ALL");
   const [statusFilter, setStatusFilter] = useState<"ALL" | UserStatus>("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const activeAdminCount = useMemo(
     () =>
@@ -65,63 +62,37 @@ export function AdminUsersView({ initialUsers }: AdminUsersViewProps) {
     setUsers((prev) =>
       prev.map((item) => (item._id === updated._id ? updated : item))
     );
-    router.refresh();
   }
 
   async function handleSaveRole(nextRole: UserRole) {
-    if (!selectedUser || isSubmitting || nextRole === selectedUser.role) {
-      return;
-    }
+    if (!selectedUser || nextRole === selectedUser.role) return;
 
-    setIsSubmitting(true);
-    const result = await updateAdminUserRoleAction(selectedUser._id, nextRole);
-    setIsSubmitting(false);
-
-    if (!result.success) {
-      showToast({
-        title: "Role update failed",
-        description: result.message,
-        tone: "error",
-      });
-      return;
-    }
-
-    applyUpdatedUser(result.data);
-    showToast({
-      title: "Role updated",
-      description: `${selectedUser.name} is now ${result.data.role}.`,
-      tone: "success",
-    });
+    await runAction(
+      () => updateAdminUserRoleAction(selectedUser._id, nextRole),
+      {
+        successTitle: "Role updated",
+        errorTitle: "Role update failed",
+        onSuccess: applyUpdatedUser,
+      }
+    );
   }
 
   async function handleToggleStatus() {
-    if (!selectedUser || isSubmitting) return;
+    if (!selectedUser) return;
 
     const nextStatus: UserStatus =
       selectedUser.status === "ACTIVE" ? "BLOCKED" : "ACTIVE";
 
-    setIsSubmitting(true);
-    const result = await updateAdminUserStatusAction(
-      selectedUser._id,
-      nextStatus
+    await runAction(
+      () => updateAdminUserStatusAction(selectedUser._id, nextStatus),
+      {
+        successTitle:
+          nextStatus === "BLOCKED" ? "User blocked" : "User unblocked",
+        errorTitle: "Status update failed",
+        tone: nextStatus === "BLOCKED" ? "info" : "success",
+        onSuccess: applyUpdatedUser,
+      }
     );
-    setIsSubmitting(false);
-
-    if (!result.success) {
-      showToast({
-        title: "Status update failed",
-        description: result.message,
-        tone: "error",
-      });
-      return;
-    }
-
-    applyUpdatedUser(result.data);
-    showToast({
-      title: nextStatus === "BLOCKED" ? "User blocked" : "User unblocked",
-      description: result.message,
-      tone: nextStatus === "BLOCKED" ? "info" : "success",
-    });
   }
 
   const columns: DataTableColumn<AdminUserItem>[] = [
@@ -196,7 +167,6 @@ export function AdminUsersView({ initialUsers }: AdminUsersViewProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Toolbar */}
       <Card className="p-4 gap-3 flex-col lg:flex-row lg:items-center lg:justify-between shadow-[0_8px_24px_-12px_rgba(11,18,32,0.08)]">
         <div className="flex flex-wrap items-center gap-3 flex-1">
           <div className="relative flex items-center w-full sm:w-72">
@@ -247,7 +217,6 @@ export function AdminUsersView({ initialUsers }: AdminUsersViewProps) {
         </span>
       </Card>
 
-      {/* Full-Width Users Table */}
       <DataTable
         rows={filteredUsers}
         columns={columns}

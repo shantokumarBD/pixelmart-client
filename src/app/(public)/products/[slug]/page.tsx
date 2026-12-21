@@ -1,7 +1,41 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetailView } from "@/components/products/ProductDetailView";
 import { fetchProductBySlug } from "@/lib/api/catalog";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await fetchProductBySlug(slug);
+
+  if (!product) {
+    return {
+      title: "Product not found",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  return {
+    title: product.title,
+    description: product.shortDescription,
+    openGraph: {
+      title: product.title,
+      description: product.shortDescription,
+      type: "website",
+      images: product.thumbnailUrl ? [{ url: product.thumbnailUrl }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: product.title,
+      description: product.shortDescription,
+      images: product.thumbnailUrl ? [product.thumbnailUrl] : undefined,
+    },
+  };
+}
 
 async function ProductDetailLoader({
   paramsPromise,
