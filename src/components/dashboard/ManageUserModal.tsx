@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Ban,
   CheckCircle2,
@@ -12,7 +12,11 @@ import {
 } from "lucide-react";
 import type { AdminUserItem } from "@/actions/adminUsers";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import { USER_ROLES, type UserRole } from "@/constants/domain";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { formatDate } from "@/lib/format";
 
 export function getUserInitials(name: string): string {
@@ -67,29 +71,20 @@ export function ManageUserModal({
 }: ManageUserModalProps) {
   const [draftRole, setDraftRole] = useState<UserRole>(user.role);
 
-  useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    }
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  useEscapeKey(true, onClose);
 
   return (
     <div
       onClick={onClose}
       className="fixed inset-0 z-50 bg-midnight/50 flex items-center justify-center p-4"
     >
-      <div
+      <Card
         role="dialog"
         aria-modal="true"
         aria-labelledby="manage-user-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-snow border border-fog rounded-card shadow-[0_24px_48px_-12px_rgba(11,18,32,0.28)] flex flex-col overflow-hidden max-h-[90vh]"
+        className="w-full max-w-md p-0 gap-0 shadow-[0_24px_48px_-12px_rgba(11,18,32,0.28)] max-h-[90vh]"
       >
-        {/* Header */}
         <div className="p-6 border-b border-fog flex items-start justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
             <span className="w-11 h-11 rounded-full bg-lilac border border-fog text-midnight text-sm font-semibold inline-flex items-center justify-center shrink-0">
@@ -110,17 +105,18 @@ export function ManageUserModal({
             </div>
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon-sm"
             aria-label="Close modal"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-chalk border border-fog text-midnight hover:bg-fog inline-flex items-center justify-center shrink-0 cursor-pointer"
+            className="bg-chalk hover:bg-fog"
           >
             <X size={18} strokeWidth={1.75} aria-hidden="true" />
-          </button>
+          </Button>
         </div>
 
-        {/* Body */}
         <div className="p-6 flex flex-col gap-5 overflow-y-auto">
           {isLastAdmin ? (
             <div className="bg-midnight text-snow rounded-input p-3.5 flex items-start gap-2.5">
@@ -161,12 +157,12 @@ export function ManageUserModal({
           ) : null}
 
           <div className="flex flex-col gap-2">
-            <label
+            <Label
               htmlFor="manage-user-role"
               className="font-heading text-eyebrow uppercase text-slate"
             >
               Change Role
-            </label>
+            </Label>
             <div className="flex items-center gap-2">
               <select
                 id="manage-user-role"
@@ -181,45 +177,45 @@ export function ManageUserModal({
                   </option>
                 ))}
               </select>
-              <button
+              <Button
                 type="button"
+                size="sm"
                 disabled={
                   isSubmitting || isLastAdmin || draftRole === user.role
                 }
                 onClick={() => onSaveRole(draftRole)}
-                className="h-10 px-4 rounded-full bg-volt text-midnight text-xs font-semibold hover:brightness-95 disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
               >
                 Save Role
-              </button>
+              </Button>
             </div>
           </div>
         </div>
 
-        {/* Footer */}
         <div className="p-6 border-t border-fog bg-chalk/60">
           {user.status === "ACTIVE" ? (
-            <button
+            <Button
               type="button"
+              variant="outline"
               disabled={isSubmitting || isLastAdmin}
               onClick={onToggleStatus}
-              className="w-full h-11 px-5 rounded-full bg-snow border border-error text-error hover:bg-error-tint text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
+              className="w-full border-error text-error hover:border-error hover:bg-error-tint"
             >
               <Ban size={17} strokeWidth={1.75} aria-hidden="true" />
               <span>{isSubmitting ? "Updating..." : "Block User"}</span>
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
               type="button"
               disabled={isSubmitting}
               onClick={onToggleStatus}
-              className="w-full h-11 px-5 rounded-full bg-volt text-midnight hover:brightness-95 text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-45 cursor-pointer"
+              className="w-full"
             >
               <CheckCircle2 size={17} strokeWidth={1.75} aria-hidden="true" />
               <span>{isSubmitting ? "Updating..." : "Unblock User"}</span>
-            </button>
+            </Button>
           )}
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

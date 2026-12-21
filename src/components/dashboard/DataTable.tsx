@@ -12,6 +12,9 @@ import {
   PackageOpen,
   Search,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 export interface DataTableColumn<T> {
   key: string;
@@ -92,7 +95,7 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="bg-snow border border-fog rounded-card shadow-[0_1px_2px_rgba(11,18,32,0.06)] overflow-hidden">
+    <Card className="p-0 gap-0">
       {/* Toolbar */}
       {hasToolbar ? (
         <div className="p-4 sm:p-6 border-b border-fog flex flex-wrap items-center justify-between gap-4">
@@ -105,35 +108,36 @@ export function DataTable<T>({
                   className="absolute left-3.5 text-slate pointer-events-none"
                   aria-hidden="true"
                 />
-                <input
+                <Input
                   type="search"
                   value={searchValue ?? ""}
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder={searchPlaceholder}
                   aria-label={searchPlaceholder}
-                  className="w-full h-11 pl-10 pr-4 rounded-input bg-chalk border border-fog text-sm text-midnight placeholder:text-slate focus:outline-none focus-visible:ring-2 focus-visible:ring-iris"
+                  className="h-11 pl-10 bg-chalk"
                 />
               </div>
             ) : null}
 
             {filterChips && filterChips.length > 0 && onFilterChange ? (
-              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Status filters">
+              <div
+                className="flex flex-wrap items-center gap-2"
+                role="group"
+                aria-label="Status filters"
+              >
                 {filterChips.map((chip) => {
                   const isActive = activeFilter === chip.value;
                   return (
-                    <button
+                    <Button
                       key={chip.value}
                       type="button"
+                      variant={isActive ? "default" : "outline"}
+                      size="sm"
                       onClick={() => onFilterChange(chip.value)}
-                      className={`h-9 px-3.5 rounded-full text-xs font-semibold transition-colors duration-micro cursor-pointer ${
-                        isActive
-                          ? "bg-volt text-midnight"
-                          : "bg-chalk border border-fog text-midnight hover:bg-fog"
-                      }`}
                     >
                       {chip.label}
                       {typeof chip.count === "number" ? ` (${chip.count})` : ""}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -205,12 +209,26 @@ export function DataTable<T>({
                             <span>{col.header}</span>
                             {isSorted ? (
                               sortDir === "asc" ? (
-                                <ArrowUp size={14} strokeWidth={2} className="text-iris" aria-hidden="true" />
+                                <ArrowUp
+                                  size={14}
+                                  strokeWidth={2}
+                                  className="text-iris"
+                                  aria-hidden="true"
+                                />
                               ) : (
-                                <ArrowDown size={14} strokeWidth={2} className="text-iris" aria-hidden="true" />
+                                <ArrowDown
+                                  size={14}
+                                  strokeWidth={2}
+                                  className="text-iris"
+                                  aria-hidden="true"
+                                />
                               )
                             ) : (
-                              <ChevronsUpDown size={14} strokeWidth={1.75} aria-hidden="true" />
+                              <ChevronsUpDown
+                                size={14}
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
                             )}
                           </button>
                         ) : (
@@ -235,8 +253,14 @@ export function DataTable<T>({
                       columns={columns}
                       colSpan={colSpan}
                       isExpanded={isExpanded}
-                      onToggleExpand={renderExpandedRow ? () => toggleExpand(id) : undefined}
-                      expandedContent={isExpanded && renderExpandedRow ? renderExpandedRow(row) : null}
+                      onToggleExpand={
+                        renderExpandedRow ? () => toggleExpand(id) : undefined
+                      }
+                      expandedContent={
+                        isExpanded && renderExpandedRow
+                          ? renderExpandedRow(row)
+                          : null
+                      }
                     />
                   );
                 })}
@@ -257,7 +281,10 @@ export function DataTable<T>({
                   className="bg-chalk/50 border border-fog rounded-thumb p-4 flex flex-col gap-2.5"
                 >
                   {columns.map((col) => (
-                    <div key={col.key} className="flex items-center justify-between gap-3">
+                    <div
+                      key={col.key}
+                      className="flex items-center justify-between gap-3"
+                    >
                       <span className="text-xs font-medium text-slate">
                         {col.header}
                       </span>
@@ -283,33 +310,35 @@ export function DataTable<T>({
           </span>
 
           <nav aria-label="Pagination" className="inline-flex items-center gap-1.5">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               disabled={pagination.page <= 1}
               onClick={() => pagination.onPageChange(pagination.page - 1)}
-              className="inline-flex items-center gap-1 h-9 px-3 rounded-full border border-fog bg-snow text-midnight text-xs font-semibold hover:bg-chalk disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
             >
               <ChevronLeft size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>Previous</span>
-            </button>
+            </Button>
 
             <span className="px-2.5 text-xs font-semibold text-midnight tabular-nums">
               {pagination.page} / {pagination.totalPages}
             </span>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               disabled={pagination.page >= pagination.totalPages}
               onClick={() => pagination.onPageChange(pagination.page + 1)}
-              className="inline-flex items-center gap-1 h-9 px-3 rounded-full border border-fog bg-snow text-midnight text-xs font-semibold hover:bg-chalk disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
             >
               <span>Next</span>
               <ChevronRight size={15} strokeWidth={1.75} aria-hidden="true" />
-            </button>
+            </Button>
           </nav>
         </div>
       ) : null}
-    </div>
+    </Card>
   );
 }
 
@@ -337,19 +366,21 @@ function RowGroup<T>({
       <tr className="hover:bg-chalk transition-colors duration-micro">
         {onToggleExpand ? (
           <td className="py-4 pl-6 pr-2">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-sm"
               onClick={onToggleExpand}
               aria-expanded={isExpanded}
               aria-label={isExpanded ? `Collapse row ${id}` : `Expand row ${id}`}
-              className="w-8 h-8 rounded-full bg-chalk text-midnight hover:bg-fog inline-flex items-center justify-center cursor-pointer"
+              className="size-8 bg-chalk hover:bg-fog"
             >
               {isExpanded ? (
                 <ChevronUp size={17} strokeWidth={1.75} aria-hidden="true" />
               ) : (
                 <ChevronDown size={17} strokeWidth={1.75} aria-hidden="true" />
               )}
-            </button>
+            </Button>
           </td>
         ) : null}
 

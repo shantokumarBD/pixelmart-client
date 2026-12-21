@@ -16,6 +16,9 @@ import {
 } from "@/components/dashboard/ManageUserModal";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { useToast } from "@/components/shared/ToastProvider";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import type { UserRole, UserStatus } from "@/constants/domain";
 import { formatDate } from "@/lib/format";
 
@@ -172,13 +175,15 @@ export function AdminUsersView({ initialUsers }: AdminUsersViewProps) {
       header: "Action",
       align: "right",
       cell: (row) => (
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={() => setSelectedId(row._id)}
-          className="h-9 px-4 rounded-full bg-snow border border-fog text-midnight hover:bg-volt hover:border-volt text-xs font-semibold transition-colors duration-micro cursor-pointer"
+          className="hover:bg-volt hover:border-volt"
         >
           Manage
-        </button>
+        </Button>
       ),
     },
   ];
@@ -192,10 +197,7 @@ export function AdminUsersView({ initialUsers }: AdminUsersViewProps) {
   return (
     <div className="flex flex-col gap-6">
       {/* Toolbar */}
-      <section
-        aria-label="User filters"
-        className="bg-snow border border-fog rounded-card p-4 shadow-[0_8px_24px_-12px_rgba(11,18,32,0.08)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3"
-      >
+      <Card className="p-4 gap-3 flex-col lg:flex-row lg:items-center lg:justify-between shadow-[0_8px_24px_-12px_rgba(11,18,32,0.08)]">
         <div className="flex flex-wrap items-center gap-3 flex-1">
           <div className="relative flex items-center w-full sm:w-72">
             <Search
@@ -204,13 +206,13 @@ export function AdminUsersView({ initialUsers }: AdminUsersViewProps) {
               className="text-slate absolute left-3.5 pointer-events-none"
               aria-hidden="true"
             />
-            <input
+            <Input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search users by name or email"
               placeholder="Search by name or email..."
-              className="w-full h-11 pl-10 pr-4 rounded-input bg-chalk border border-fog text-sm text-midnight placeholder:text-slate focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris"
+              className="h-11 pl-10 bg-chalk"
             />
           </div>
 
@@ -243,7 +245,7 @@ export function AdminUsersView({ initialUsers }: AdminUsersViewProps) {
         <span className="inline-flex items-center self-start lg:self-auto h-8 px-3.5 rounded-full bg-chalk border border-fog text-xs font-medium text-slate tabular-nums shrink-0">
           {filteredUsers.length} of {users.length} shown
         </span>
-      </section>
+      </Card>
 
       {/* Full-Width Users Table */}
       <DataTable
@@ -282,13 +284,15 @@ export function AdminUsersView({ initialUsers }: AdminUsersViewProps) {
               </span>
             </div>
 
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => setSelectedId(row._id)}
-              className="w-full min-h-[42px] rounded-full bg-midnight text-snow text-xs font-semibold cursor-pointer"
+              className="w-full"
             >
               Manage User
-            </button>
+            </Button>
           </article>
         )}
       />
