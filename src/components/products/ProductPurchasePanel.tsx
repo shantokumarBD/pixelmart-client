@@ -1,0 +1,225 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  Infinity as InfinityIcon,
+  ShieldCheck,
+  ShoppingBag,
+  Star,
+  User,
+  Zap,
+} from "lucide-react";
+import { useToast } from "@/components/shared/ToastProvider";
+import { Button } from "@/components/ui/button";
+import { ROUTES } from "@/constants/domain";
+import type { ProductDetail } from "@/lib/api/catalog";
+import { authClient } from "@/lib/auth/auth-client";
+import { formatDate, formatFileSize, formatPaisa } from "@/lib/format";
+
+export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
+  const router = useRouter();
+  const { showToast } = useToast();
+  const { data: session } = authClient.useSession();
+
+  const hasDiscount =
+    product.discountPrice !== null && product.discountPrice < product.price;
+  const effectivePrice = hasDiscount
+    ? (product.discountPrice as number)
+    : product.price;
+  const discountPercent = hasDiscount
+    ? Math.round(((product.price - effectivePrice) / product.price) * 100)
+    : 0;
+
+  const isOwnProduct = session?.user?.id === product.sellerId;
+
+  function handleAction(action: "buy" | "cart") {
+    if (!session?.user) {
+      const returnUrl = `/products/${product.slug}`;
+      router.push(`${ROUTES.login}?callbackUrl=${encodeURIComponent(returnUrl)}`);
+      return;
+    }
+
+    if (isOwnProduct) {
+      showToast({
+        title: "Your own product",
+        description: "You cannot purchase your own product.",
+        tone: "warning",
+      });
+      return;
+    }
+
+    showToast({
+      title: action === "buy" ? "Checkout ready in F6" : "Cart ready in F5",
+      description: `${product.title} · ${formatPaisa(effectivePrice)}`,
+      tone: "info",
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      {/* Main Purchase Snow Card */}
+      <div className="bg-snow border border-fog rounded-card p-6 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex flex-col gap-5">
+        <div className="flex flex-col gap-2.5">
+          <span className="self-start inline-flex items-center h-7 px-3 rounded-full bg-lilac border border-fog font-label text-label-sm text-midnight">
+            {product.categoryName}
+          </span>
+          <h1 className="font-h2 text-h2 text-midnight">{product.title}</h1>
+
+          <div className="flex items-center gap-2">
+            <Star
+              size={17}
+              strokeWidth={1.75}
+              className="text-amber fill-amber"
+              aria-hidden="true"
+            />
+            <span className="font-label text-label-md text-midnight tabular-nums">
+              {product.averageRating > 0 ? product.averageRating.toFixed(1) : "New"}
+            </span>
+            <a
+              href="#reviews-section"
+              className="font-body text-body-sm text-iris hover:underline tabular-nums"
+            >
+              ({product.reviewCount} reviews)
+            </a>
+          </div>
+        </div>
+
+        {/* Price Row */}
+        <div className="flex items-center gap-3">
+          <span className="font-price text-h1 font-extrabold text-midnight tabular-nums">
+            {formatPaisa(effectivePrice)}
+          </span>
+          {hasDiscount ? (
+            <>
+              <span className="font-price text-body text-slate line-through tabular-nums">
+                {formatPaisa(product.price)}
+              </span>
+              <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-volt text-on-volt font-label text-label-sm tabular-nums">
+                -{discountPercent}%
+              </span>
+            </>
+          ) : null}
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex flex-col gap-2.5">
+          <Button
+            type="button"
+            disabled={isOwnProduct}
+            onClick={() => handleAction("buy")}
+            className="w-full h-12"
+          >
+            <span>Buy Now</span>
+            <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isOwnProduct}
+            onClick={() => handleAction("cart")}
+            className="w-full h-12 border-midnight"
+          >
+            <ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>Add to Cart</span>
+          </Button>
+
+          {isOwnProduct ? (
+            <p className="font-caption text-caption text-slate text-center">
+              You published this product.
+            </p>
+          ) : null}
+        </div>
+
+        {/* Trust Items */}
+        <ul className="pt-4 border-t border-fog flex flex-col gap-2.5">
+          <li className="flex items-center gap-2.5 text-body-sm text-slate">
+            <ShieldCheck size={18} strokeWidth={1.75} className="text-midnight shrink-0" aria-hidden="true" />
+            <span>Secure Stripe payment in ৳ BDT</span>
+          </li>
+          <li className="flex items-center gap-2.5 text-body-sm text-slate">
+            <Zap size={18} strokeWidth={1.75} className="text-midnight shrink-0" aria-hidden="true" />
+            <span>Instant download after payment</span>
+          </li>
+          <li className="flex items-center gap-2.5 text-body-sm text-slate">
+            <InfinityIcon size={18} strokeWidth={1.75} className="text-midnight shrink-0" aria-hidden="true" />
+            <span>Keep your file forever with free updates</span>
+          </li>
+        </ul>
+      </div>
+
+      {/* File Info Card */}
+      <div className="bg-snow border border-fog rounded-card p-5 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex flex-col gap-4">
+        <div className="grid grid-cols-3 gap-3 pb-3.5 border-b border-fog">
+          <div className="flex flex-col gap-1">
+            <span className="font-caption text-caption text-slate">File type</span>
+            <span className="self-start inline-flex items-center h-6 px-2.5 rounded-full bg-chalk border border-fog font-label text-label-sm text-midnight">
+              {product.fileType}
+            </span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="font-caption text-caption text-slate">File size</span>
+            <span className="font-label text-label-md text-midnight tabular-nums">
+              {formatFileSize(product.fileSizeBytes)}
+            </span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="font-caption text-caption text-slate">Updated</span>
+            <span className="font-label text-label-md text-midnight tabular-nums">
+              {formatDate(product.updatedAt)}
+            </span>
+          </div>
+        </div>
+
+        {product.tags.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {product.tags.map((tag) => (
+              <Link
+                key={tag}
+                href={`/explore-products?search=${encodeURIComponent(tag)}`}
+                className="inline-flex items-center h-7 px-3 rounded-full bg-chalk border border-fog font-label text-label-sm text-midnight hover:bg-fog transition-colors duration-micro"
+              >
+                {tag}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      {/* Seller Card */}
+      <div className="bg-snow border border-fog rounded-card p-5 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-12 h-12 rounded-full bg-lilac border border-fog overflow-hidden shrink-0 flex items-center justify-center ring-2 ring-volt">
+            {product.sellerImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={product.sellerImage}
+                alt={product.sellerName}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <User size={20} strokeWidth={1.75} className="text-iris" aria-hidden="true" />
+            )}
+          </div>
+          <div className="min-w-0 flex flex-col gap-0.5">
+            <span className="font-h4 text-h4 text-midnight truncate">
+              {product.sellerName}
+            </span>
+            <span className="font-caption text-caption text-slate truncate">
+              {product.totalSales} total sales
+            </span>
+          </div>
+        </div>
+
+        <Link
+          href={`/sellers/${product.sellerId}`}
+          className="font-label text-label-sm text-iris hover:underline shrink-0"
+        >
+          View profile
+        </Link>
+      </div>
+    </div>
+  );
+}
