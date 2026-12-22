@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Manrope, Sora } from "next/font/google";
 import "./globals.css";
+import { CartDrawer } from "@/components/cart/CartDrawer";
+import { CartProvider } from "@/components/cart/CartProvider";
 import { ToastProvider } from "@/components/shared/ToastProvider";
 import { clientEnv } from "@/lib/env";
 
@@ -46,7 +48,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${sora.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="bg-chalk text-midnight font-body antialiased selection:bg-volt selection:text-midnight">
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>
+          <CartProvider>
+            {children}
+            <CartDrawer />
+          </CartProvider>
+        </ToastProvider>
       </body>
     </html>
   );

@@ -13,6 +13,7 @@ import {
   Store,
   User,
 } from "lucide-react";
+import { useCart } from "@/components/cart/CartProvider";
 import { MobileNavDrawer } from "@/components/layout/MobileNavDrawer";
 import { useToast } from "@/components/shared/ToastProvider";
 import { ROUTES } from "@/constants/domain";
@@ -27,8 +28,8 @@ interface SessionUser {
 
 const NAV_LINKS = [
   { label: "Home", href: ROUTES.home },
-  { label: "Explore Products", href: "/explore-products" },
-  { label: "Become a Seller", href: "/become-seller" },
+  { label: "Explore Products", href: ROUTES.explore },
+  { label: "Become a Seller", href: ROUTES.becomeSeller },
 ] as const;
 
 function getDashboardRoute(role?: string | null): string {
@@ -41,6 +42,7 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { showToast } = useToast();
+  const { items: cartItems, openCart } = useCart();
   const { data: session, isPending } = authClient.useSession();
 
   const [isScrolled, setIsScrolled] = useState(false);
@@ -52,6 +54,7 @@ export function Navbar() {
   const user = session?.user as SessionUser | undefined;
   const dashboardHref = getDashboardRoute(user?.role);
   const showAvatarImg = Boolean(user?.image) && failedAvatarUrl !== user?.image;
+  const cartCount = cartItems.length;
 
   useEffect(() => {
     function handleScroll() {
@@ -64,7 +67,10 @@ export function Navbar() {
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
         setMenuOpen(false);
       }
     }
@@ -75,7 +81,11 @@ export function Navbar() {
   async function handleLogout() {
     setMenuOpen(false);
     await authClient.signOut();
-    showToast({ title: "Logged out", description: "See you soon.", tone: "info" });
+    showToast({
+      title: "Logged out",
+      description: "See you soon.",
+      tone: "info",
+    });
     router.push(ROUTES.home);
     router.refresh();
   }
@@ -95,15 +105,29 @@ export function Navbar() {
           href={ROUTES.home}
           className="inline-flex items-center gap-2.5 rounded-full pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iris"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
             <rect x="0" y="0" width="8" height="8" fill="#0B1220" />
             <rect x="8" y="0" width="8" height="8" fill="#0B1220" />
-            <path d="M16 0H20C22.2091 0 24 1.79086 24 4V8H16V0Z" fill="#C8F23D" />
+            <path
+              d="M16 0H20C22.2091 0 24 1.79086 24 4V8H16V0Z"
+              fill="#C8F23D"
+            />
             <rect x="0" y="8" width="8" height="8" fill="#0B1220" />
-            <path d="M16 8H24V12C24 14.2091 22.2091 16 20 16H16V8Z" fill="#0B1220" />
+            <path
+              d="M16 8H24V12C24 14.2091 22.2091 16 20 16H16V8Z"
+              fill="#0B1220"
+            />
             <rect x="0" y="16" width="8" height="8" fill="#0B1220" />
           </svg>
-          <span className="font-h4 text-h4 text-midnight tracking-tight">PixelMart</span>
+          <span className="font-h4 text-h4 text-midnight tracking-tight">
+            PixelMart
+          </span>
         </Link>
 
         {/* Center: Desktop links */}
@@ -130,8 +154,29 @@ export function Navbar() {
 
         {/* Right: Auth / Role / Cart / Mobile Menu */}
         <div className="flex items-center gap-2 sm:gap-2.5">
+          <button
+            type="button"
+            aria-label={`Shopping cart (${cartCount} items)`}
+            onClick={openCart}
+            className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-chalk border border-fog text-midnight hover:bg-fog transition-colors duration-micro"
+          >
+            <ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span
+              className={`absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full border border-snow font-label text-label-sm tabular-nums ${
+                cartCount > 0
+                  ? "bg-volt text-on-volt"
+                  : "bg-fog text-midnight"
+              }`}
+            >
+              {cartCount}
+            </span>
+          </button>
+
           {isPending ? (
-            <span className="h-9 w-24 rounded-full bg-chalk animate-pulse" aria-hidden="true" />
+            <span
+              className="h-9 w-24 rounded-full bg-chalk animate-pulse"
+              aria-hidden="true"
+            />
           ) : user ? (
             <>
               {user.role === "SELLER" ? (
@@ -147,24 +192,6 @@ export function Navbar() {
                   Admin
                 </span>
               ) : null}
-
-              <button
-                type="button"
-                aria-label="Shopping cart (0 items)"
-                onClick={() =>
-                  showToast({
-                    title: "Your cart is empty",
-                    description: "Explore products to add digital assets.",
-                    tone: "info",
-                  })
-                }
-                className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-chalk border border-fog text-midnight hover:bg-fog transition-colors duration-micro"
-              >
-                <ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />
-                <span className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-fog text-midnight border border-snow font-label text-label-sm tabular-nums">
-                  0
-                </span>
-              </button>
 
               {/* Desktop Avatar + Dropdown */}
               <div ref={dropdownRef} className="relative hidden md:block">
@@ -188,7 +215,12 @@ export function Navbar() {
                       <User size={15} strokeWidth={1.75} aria-hidden="true" />
                     </span>
                   )}
-                  <ChevronDown size={16} strokeWidth={1.75} className="text-midnight" aria-hidden="true" />
+                  <ChevronDown
+                    size={16}
+                    strokeWidth={1.75}
+                    className="text-midnight"
+                    aria-hidden="true"
+                  />
                 </button>
 
                 {menuOpen ? (
@@ -211,7 +243,12 @@ export function Navbar() {
                       onClick={() => setMenuOpen(false)}
                       className="flex items-center gap-2.5 px-3.5 py-2 rounded-input text-body-sm text-midnight hover:bg-chalk transition-colors duration-micro"
                     >
-                      <LayoutDashboard size={17} strokeWidth={1.75} className="text-slate" aria-hidden="true" />
+                      <LayoutDashboard
+                        size={17}
+                        strokeWidth={1.75}
+                        className="text-slate"
+                        aria-hidden="true"
+                      />
                       <span>Dashboard</span>
                     </Link>
 
@@ -221,7 +258,12 @@ export function Navbar() {
                       onClick={() => setMenuOpen(false)}
                       className="flex items-center gap-2.5 px-3.5 py-2 rounded-input text-body-sm text-midnight hover:bg-chalk transition-colors duration-micro"
                     >
-                      <User size={17} strokeWidth={1.75} className="text-slate" aria-hidden="true" />
+                      <User
+                        size={17}
+                        strokeWidth={1.75}
+                        className="text-slate"
+                        aria-hidden="true"
+                      />
                       <span>Profile</span>
                     </Link>
 
@@ -233,7 +275,12 @@ export function Navbar() {
                       onClick={handleLogout}
                       className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-input text-body-sm text-midnight hover:bg-error-tint transition-colors duration-micro"
                     >
-                      <LogOut size={17} strokeWidth={1.75} className="text-error" aria-hidden="true" />
+                      <LogOut
+                        size={17}
+                        strokeWidth={1.75}
+                        className="text-error"
+                        aria-hidden="true"
+                      />
                       <span>Logout</span>
                     </button>
                   </div>

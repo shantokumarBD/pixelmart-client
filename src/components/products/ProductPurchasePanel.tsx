@@ -11,6 +11,7 @@ import {
   User,
   Zap,
 } from "lucide-react";
+import { useCart } from "@/components/cart/CartProvider";
 import { useToast } from "@/components/shared/ToastProvider";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/domain";
@@ -18,10 +19,18 @@ import type { ProductDetail } from "@/lib/api/catalog";
 import { authClient } from "@/lib/auth/auth-client";
 import { formatDate, formatFileSize, formatPaisa } from "@/lib/format";
 
+interface SessionUser {
+  id?: string;
+  role?: string | null;
+}
+
 export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
   const router = useRouter();
   const { showToast } = useToast();
+  const { addItem, openCart } = useCart();
   const { data: session } = authClient.useSession();
+
+  const user = session?.user as SessionUser | undefined;
 
   const hasDiscount =
     product.discountPrice !== null && product.discountPrice < product.price;
@@ -32,15 +41,23 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
     ? Math.round(((product.price - effectivePrice) / product.price) * 100)
     : 0;
 
-  const isOwnProduct = session?.user?.id === product.sellerId;
+  const isOwnProduct = user?.id === product.sellerId;
+  const isRestrictedRole = user?.role === "SELLER" || user?.role === "ADMIN";
+
+  function buildCartItem() {
+    return {
+      productId: product._id,
+      slug: product.slug,
+      title: product.title,
+      sellerName: product.sellerName,
+      thumbnailUrl: product.thumbnailUrl,
+      fileType: product.fileType,
+      regularPrice: product.price,
+      unitPrice: effectivePrice,
+    };
+  }
 
   function handleAction(action: "buy" | "cart") {
-    if (!session?.user) {
-      const returnUrl = `/products/${product.slug}`;
-      router.push(`${ROUTES.login}?callbackUrl=${encodeURIComponent(returnUrl)}`);
-      return;
-    }
-
     if (isOwnProduct) {
       showToast({
         title: "Your own product",
@@ -50,11 +67,43 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
       return;
     }
 
-    showToast({
-      title: action === "buy" ? "Checkout ready in F6" : "Cart ready in F5",
-      description: `${product.title} · ${formatPaisa(effectivePrice)}`,
-      tone: "info",
-    });
+    if (isRestrictedRole) {
+      showToast({
+        title: "Buyer account required",
+        description: "Only buyer accounts can purchase digital products.",
+        tone: "warning",
+      });
+      return;
+    }
+
+    const result = addItem(buildCartItem());
+
+    if (action === "cart") {
+      if (result === "added") {
+        showToast({
+          title: "Added to cart",
+          description: `${product.title} · ${formatPaisa(effectivePrice)}`,
+          tone: "success",
+        });
+      } else {
+        showToast({
+          title: "Already in cart",
+          description: product.title,
+          tone: "info",
+        });
+      }
+      openCart();
+      return;
+    }
+
+    if (!user) {
+      router.push(
+        `${ROUTES.login}?callbackUrl=${encodeURIComponent(ROUTES.checkout)}`
+      );
+      return;
+    }
+
+    router.push(ROUTES.checkout);
   }
 
   return (
@@ -75,7 +124,9 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
               aria-hidden="true"
             />
             <span className="font-label text-label-md text-midnight tabular-nums">
-              {product.averageRating > 0 ? product.averageRating.toFixed(1) : "New"}
+              {product.averageRating > 0
+                ? product.averageRating.toFixed(1)
+                : "New"}
             </span>
             <a
               href="#reviews-section"
@@ -130,21 +181,40 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
             <p className="font-caption text-caption text-slate text-center">
               You published this product.
             </p>
+          ) : isRestrictedRole ? (
+            <p className="font-caption text-caption text-slate text-center">
+              Switch to a buyer account to purchase.
+            </p>
           ) : null}
         </div>
 
         {/* Trust Items */}
         <ul className="pt-4 border-t border-fog flex flex-col gap-2.5">
           <li className="flex items-center gap-2.5 text-body-sm text-slate">
-            <ShieldCheck size={18} strokeWidth={1.75} className="text-midnight shrink-0" aria-hidden="true" />
+            <ShieldCheck
+              size={18}
+              strokeWidth={1.75}
+              className="text-midnight shrink-0"
+              aria-hidden="true"
+            />
             <span>Secure Stripe payment in ৳ BDT</span>
           </li>
           <li className="flex items-center gap-2.5 text-body-sm text-slate">
-            <Zap size={18} strokeWidth={1.75} className="text-midnight shrink-0" aria-hidden="true" />
+            <Zap
+              size={18}
+              strokeWidth={1.75}
+              className="text-midnight shrink-0"
+              aria-hidden="true"
+            />
             <span>Instant download after payment</span>
           </li>
           <li className="flex items-center gap-2.5 text-body-sm text-slate">
-            <InfinityIcon size={18} strokeWidth={1.75} className="text-midnight shrink-0" aria-hidden="true" />
+            <InfinityIcon
+              size={18}
+              strokeWidth={1.75}
+              className="text-midnight shrink-0"
+              aria-hidden="true"
+            />
             <span>Keep your file forever with free updates</span>
           </li>
         </ul>
@@ -154,19 +224,25 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
       <div className="bg-snow border border-fog rounded-card p-5 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex flex-col gap-4">
         <div className="grid grid-cols-3 gap-3 pb-3.5 border-b border-fog">
           <div className="flex flex-col gap-1">
-            <span className="font-caption text-caption text-slate">File type</span>
+            <span className="font-caption text-caption text-slate">
+              File type
+            </span>
             <span className="self-start inline-flex items-center h-6 px-2.5 rounded-full bg-chalk border border-fog font-label text-label-sm text-midnight">
               {product.fileType}
             </span>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="font-caption text-caption text-slate">File size</span>
+            <span className="font-caption text-caption text-slate">
+              File size
+            </span>
             <span className="font-label text-label-md text-midnight tabular-nums">
               {formatFileSize(product.fileSizeBytes)}
             </span>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="font-caption text-caption text-slate">Updated</span>
+            <span className="font-caption text-caption text-slate">
+              Updated
+            </span>
             <span className="font-label text-label-md text-midnight tabular-nums">
               {formatDate(product.updatedAt)}
             </span>
@@ -200,7 +276,12 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
                 className="w-full h-full object-cover"
               />
             ) : (
-              <User size={20} strokeWidth={1.75} className="text-iris" aria-hidden="true" />
+              <User
+                size={20}
+                strokeWidth={1.75}
+                className="text-iris"
+                aria-hidden="true"
+              />
             )}
           </div>
           <div className="min-w-0 flex flex-col gap-0.5">
