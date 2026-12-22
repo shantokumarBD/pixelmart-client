@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, ChevronRight, MessageSquare } from "lucide-react";
+import { CheckCircle2, ChevronRight } from "lucide-react";
 import { ProductGallery } from "@/components/products/ProductGallery";
 import { ProductPurchasePanel } from "@/components/products/ProductPurchasePanel";
+import { ProductReviewsSection } from "@/components/products/ProductReviewsSection";
 import type { ProductDetail } from "@/lib/api/catalog";
 import { formatDate, formatFileSize } from "@/lib/format";
 
@@ -21,7 +22,10 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-1.5 font-body text-body-sm text-slate"
         >
-          <Link href="/" className="hover:text-iris transition-colors duration-micro">
+          <Link
+            href="/"
+            className="hover:text-iris transition-colors duration-micro"
+          >
             Home
           </Link>
           <ChevronRight size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -67,8 +71,15 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
         </section>
 
         {/* Tabs Section: Description | Details | Reviews */}
-        <section aria-label="Product information tabs" className="flex flex-col gap-6 pt-2">
-          <div role="tablist" aria-label="Product tabs" className="flex items-center gap-8 border-b border-fog">
+        <section
+          aria-label="Product information tabs"
+          className="flex flex-col gap-6 pt-2"
+        >
+          <div
+            role="tablist"
+            aria-label="Product tabs"
+            className="flex items-center gap-8 border-b border-fog"
+          >
             <button
               type="button"
               role="tab"
@@ -132,15 +143,32 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
                   </h2>
                   <ul className="flex flex-col gap-2.5 text-body-sm text-midnight">
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 size={17} strokeWidth={1.75} className="text-volt-deep shrink-0" aria-hidden="true" />
+                      <CheckCircle2
+                        size={17}
+                        strokeWidth={1.75}
+                        className="text-volt-deep shrink-0"
+                        aria-hidden="true"
+                      />
                       <span>Original {product.fileType} digital package</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 size={17} strokeWidth={1.75} className="text-volt-deep shrink-0" aria-hidden="true" />
-                      <span>File size: {formatFileSize(product.fileSizeBytes)}</span>
+                      <CheckCircle2
+                        size={17}
+                        strokeWidth={1.75}
+                        className="text-volt-deep shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        File size: {formatFileSize(product.fileSizeBytes)}
+                      </span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 size={17} strokeWidth={1.75} className="text-volt-deep shrink-0" aria-hidden="true" />
+                      <CheckCircle2
+                        size={17}
+                        strokeWidth={1.75}
+                        className="text-volt-deep shrink-0"
+                        aria-hidden="true"
+                      />
                       <span>Instant access from Buyer Dashboard</span>
                     </li>
                   </ul>
@@ -152,31 +180,41 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
           {activeTab === "details" ? (
             <div className="bg-snow border border-fog rounded-card p-6 sm:p-8 shadow-[0_1px_2px_rgba(11,18,32,0.06)] grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div className="flex flex-col gap-1">
-                <span className="font-caption text-caption text-slate">Category</span>
+                <span className="font-caption text-caption text-slate">
+                  Category
+                </span>
                 <span className="font-label text-label-md text-midnight">
                   {product.categoryName}
                 </span>
               </div>
               <div className="flex flex-col gap-1">
-                <span className="font-caption text-caption text-slate">File format</span>
+                <span className="font-caption text-caption text-slate">
+                  File format
+                </span>
                 <span className="font-label text-label-md text-midnight">
                   {product.fileType} ({formatFileSize(product.fileSizeBytes)})
                 </span>
               </div>
               <div className="flex flex-col gap-1">
-                <span className="font-caption text-caption text-slate">Total sales</span>
+                <span className="font-caption text-caption text-slate">
+                  Total sales
+                </span>
                 <span className="font-label text-label-md text-midnight tabular-nums">
                   {product.totalSales}
                 </span>
               </div>
               <div className="flex flex-col gap-1">
-                <span className="font-caption text-caption text-slate">Published</span>
+                <span className="font-caption text-caption text-slate">
+                  Published
+                </span>
                 <span className="font-label text-label-md text-midnight tabular-nums">
                   {formatDate(product.createdAt)}
                 </span>
               </div>
               <div className="flex flex-col gap-1">
-                <span className="font-caption text-caption text-slate">Last updated</span>
+                <span className="font-caption text-caption text-slate">
+                  Last updated
+                </span>
                 <span className="font-label text-label-md text-midnight tabular-nums">
                   {formatDate(product.updatedAt)}
                 </span>
@@ -185,22 +223,13 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
           ) : null}
 
           {activeTab === "reviews" ? (
-            <div
-              id="reviews-section"
-              className="bg-snow border border-fog rounded-card p-8 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex flex-col items-center justify-center text-center gap-2.5"
-            >
-              <span className="w-12 h-12 rounded-full bg-lilac text-iris inline-flex items-center justify-center">
-                <MessageSquare size={22} strokeWidth={1.75} aria-hidden="true" />
-              </span>
-              <h2 className="font-h4 text-h4 text-midnight">
-                Verified buyer reviews
-              </h2>
-              <p className="font-body text-body-sm text-slate max-w-md">
-                {product.reviewCount > 0
-                  ? `${product.reviewCount} verified reviews (average ${product.averageRating.toFixed(1)} stars).`
-                  : "No reviews yet — verified buyers can review this product after purchase."}
-              </p>
-            </div>
+            <ProductReviewsSection
+              productId={product._id}
+              productTitle={product.title}
+              sellerId={product.sellerId}
+              averageRating={product.averageRating}
+              reviewCount={product.reviewCount}
+            />
           ) : null}
         </section>
       </div>
