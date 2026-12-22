@@ -37,12 +37,23 @@ export function SellerProductsView({
 }: SellerProductsViewProps) {
   const { isSubmitting, runAction } = useAsyncAction();
 
-  const [products, setProducts] =
-    useState<SellerProductItem[]>(initialProducts);
+  const [overrides, setOverrides] = useState<
+    Record<string, SellerProductItem | "DELETED">
+  >({});
   const [activeTab, setActiveTab] = useState<ProductTab>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const products = useMemo(
+    () =>
+      initialProducts.flatMap((item) => {
+        const patch = overrides[item._id];
+        if (patch === "DELETED") return [];
+        return [patch ?? item];
+      }),
+    [initialProducts, overrides]
+  );
 
   const categories = useMemo(() => {
     const names = new Set<string>();
@@ -94,35 +105,31 @@ export function SellerProductsView({
       errorTitle: "Could not archive",
       tone: "info",
       onSuccess: (updated) => {
-        setProducts((prev) =>
-          prev.map((item) => (item._id === updated._id ? updated : item))
-        );
+        setOverrides((prev) => ({
+          ...prev,
+          [updated._id]: updated,
+        }));
         setSelectedId(null);
       },
     });
   }
 
   async function handleDelete(): Promise<boolean> {
-    if (!selectedProduct) return false;
+    const targetProduct = selectedProduct;
+    if (!targetProduct) return false;
 
-    return runAction(() => deleteSellerProductAction(selectedProduct._id), {
+    return runAction(() => deleteSellerProductAction(targetProduct._id), {
       successTitle: "Catalog updated",
       errorTitle: "Could not remove product",
       tone: "info",
       onSuccess: (res) => {
-        if (res.action === "DELETED") {
-          setProducts((prev) =>
-            prev.filter((item) => item._id !== res.productId)
-          );
-        } else {
-          setProducts((prev) =>
-            prev.map((item) =>
-              item._id === res.productId
-                ? { ...item, status: "ARCHIVED" }
-                : item
-            )
-          );
-        }
+        setOverrides((prev) => ({
+          ...prev,
+          [res.productId]:
+            res.action === "DELETED"
+              ? "DELETED"
+              : { ...targetProduct, status: "ARCHIVED" },
+        }));
         setSelectedId(null);
       },
     });

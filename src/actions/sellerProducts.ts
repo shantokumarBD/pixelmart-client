@@ -61,12 +61,16 @@ const httpUrlSchema = z
   .url("Must be a valid URL")
   .refine(
     (val) => val.startsWith("https://") || val.startsWith("http://"),
-    "URL must start with http:// or https://"
+    "URL must start with http:// or https://",
   );
 
 const createProductSchema = z
   .object({
-    title: z.string().trim().min(3, "Title must be at least 3 characters").max(120),
+    title: z
+      .string()
+      .trim()
+      .min(3, "Title must be at least 3 characters")
+      .max(120),
     categoryId: z.string().trim().min(1, "Please select a category"),
     shortDescription: z
       .string()
@@ -80,11 +84,23 @@ const createProductSchema = z
       .max(5000),
     thumbnailUrl: httpUrlSchema,
     previewUrls: z.array(httpUrlSchema).max(5),
-    storageKey: z.string().trim().min(3, "Digital deliverable file is required").max(300),
+    storageKey: z
+      .string()
+      .trim()
+      .min(3, "Digital deliverable file is required")
+      .max(300),
     fileType: z.enum(DIGITAL_FILE_TYPES),
     fileSizeBytes: z.number().int().min(1).max(MAX_PRODUCT_FILE_BYTES),
-    price: z.number().int().min(MIN_PRODUCT_PRICE_PAISA, "Minimum price is ৳100"),
-    discountPrice: z.number().int().min(MIN_PRODUCT_PRICE_PAISA).nullable().optional(),
+    price: z
+      .number()
+      .int()
+      .min(MIN_PRODUCT_PRICE_PAISA, "Minimum price is ৳100"),
+    discountPrice: z
+      .number()
+      .int()
+      .min(MIN_PRODUCT_PRICE_PAISA)
+      .nullable()
+      .optional(),
     tags: z
       .array(z.string().trim().min(1).max(30))
       .min(1, "Add at least 1 tag")
@@ -97,15 +113,16 @@ const createProductSchema = z
       data.discountPrice < data.price,
     {
       message: "Discount price must be lower than regular price",
-    }
+    },
   );
 
 export type CreateSellerProductInput = z.infer<typeof createProductSchema>;
 
 export async function getCloudinarySignAction(
-  kind: CloudinaryUploadKind
+  kind: CloudinaryUploadKind,
 ): Promise<
-  { success: true; data: CloudinarySignData } | { success: false; message: string }
+  | { success: true; data: CloudinarySignData }
+  | { success: false; message: string }
 > {
   await requireRole("SELLER", "ADMIN");
 
@@ -151,7 +168,7 @@ export async function fetchSellerProductsAction(): Promise<
 }
 
 export async function createSellerProductAction(
-  input: CreateSellerProductInput
+  input: CreateSellerProductInput,
 ): Promise<
   | { success: true; message: string; data: SellerProductItem }
   | { success: false; message: string }
@@ -181,6 +198,7 @@ export async function createSellerProductAction(
     }
 
     revalidatePath(ROUTES.sellerProducts);
+    revalidatePath(ROUTES.adminProducts);
 
     return {
       success: true,
@@ -196,7 +214,7 @@ export async function createSellerProductAction(
 }
 
 export async function archiveSellerProductAction(
-  productId: string
+  productId: string,
 ): Promise<
   | { success: true; message: string; data: SellerProductItem }
   | { success: false; message: string }
@@ -232,9 +250,7 @@ export async function archiveSellerProductAction(
   }
 }
 
-export async function deleteSellerProductAction(
-  productId: string
-): Promise<
+export async function deleteSellerProductAction(productId: string): Promise<
   | {
       success: true;
       message: string;
