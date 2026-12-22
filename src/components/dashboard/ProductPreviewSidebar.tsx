@@ -11,6 +11,7 @@ import {
 import { Card } from "@/components/ui/card";
 import type { DigitalFileType } from "@/constants/domain";
 import { formatPaisa } from "@/lib/format";
+import Image from "next/image";
 
 const FILE_TYPE_TINTS: Record<DigitalFileType, string> = {
   FIG: "bg-lilac",
@@ -88,11 +89,13 @@ export function ProductPreviewSidebar({
             className={`relative w-full aspect-[4/3] rounded-thumb ${tintClass} border border-fog overflow-hidden flex items-center justify-center`}
           >
             {thumbnailUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+               
+              <Image
                 src={thumbnailUrl}
                 alt="Product card preview"
-                className="w-full h-full object-cover"
+                fill
+                sizes="(max-width: 1023px) 100vw, 360px"
+                className="object-cover"
               />
             ) : (
               <div className="flex flex-col items-center gap-1.5 text-slate">

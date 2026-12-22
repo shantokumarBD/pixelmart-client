@@ -1,6 +1,7 @@
 "use client";
 
 import { ImagePlus, Plus, Trash2, Upload, X } from "lucide-react";
+import Image from "next/image";
 
 interface ProductMediaSectionProps {
   thumbnailUrl: string;
@@ -48,11 +49,13 @@ export function ProductMediaSection({
       <div className="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-4 items-stretch">
         <div className="relative rounded-thumb overflow-hidden border border-fog bg-chalk aspect-[4/3] flex items-center justify-center">
           {thumbnailUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+             
+            <Image
               src={thumbnailUrl}
               alt="Uploaded thumbnail"
-              className="w-full h-full object-cover"
+              fill
+              sizes="(max-width: 639px) 100vw, 220px"
+              className="object-cover"
             />
           ) : (
             <span className="text-xs text-slate">No cover yet</span>
@@ -130,11 +133,13 @@ export function ProductMediaSection({
               className="relative rounded-thumb border border-fog bg-chalk p-2"
             >
               <div className="relative rounded-input overflow-hidden aspect-[4/3] bg-snow">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                { }
+                <Image
                   src={url}
                   alt={`Preview ${idx + 1}`}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 639px) 50vw, 180px"
+                  className="object-cover"
                 />
                 <button
                   type="button"

@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { UserRole } from "@/constants/domain";
 import { formatDate } from "@/lib/format";
+import Image from "next/image";
 
 const ROLE_STYLES: Record<UserRole, { label: string; badgeClass: string }> = {
   BUYER: { label: "Buyer", badgeClass: "bg-sky border-fog text-midnight" },
@@ -104,10 +105,12 @@ export function ProfileView({ initialProfile }: { initialProfile: ProfileUser })
           <Card className="p-5 flex flex-col items-center text-center gap-4">
             <div className="w-20 h-20 rounded-full bg-lilac border border-fog overflow-hidden flex items-center justify-center shadow-[0_1px_2px_rgba(11,18,32,0.06)]">
               {showAvatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                 
+                <Image
                   src={profile.image ?? ""}
                   alt={`${profile.name} profile photo`}
+                  width={80}
+                  height={80}
                   onError={() => setFailedAvatarUrl(profile.image)}
                   className="w-full h-full object-cover"
                 />

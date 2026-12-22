@@ -20,6 +20,7 @@ import { Card } from "@/components/ui/card";
 import { ROUTES, type DigitalFileType } from "@/constants/domain";
 import { formatPaisa } from "@/lib/format";
 import type { CheckoutStatusData } from "@/validations/order";
+import Image from "next/image";
 
 const FILE_TYPE_TINTS: Record<DigitalFileType, string> = {
   FIG: "bg-lilac",
@@ -76,13 +77,13 @@ export function PaymentSuccessView({
         const nextStatus = res.data.payment.status;
         if (nextStatus === "FAILED") {
           router.replace(
-            `${ROUTES.paymentFailed}?session_id=${encodeURIComponent(sessionId)}`
+            `${ROUTES.paymentFailed}?session_id=${encodeURIComponent(sessionId)}`,
           );
           return;
         }
         if (nextStatus === "CANCELLED") {
           router.replace(
-            `${ROUTES.paymentCancelled}?session_id=${encodeURIComponent(sessionId)}`
+            `${ROUTES.paymentCancelled}?session_id=${encodeURIComponent(sessionId)}`,
           );
           return;
         }
@@ -131,8 +132,8 @@ export function PaymentSuccessView({
                   This is taking longer than usual. Your payment is safe.
                 </h1>
                 <p className="font-body text-body-sm sm:text-body text-slate">
-                  Your payment provider is still finalizing confirmation. As soon
-                  as it clears, your files will unlock in your account.
+                  Your payment provider is still finalizing confirmation. As
+                  soon as it clears, your files will unlock in your account.
                 </p>
               </div>
 
@@ -161,9 +162,15 @@ export function PaymentSuccessView({
               <div className="w-full flex flex-col sm:flex-row items-center gap-3 pt-1">
                 <Link
                   href={ROUTES.buyerPurchases}
-                  className={buttonVariants({ className: "w-full sm:flex-1 h-12" })}
+                  className={buttonVariants({
+                    className: "w-full sm:flex-1 h-12",
+                  })}
                 >
-                  <ReceiptText size={18} strokeWidth={1.75} aria-hidden="true" />
+                  <ReceiptText
+                    size={18}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                   <span>Check my orders</span>
                 </Link>
                 <Link
@@ -193,8 +200,8 @@ export function PaymentSuccessView({
                   Confirming your payment...
                 </h1>
                 <p className="font-body text-body-sm sm:text-body text-slate">
-                  We’re verifying your transaction with Stripe and unlocking your
-                  digital downloads.
+                  We’re verifying your transaction with Stripe and unlocking
+                  your digital downloads.
                 </p>
               </div>
 
@@ -329,7 +336,10 @@ export function PaymentSuccessView({
                 </span>
               </div>
 
-              <ul className="flex flex-col gap-2.5" aria-label="Purchased items">
+              <ul
+                className="flex flex-col gap-2.5"
+                aria-label="Purchased items"
+              >
                 {order.items.map((item) => {
                   const tintClass =
                     FILE_TYPE_TINTS[item.fileTypeSnapshot] ?? "bg-lilac";
@@ -342,11 +352,13 @@ export function PaymentSuccessView({
                       <div
                         className={`relative w-12 h-12 rounded-thumb ${tintClass} border border-fog shrink-0 overflow-hidden`}
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                        { }
+                        <Image
                           src={item.thumbnailSnapshot}
                           alt={item.titleSnapshot}
-                          className="w-full h-full object-cover"
+                          fill
+                          sizes="48px"
+                          className="object-cover"
                         />
                         <div
                           className="absolute top-0 right-0 flex flex-col items-end pointer-events-none"

@@ -16,6 +16,7 @@ import { ROUTES, type DigitalFileType } from "@/constants/domain";
 import { formatPaisa } from "@/lib/format";
 import type { OrderPreviewData } from "@/validations/order";
 import { CheckoutSummaryCard } from "./CheckoutSummaryCard";
+import Image from "next/image";
 
 const FILE_TYPE_TINTS: Record<DigitalFileType, string> = {
   FIG: "bg-lilac",
@@ -255,11 +256,13 @@ export function CheckoutView() {
                       href={`/products/${item.slug}`}
                       className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-thumb ${tintClass} border border-fog shrink-0 overflow-hidden`}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      { }
+                      <Image
                         src={live?.thumbnailUrl ?? item.thumbnailUrl}
                         alt={live?.title ?? item.title}
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="(max-width: 639px) 64px, 80px"
+                        className="object-cover"
                       />
                       <div
                         className="absolute top-0 right-0 flex flex-col items-end pointer-events-none"

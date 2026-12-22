@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { DigitalFileType } from "@/constants/domain";
 import { formatPaisa } from "@/lib/format";
 import type { CartItem } from "@/validations/order";
+import Image from "next/image";
 
 const FILE_TYPE_TINTS: Record<DigitalFileType, string> = {
   FIG: "bg-lilac",
@@ -37,11 +38,13 @@ export function CartItemRow({ item, onRemove, onNavigate }: CartItemRowProps) {
         onClick={onNavigate}
         className={`relative w-14 h-14 md:w-[72px] md:h-[72px] rounded-thumb ${tintClass} border border-fog shrink-0 overflow-hidden`}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        { }
+        <Image
           src={item.thumbnailUrl}
           alt={item.title}
-          className="w-full h-full object-cover"
+          fill
+          sizes="(max-width: 767px) 56px, 72px"
+          className="object-cover"
         />
         <div
           className="absolute top-0 right-0 flex flex-col items-end pointer-events-none"

@@ -19,6 +19,7 @@ import { ROUTES } from "@/constants/domain";
 import type { ProductDetail } from "@/lib/api/catalog";
 import { authClient } from "@/lib/auth/auth-client";
 import { formatDate, formatFileSize, formatPaisa } from "@/lib/format";
+import Image from "next/image";
 
 interface SessionUser {
   id?: string;
@@ -284,10 +285,12 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-12 h-12 rounded-full bg-lilac border border-fog overflow-hidden shrink-0 flex items-center justify-center ring-2 ring-volt">
             {product.sellerImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+               
+              <Image
                 src={product.sellerImage}
                 alt={product.sellerName}
+                width={48}
+                height={48}
                 className="w-full h-full object-cover"
               />
             ) : (

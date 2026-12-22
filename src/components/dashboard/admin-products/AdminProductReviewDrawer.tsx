@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import { Archive, CheckCircle2, X, XCircle } from "lucide-react";
 import type { AdminProductItem } from "@/actions/adminProducts";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
@@ -95,12 +96,13 @@ export function AdminProductReviewDrawer({
         <div className="p-6 flex-1 overflow-y-auto flex flex-col gap-5">
           {activeImageUrl ? (
             <div className="flex flex-col gap-2.5">
-              <div className="w-full aspect-[16/10] rounded-card bg-lilac border border-fog overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+              <div className="relative w-full aspect-[16/10] rounded-card bg-lilac border border-fog overflow-hidden">
+                <Image
                   src={activeImageUrl}
                   alt={product.title}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 639px) 100vw, 512px"
+                  className="object-cover"
                 />
               </div>
               {previewImages.length > 1 ? (
@@ -110,17 +112,18 @@ export function AdminProductReviewDrawer({
                       key={imgUrl}
                       type="button"
                       onClick={() => setActivePreviewIdx(idx)}
-                      className={`aspect-[16/10] rounded-input overflow-hidden border-2 cursor-pointer ${
+                      className={`relative aspect-[16/10] rounded-input overflow-hidden border-2 cursor-pointer ${
                         activePreviewIdx === idx
                           ? "border-iris"
                           : "border-fog opacity-80 hover:opacity-100"
                       }`}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <Image
                         src={imgUrl}
                         alt={`Preview ${idx + 1}`}
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="120px"
+                        className="object-cover"
                       />
                     </button>
                   ))}

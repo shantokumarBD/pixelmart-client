@@ -18,6 +18,7 @@ import { MobileNavDrawer } from "@/components/layout/MobileNavDrawer";
 import { useToast } from "@/components/shared/ToastProvider";
 import { ROUTES } from "@/constants/domain";
 import { authClient } from "@/lib/auth/auth-client";
+import Image from "next/image";
 
 interface SessionUser {
   name?: string | null;
@@ -161,9 +162,7 @@ export function Navbar() {
             <ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />
             <span
               className={`absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full border border-snow font-label text-label-sm tabular-nums ${
-                cartCount > 0
-                  ? "bg-volt text-on-volt"
-                  : "bg-fog text-midnight"
+                cartCount > 0 ? "bg-volt text-on-volt" : "bg-fog text-midnight"
               }`}
             >
               {cartCount}
@@ -186,7 +185,11 @@ export function Navbar() {
 
               {user.role === "ADMIN" ? (
                 <span className="hidden md:inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-midnight text-snow font-label text-label-sm">
-                  <ShieldCheck size={14} strokeWidth={1.75} aria-hidden="true" />
+                  <ShieldCheck
+                    size={14}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                   Admin
                 </span>
               ) : null}
@@ -201,10 +204,12 @@ export function Navbar() {
                   className="inline-flex items-center gap-2 h-10 pl-1.5 pr-3 rounded-full bg-chalk border border-fog hover:bg-fog transition-colors duration-micro"
                 >
                   {showAvatarImg ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                     
+                    <Image
                       src={user.image ?? ""}
                       alt={user.name || "User avatar"}
+                      width={28}
+                      height={28}
                       onError={() => setFailedAvatarUrl(user.image ?? null)}
                       className="w-7 h-7 rounded-full object-cover ring-2 ring-volt"
                     />

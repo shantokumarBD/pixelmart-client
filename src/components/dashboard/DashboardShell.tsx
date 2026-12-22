@@ -35,6 +35,7 @@ import {
 import { useToast } from "@/components/shared/ToastProvider";
 import { ROUTES, type UserRole } from "@/constants/domain";
 import { authClient } from "@/lib/auth/auth-client";
+import Image from "next/image";
 
 export interface DashboardUser {
   id: string;
@@ -328,10 +329,12 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
         >
           <div className="flex items-center gap-2.5 min-w-0">
             {showAvatarImg ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+               
+              <Image
                 src={user.image ?? ""}
                 alt={user.name}
+                width={36}
+                height={36}
                 onError={() => setFailedAvatarUrl(user.image ?? null)}
                 className="w-9 h-9 rounded-full object-cover border border-snow/20 shrink-0"
               />
@@ -448,10 +451,12 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                 className="h-10 pl-1.5 pr-3 rounded-full bg-snow border border-fog inline-flex items-center gap-2 hover:bg-fog transition-colors duration-micro cursor-pointer"
               >
                 {showAvatarImg ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                   
+                  <Image
                     src={user.image ?? ""}
                     alt={user.name}
+                    width={28}
+                    height={28}
                     onError={() => setFailedAvatarUrl(user.image ?? null)}
                     className="w-7 h-7 rounded-full object-cover border border-fog"
                   />

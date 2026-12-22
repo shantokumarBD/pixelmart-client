@@ -16,6 +16,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { formatDate } from "@/lib/format";
+import Image from "next/image";
 
 type TabStatus = "PENDING" | "APPROVED" | "REJECTED";
 
@@ -125,10 +126,12 @@ export function AdminSellerApplicationsView({
       cell: (row) => (
         <div className="flex items-center gap-3 min-w-0">
           {row.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+             
+            <Image
               src={row.image}
               alt={row.name}
+              width={36}
+              height={36}
               className="w-9 h-9 rounded-full object-cover border border-fog shrink-0"
             />
           ) : (

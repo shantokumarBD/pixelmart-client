@@ -16,6 +16,7 @@ import { Card } from "@/components/ui/card";
 import { ROUTES } from "@/constants/domain";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { formatDate, formatFileSize, formatPaisa } from "@/lib/format";
+import Image from "next/image";
 
 interface SellerProductManageModalProps {
   product: SellerProductItem;
@@ -52,10 +53,12 @@ export function SellerProductManageModal({
         <div className="p-6 border-b border-fog flex items-start justify-between gap-3">
           <div className="flex items-start gap-3.5 min-w-0">
             <div className="w-14 h-14 rounded-thumb bg-lilac border border-fog overflow-hidden shrink-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              { }
+              <Image
                 src={product.thumbnailUrl}
                 alt={product.title}
+                width={56}
+                height={56}
                 className="w-full h-full object-cover"
               />
             </div>

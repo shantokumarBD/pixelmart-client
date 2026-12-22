@@ -3,6 +3,7 @@ import { ArrowRight, Star, User } from "lucide-react";
 import type { DigitalFileType } from "@/constants/domain";
 import type { PublicProduct } from "@/lib/api/catalog";
 import { formatPaisa } from "@/lib/format";
+import Image from "next/image";
 
 const FILE_TYPE_TINTS: Record<DigitalFileType, string> = {
   FIG: "bg-lilac",
@@ -35,11 +36,13 @@ export function ProductCard({ product }: { product: PublicProduct }) {
           href={`/products/${product.slug}`}
           className={`relative block w-full aspect-[4/3] rounded-thumb ${tintClass} border border-fog overflow-hidden`}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          { }
+          <Image
             src={product.thumbnailUrl}
             alt={product.title}
-            className="w-full h-full object-cover transition-transform duration-standard group-hover:scale-105"
+            fill
+            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
+            className="object-cover transition-transform duration-standard group-hover:scale-105"
           />
 
           <span className="absolute top-3 left-3 inline-flex items-center min-h-6 px-2.5 py-0.5 rounded-full bg-midnight text-snow font-label text-label-sm">

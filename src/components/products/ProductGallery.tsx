@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import Image from "next/image";
 
 interface ProductGalleryProps {
   title: string;
@@ -36,11 +37,14 @@ export function ProductGallery({
     <div className="flex flex-col gap-4">
       {/* 16:10 Main Preview */}
       <div className="relative w-full aspect-[16/10] rounded-card bg-lilac border border-fog overflow-hidden shadow-[0_1px_2px_rgba(11,18,32,0.06)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        { }
+        <Image
           src={currentUrl}
           alt={`${title} preview ${activeIndex + 1}`}
-          className="w-full h-full object-cover"
+          fill
+          sizes="(max-width: 1023px) 100vw, 58vw"
+          priority={activeIndex === 0}
+          className="object-cover"
         />
 
         {/* File type pill */}
@@ -109,11 +113,13 @@ export function ProductGallery({
                     : "border-fog hover:border-midnight/40"
                 }`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                { }
+                <Image
                   src={url}
                   alt={`${title} thumbnail ${idx + 1}`}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 1023px) 25vw, 15vw"
+                  className="object-cover"
                 />
               </button>
             );

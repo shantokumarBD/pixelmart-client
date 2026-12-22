@@ -17,6 +17,7 @@ import type { ProductStatus } from "@/constants/domain";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { formatDate, formatPaisa } from "@/lib/format";
 import { AdminProductReviewDrawer } from "./admin-products/AdminProductReviewDrawer";
+import Image from "next/image";
 
 type ProductTab = "ALL" | ProductStatus;
 
@@ -150,10 +151,12 @@ export function AdminProductsView({
       cell: (row) => (
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-11 h-11 rounded-input bg-lilac border border-fog overflow-hidden shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            { }
+            <Image
               src={row.thumbnailUrl}
               alt={row.title}
+              width={44}
+              height={44}
               className="w-full h-full object-cover"
             />
           </div>
@@ -302,10 +305,12 @@ export function AdminProductsView({
             <div className="flex items-start justify-between gap-2.5">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-12 h-12 rounded-input bg-lilac border border-fog overflow-hidden shrink-0">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  { }
+                  <Image
                     src={row.thumbnailUrl}
                     alt={row.title}
+                    width={48}
+                    height={48}
                     className="w-full h-full object-cover"
                   />
                 </div>

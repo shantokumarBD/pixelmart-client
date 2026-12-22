@@ -6,6 +6,7 @@ import { uploadImageToImgbb } from "@/actions/upload";
 import { useToast } from "@/components/shared/ToastProvider";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import Image from "next/image";
 
 interface ProfilePhotoFieldProps {
   name?: string;
@@ -71,10 +72,13 @@ export function ProfilePhotoField({
       <div className="flex items-center gap-3 p-2.5 rounded-input bg-chalk border border-fog">
         <div className="w-14 h-14 rounded-full bg-lilac border border-fog overflow-hidden shrink-0 flex items-center justify-center">
           {imageUrl && !previewFailed ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+             
+            <Image
               src={imageUrl}
               alt="Profile photo preview"
+              width={56}
+              height={56}
+              unoptimized
               onError={() => setPreviewFailed(true)}
               className="w-full h-full object-cover"
             />
