@@ -185,6 +185,38 @@ export const publicSellerProfileResponseSchema = z.object({
   products: z.array(publicSellerProductSchema),
 });
 
+export const stripeDetailsSchema = z.object({
+  eventId: z.string().nullable(),
+  paymentMethodType: z.string().nullable(),
+  cardBrand: z.string().nullable(),
+  cardLast4: z.string().nullable(),
+  receiptUrl: z.string().nullable(),
+});
+
+export const populatedOrderRefSchema = z.object({
+  _id: z.string().min(1),
+  orderCode: z.string().min(1),
+  buyerEmail: z.string().min(1),
+  paymentStatus: z.enum(PAYMENT_STATUSES),
+  orderStatus: z.enum(ORDER_STATUSES),
+});
+
+export const adminPaymentSchema = z.object({
+  _id: z.string().min(1),
+  orderId: z.union([populatedOrderRefSchema, z.string()]).nullable(),
+  buyerId: z.string().min(1),
+  gateway: z.string().min(1),
+  stripeSessionId: z.string().min(1),
+  paymentIntentId: z.string().nullable().optional(),
+  amount: z.number().int().nonnegative(),
+  currency: z.string().min(1),
+  status: z.enum(PAYMENT_STATUSES),
+  validatedAt: z.string().nullable(),
+  stripeDetails: stripeDetailsSchema.nullable(),
+  createdAt: z.string().min(1),
+});
+
+export type AdminPayment = z.infer<typeof adminPaymentSchema>;
 export type PaginationMeta = z.infer<typeof paginationMetaSchema>;
 export type SellerDashboardData = z.infer<typeof sellerDashboardSchema>;
 export type AdminDashboardData = z.infer<typeof adminDashboardSchema>;

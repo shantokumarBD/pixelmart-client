@@ -7,6 +7,7 @@ import { clientEnv } from "@/lib/env";
 import {
   adminDashboardSchema,
   adminOrderSchema,
+  adminPaymentSchema,
   paginationMetaSchema,
   publicCreatorSchema,
   publicSellerProfileResponseSchema,
@@ -14,6 +15,7 @@ import {
   sellerSaleItemSchema,
   type AdminDashboardData,
   type AdminOrder,
+  type AdminPayment,
   type PaginationMeta,
   type PublicCreator,
   type PublicSellerProfileData,
@@ -194,5 +196,44 @@ export async function fetchPublicSellerAction(
     return parsed.success ? parsed.data : null;
   } catch {
     return null;
+  }
+}
+export async function fetchAdminPaymentsAction(input?: {
+  page?: number;
+  limit?: number;
+  status?: PaymentStatus;
+  stripeSessionId?: string;
+}): Promise<PagedResult<AdminPayment>> {
+  await requireRole("ADMIN");
+
+  const params = new URLSearchParams({
+    page: String(input?.page ?? 1),
+    limit: String(input?.limit ?? 50),
+  });
+  if (input?.status) params.set("status", input.status);
+  if (input?.stripeSessionId?.trim()) {
+    params.set("stripeSessionId", input.stripeSessionId.trim());
+  }
+
+  try {
+    const response = await authFetch(`/api/payments?${params.toString()}`);
+    const json = (await response.json()) as ApiEnvelope;
+
+    if (!response.ok || !json.success) {
+      return {
+        success: false,
+        message: json.message ?? "Could not load payments",
+      };
+    }
+
+    const parsedData = z.array(adminPaymentSchema).safeParse(json.data);
+    const parsedMeta = paginationMetaSchema.safeParse(json.meta);
+    if (!parsedData.success || !parsedMeta.success) {
+      return { success: false, message: "Invalid payments response" };
+    }
+
+    return { success: true, data: parsedData.data, meta: parsedMeta.data };
+  } catch {
+    return { success: false, message: "Could not reach server" };
   }
 }
