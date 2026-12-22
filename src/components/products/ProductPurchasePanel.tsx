@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Check,
   Infinity as InfinityIcon,
   ShieldCheck,
   ShoppingBag,
@@ -27,7 +28,7 @@ interface SessionUser {
 export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
   const router = useRouter();
   const { showToast } = useToast();
-  const { addItem, openCart } = useCart();
+  const { items, addItem, openCart } = useCart();
   const { data: session } = authClient.useSession();
 
   const user = session?.user as SessionUser | undefined;
@@ -43,6 +44,7 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
 
   const isOwnProduct = user?.id === product.sellerId;
   const isRestrictedRole = user?.role === "SELLER" || user?.role === "ADMIN";
+  const isInCart = items.some((item) => item.productId === product._id);
 
   function buildCartItem() {
     return {
@@ -76,24 +78,24 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
       return;
     }
 
-    const result = addItem(buildCartItem());
-
     if (action === "cart") {
-      if (result === "added") {
-        showToast({
-          title: "Added to cart",
-          description: `${product.title} · ${formatPaisa(effectivePrice)}`,
-          tone: "success",
-        });
-      } else {
-        showToast({
-          title: "Already in cart",
-          description: product.title,
-          tone: "info",
-        });
+      if (isInCart) {
+        openCart();
+        return;
       }
+
+      addItem(buildCartItem());
+      showToast({
+        title: "Added to cart",
+        description: `${product.title} · ${formatPaisa(effectivePrice)}`,
+        tone: "success",
+      });
       openCart();
       return;
+    }
+
+    if (!isInCart) {
+      addItem(buildCartItem());
     }
 
     if (!user) {
@@ -171,10 +173,23 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
             variant="outline"
             disabled={isOwnProduct}
             onClick={() => handleAction("cart")}
-            className="w-full h-12 border-midnight"
+            className={`w-full h-12 ${
+              isInCart
+                ? "bg-mint/60 border-success/40 hover:border-success"
+                : "border-midnight"
+            }`}
           >
-            <ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>Add to Cart</span>
+            {isInCart ? (
+              <>
+                <Check size={18} strokeWidth={2} className="text-success" aria-hidden="true" />
+                <span>In Cart · View Cart</span>
+              </>
+            ) : (
+              <>
+                <ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />
+                <span>Add to Cart</span>
+              </>
+            )}
           </Button>
 
           {isOwnProduct ? (
