@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Compass,
   Download,
-  Loader2,
   PackageOpen,
   Receipt,
   ShoppingBag,
@@ -21,7 +20,7 @@ import { Card } from "@/components/ui/card";
 import { ROUTES } from "@/constants/domain";
 import { formatDate, formatPaisa } from "@/lib/format";
 import type { MyOrder, RecentDownload } from "@/validations/order";
-import Image from "next/image";
+import { RecentDownloadsModal } from "./RecentDownloadsModal";
 
 interface BuyerOverviewViewProps {
   buyerName: string;
@@ -47,9 +46,12 @@ export function BuyerOverviewView({
 }: BuyerOverviewViewProps) {
   const { showToast } = useToast();
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [isDownloadsModalOpen, setIsDownloadsModalOpen] = useState(false);
   const [downloadUpdates, setDownloadUpdates] = useState<
     Record<string, DownloadProgressState>
   >({});
+
+  const firstName = buyerName.trim().split(/\s+/)[0] || "Buyer";
 
   const metrics = useMemo(() => {
     const paidOrders = orders.filter((item) => item.paymentStatus === "PAID");
@@ -64,12 +66,12 @@ export function BuyerOverviewView({
 
     const totalSpent = paidOrders.reduce(
       (sum, order) => sum + order.finalAmount,
-      0,
+      0
     );
 
     const downloadableProducts = paidOrders.reduce(
       (sum, order) => sum + order.items.length,
-      0,
+      0
     );
 
     const totalDownloadHits = paidOrders.reduce(
@@ -80,7 +82,7 @@ export function BuyerOverviewView({
             downloadUpdates[`${order._id}:${entry.productId}`]?.downloadCount;
           return itemSum + (override ?? entry.downloadCount);
         }, 0),
-      0,
+      0
     );
 
     return {
@@ -128,7 +130,7 @@ export function BuyerOverviewView({
       showToast({
         title: "Secure download started",
         description: `Link for ${result.data.fileName} expires in ${Math.round(
-          result.data.expiresInSeconds / 60,
+          result.data.expiresInSeconds / 60
         )} minutes.`,
         tone: "success",
       });
@@ -138,367 +140,294 @@ export function BuyerOverviewView({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Welcome Row */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 className="font-heading text-h2 text-midnight">
-            Welcome back, {buyerName}
+    <div className="flex flex-col gap-5">
+      {/* Compact Header Row */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <h2 className="font-heading text-lg sm:text-xl font-bold text-midnight truncate">
+            Hi, {firstName}
           </h2>
-          <p className="text-sm text-slate">
-            Track your digital asset orders, instant downloads, and active
-            licenses.
+          <p className="text-xs sm:text-sm text-slate">
+            Orders, downloads, and active licenses at a glance.
           </p>
         </div>
 
         <Link
           href={ROUTES.explore}
-          className={buttonVariants({ variant: "outline", size: "default" })}
+          className={`${buttonVariants({ variant: "outline", size: "sm" })} shrink-0`}
         >
-          <Compass size={17} strokeWidth={1.75} aria-hidden="true" />
+          <Compass size={15} strokeWidth={1.75} aria-hidden="true" />
           <span>Browse Marketplace</span>
         </Link>
       </div>
 
-      {/* Four StatTiles */}
+      {/* Compact Four StatTiles */}
       <section
         aria-label="Buyer summary metrics"
-        className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
       >
-        <Card className="p-5 gap-3">
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-xs sm:text-sm font-medium text-slate">
+        <Card className="p-3.5 sm:p-4 gap-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate truncate">
               Total purchases
             </span>
-            <span className="w-9 h-9 rounded-input bg-sky text-midnight inline-flex items-center justify-center shrink-0">
-              <Receipt size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span className="w-8 h-8 rounded-input bg-sky text-midnight inline-flex items-center justify-center shrink-0">
+              <Receipt size={16} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
-          <span className="font-heading text-2xl sm:text-h2 text-midnight tabular-nums">
+          <span className="font-heading text-xl sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
             {metrics.totalPurchases}
           </span>
-          <span className="text-xs text-volt-deep font-medium">
-            {metrics.thisMonthCount} orders this month
+          <span className="text-[11px] text-volt-deep font-medium">
+            {metrics.thisMonthCount} order{metrics.thisMonthCount === 1 ? "" : "s"} this month
           </span>
         </Card>
 
-        <Card className="p-5 gap-3">
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-xs sm:text-sm font-medium text-slate">
-              Total amount spent
+        <Card className="p-3.5 sm:p-4 gap-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate truncate">
+              Total spent
             </span>
-            <span className="w-9 h-9 rounded-input bg-mint text-midnight inline-flex items-center justify-center shrink-0">
-              <Wallet size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span className="w-8 h-8 rounded-input bg-mint text-midnight inline-flex items-center justify-center shrink-0">
+              <Wallet size={16} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
-          <span className="font-heading text-2xl sm:text-h2 text-midnight tabular-nums">
+          <span className="font-heading text-xl sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
             {formatPaisa(metrics.totalSpent)}
           </span>
-          <span className="text-xs text-slate">Paid via Stripe BDT</span>
+          <span className="text-[11px] text-slate">Paid via Stripe BDT</span>
         </Card>
 
-        <Card className="p-5 gap-3">
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-xs sm:text-sm font-medium text-slate">
+        <Card className="p-3.5 sm:p-4 gap-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate truncate">
               Downloadable assets
             </span>
-            <span className="w-9 h-9 rounded-input bg-lilac text-midnight inline-flex items-center justify-center shrink-0">
-              <ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span className="w-8 h-8 rounded-input bg-lilac text-midnight inline-flex items-center justify-center shrink-0">
+              <ShoppingBag size={16} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
-          <span className="font-heading text-2xl sm:text-h2 text-midnight tabular-nums">
+          <span className="font-heading text-xl sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
             {metrics.downloadableProducts}
           </span>
-          <span className="text-xs text-iris font-medium">
+          <span className="text-[11px] text-iris font-medium">
             Instant signed access
           </span>
         </Card>
 
-        <Card className="p-5 gap-3">
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-xs sm:text-sm font-medium text-slate">
+        <Card className="p-3.5 sm:p-4 gap-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate truncate">
               Total downloads
             </span>
-            <span className="w-9 h-9 rounded-input bg-butter text-midnight inline-flex items-center justify-center shrink-0">
-              <Download size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span className="w-8 h-8 rounded-input bg-butter text-midnight inline-flex items-center justify-center shrink-0">
+              <Download size={16} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
-          <span className="font-heading text-2xl sm:text-h2 text-midnight tabular-nums">
+          <span className="font-heading text-xl sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
             {metrics.totalDownloadHits}
           </span>
-          <span className="text-xs text-slate">Across active orders</span>
+          <span className="text-[11px] text-slate">Across active orders</span>
         </Card>
       </section>
 
-      {/* Two Columns: Recent purchases (8) + Recently accessed downloads (4) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <Card className="lg:col-span-8 p-5 sm:p-6 gap-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex flex-col gap-0.5">
-              <h3 className="font-heading text-h3 text-midnight">
-                Recent purchases
-              </h3>
-              <span className="text-xs text-slate">
-                Your latest {recentOrders.length} orders
+      {/* Full-Width Recent Purchases Table */}
+      <Card className="p-5 sm:p-6 gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col gap-0.5">
+            <h3 className="font-heading text-h4 sm:text-h3 text-midnight">
+              Recent purchases
+            </h3>
+            <span className="text-xs text-slate">
+              Your latest {recentOrders.length} order{recentOrders.length === 1 ? "" : "s"}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              onClick={() => setIsDownloadsModalOpen(true)}
+            >
+              <Download size={14} strokeWidth={1.75} aria-hidden="true" />
+              <span>Quick Downloads</span>
+              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-midnight text-snow text-[11px] font-semibold tabular-nums">
+                {recentDownloads.length}
               </span>
-            </div>
+            </Button>
+
             <Link
               href={ROUTES.buyerPurchases}
-              className="text-sm font-semibold text-iris hover:underline inline-flex items-center gap-1 shrink-0"
+              className="text-sm font-semibold text-iris hover:underline inline-flex items-center gap-1"
             >
               <span>View all</span>
               <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </div>
+        </div>
 
-          {recentOrders.length === 0 ? (
-            <div className="py-10 px-4 flex flex-col items-center text-center gap-3 border border-fog rounded-input bg-chalk/40">
-              <div className="w-12 h-12 rounded-card bg-sky text-midnight inline-flex items-center justify-center">
-                <PackageOpen size={22} strokeWidth={1.75} aria-hidden="true" />
-              </div>
-              <div className="flex flex-col gap-1 max-w-xs">
-                <p className="font-heading text-h4 text-midnight">
-                  No orders yet
-                </p>
-                <p className="text-xs text-slate">
-                  Once you buy a UI kit, font, or code template, your orders
-                  will appear here.
-                </p>
-              </div>
-              <Link
-                href={ROUTES.explore}
-                className={buttonVariants({ variant: "default", size: "sm" })}
-              >
-                Explore Products
-              </Link>
+        {recentOrders.length === 0 ? (
+          <div className="py-10 px-4 flex flex-col items-center text-center gap-3 border border-fog rounded-input bg-chalk/40">
+            <div className="w-12 h-12 rounded-card bg-sky text-midnight inline-flex items-center justify-center">
+              <PackageOpen size={22} strokeWidth={1.75} aria-hidden="true" />
             </div>
-          ) : (
-            <>
-              {/* Desktop Table */}
-              <div className="hidden md:block border border-fog rounded-input overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-chalk border-b border-fog">
-                      <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate">
-                        Order ID
-                      </th>
-                      <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate">
-                        Date
-                      </th>
-                      <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate">
-                        Products
-                      </th>
-                      <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate">
-                        Amount
-                      </th>
-                      <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate">
-                        Status
-                      </th>
-                      <th className="px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate text-right">
-                        Action
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-fog">
-                    {recentOrders.map((order) => (
-                      <tr
-                        key={order._id}
-                        className="hover:bg-chalk/60 transition-colors duration-micro"
-                      >
-                        <td className="px-3 py-3.5 text-sm font-semibold text-midnight tabular-nums whitespace-nowrap">
-                          #{order.orderCode}
-                        </td>
-                        <td className="px-3 py-3.5 text-sm text-slate tabular-nums whitespace-nowrap">
-                          {formatDate(order.paidAt ?? order.createdAt)}
-                        </td>
-                        <td className="px-3 py-3.5 text-sm text-midnight max-w-[220px] truncate">
-                          {summarizeProducts(order)}
-                        </td>
-                        <td className="px-3 py-3.5 text-sm font-bold text-midnight tabular-nums whitespace-nowrap">
-                          {formatPaisa(order.finalAmount)}
-                        </td>
-                        <td className="px-3 py-3.5">
-                          <StatusBadge status={order.paymentStatus} />
-                        </td>
-                        <td className="px-3 py-3.5 text-right">
-                          <Link
-                            href={`${ROUTES.buyerPurchases}?order=${order._id}`}
-                            className="text-sm font-semibold text-iris hover:underline"
-                          >
-                            View
-                          </Link>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Mobile Stacked Cards */}
-              <div className="flex flex-col gap-3 md:hidden">
-                {recentOrders.map((order) => (
-                  <div
-                    key={order._id}
-                    className="border border-fog rounded-input p-3.5 flex flex-col gap-2.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-midnight tabular-nums">
-                          #{order.orderCode}
-                        </span>
-                        <span className="text-xs text-slate tabular-nums">
-                          {formatDate(order.paidAt ?? order.createdAt)}
-                        </span>
-                      </div>
-                      <StatusBadge status={order.paymentStatus} />
-                    </div>
-                    <p className="text-sm text-midnight truncate">
-                      {summarizeProducts(order)}
-                    </p>
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-fog">
-                      <span className="text-sm font-bold text-midnight tabular-nums">
-                        {formatPaisa(order.finalAmount)}
-                      </span>
-                      <Link
-                        href={`${ROUTES.buyerPurchases}?order=${order._id}`}
-                        className={buttonVariants({
-                          variant: "outline",
-                          size: "sm",
-                        })}
-                      >
-                        View
-                      </Link>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-        </Card>
-
-        {/* Recently accessed downloads */}
-        <Card className="lg:col-span-4 p-5 sm:p-6 gap-4">
-          <div className="flex flex-col gap-0.5">
-            <h3 className="font-heading text-h3 text-midnight">
-              Recently accessed downloads
-            </h3>
-            <span className="text-xs text-slate">
-              Quick re-download for paid licenses
-            </span>
-          </div>
-
-          {recentDownloads.length === 0 ? (
-            <div className="py-8 px-4 border border-fog rounded-input bg-chalk/40 text-center flex flex-col items-center gap-2">
-              <Download
-                size={20}
-                strokeWidth={1.75}
-                className="text-slate"
-                aria-hidden="true"
-              />
+            <div className="flex flex-col gap-1 max-w-xs">
+              <p className="font-heading text-h4 text-midnight">
+                No orders yet
+              </p>
               <p className="text-xs text-slate">
-                Files you download from My Purchases will appear here for quick
-                access.
+                Once you buy a UI kit, font, or code template, your orders will appear here.
               </p>
             </div>
-          ) : (
-            <div className="flex flex-col divide-y divide-fog">
-              {recentDownloads.map((item) => {
-                const key = `${item.orderId}:${item.productId}`;
-                const isLoading = activeKey === key;
-                const updated = downloadUpdates[key];
-                const lastAt =
-                  updated?.lastDownloadedAt ?? item.lastDownloadedAt;
-
-                return (
-                  <div
-                    key={key}
-                    className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Image
-                        src={item.thumbnailSnapshot}
-                        alt={item.titleSnapshot}
-                        width={44}
-                        height={44}
-                        className="w-11 h-11 rounded-thumb object-cover border border-fog bg-chalk shrink-0"
-                      />
-                      <div className="flex flex-col gap-1 min-w-0">
-                        <span className="text-sm font-semibold text-midnight truncate">
-                          {item.titleSnapshot}
-                        </span>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-lilac text-midnight text-[11px] font-semibold">
-                            {item.fileTypeSnapshot}
-                          </span>
-                          <span className="text-xs text-slate tabular-nums">
-                            {lastAt ? formatDate(lastAt) : `#${item.orderCode}`}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      disabled={isLoading || activeKey !== null}
-                      onClick={() =>
-                        handleDownload(item.orderId, item.productId)
-                      }
-                      aria-label={`Download ${item.titleSnapshot}`}
-                      className="shrink-0 hover:bg-volt hover:border-volt"
+            <Link
+              href={ROUTES.explore}
+              className={buttonVariants({ variant: "default", size: "sm" })}
+            >
+              Explore Products
+            </Link>
+          </div>
+        ) : (
+          <>
+            {/* Desktop Full-Width Table */}
+            <div className="hidden md:block border border-fog rounded-input overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-chalk border-b border-fog">
+                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate whitespace-nowrap">
+                      Order ID
+                    </th>
+                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate whitespace-nowrap">
+                      Date
+                    </th>
+                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate">
+                      Products
+                    </th>
+                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate whitespace-nowrap">
+                      Amount
+                    </th>
+                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate whitespace-nowrap">
+                      Status
+                    </th>
+                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate text-right whitespace-nowrap">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-fog">
+                  {recentOrders.map((order) => (
+                    <tr
+                      key={order._id}
+                      className="hover:bg-chalk/60 transition-colors duration-micro"
                     >
-                      {isLoading ? (
-                        <Loader2
-                          size={16}
-                          strokeWidth={1.75}
-                          className="animate-spin"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Download
-                          size={16}
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                      )}
-                    </Button>
-                  </div>
-                );
-              })}
+                      <td className="px-4 py-3.5 text-sm font-semibold text-midnight tabular-nums whitespace-nowrap">
+                        #{order.orderCode}
+                      </td>
+                      <td className="px-4 py-3.5 text-sm text-slate tabular-nums whitespace-nowrap">
+                        {formatDate(order.paidAt ?? order.createdAt)}
+                      </td>
+                      <td className="px-4 py-3.5 text-sm text-midnight max-w-[320px] truncate">
+                        {summarizeProducts(order)}
+                      </td>
+                      <td className="px-4 py-3.5 text-sm font-bold text-midnight tabular-nums whitespace-nowrap">
+                        {formatPaisa(order.finalAmount)}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <StatusBadge status={order.paymentStatus} />
+                      </td>
+                      <td className="px-4 py-3.5 text-right">
+                        <Link
+                          href={`${ROUTES.buyerPurchases}?order=${order._id}`}
+                          className="text-sm font-semibold text-iris hover:underline"
+                        >
+                          View
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          )}
-        </Card>
-      </div>
 
-      {/* Mint CTA Tile */}
+            {/* Mobile Stacked Cards */}
+            <div className="flex flex-col gap-3 md:hidden">
+              {recentOrders.map((order) => (
+                <div
+                  key={order._id}
+                  className="border border-fog rounded-input p-3.5 flex flex-col gap-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-midnight tabular-nums">
+                        #{order.orderCode}
+                      </span>
+                      <span className="text-xs text-slate tabular-nums">
+                        {formatDate(order.paidAt ?? order.createdAt)}
+                      </span>
+                    </div>
+                    <StatusBadge status={order.paymentStatus} />
+                  </div>
+                  <p className="text-sm text-midnight truncate">
+                    {summarizeProducts(order)}
+                  </p>
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-fog">
+                    <span className="text-sm font-bold text-midnight tabular-nums">
+                      {formatPaisa(order.finalAmount)}
+                    </span>
+                    <Link
+                      href={`${ROUTES.buyerPurchases}?order=${order._id}`}
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                      })}
+                    >
+                      View
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </Card>
+
+      {/* Compact Mint CTA Tile */}
       <section
         aria-label="Explore Marketplace"
-        className="bg-mint text-midnight rounded-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-fog"
+        className="bg-mint text-midnight rounded-card px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-fog"
       >
-        <div className="flex items-start sm:items-center gap-4 min-w-0">
-          <div className="w-12 h-12 rounded-card bg-snow text-midnight inline-flex items-center justify-center shrink-0">
-            <Sparkles size={22} strokeWidth={1.75} aria-hidden="true" />
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-input bg-snow text-midnight inline-flex items-center justify-center shrink-0">
+            <Sparkles size={19} strokeWidth={1.75} aria-hidden="true" />
           </div>
-          <div className="flex flex-col gap-1">
-            <h3 className="font-heading text-h4 sm:text-h3 text-midnight">
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <h3 className="font-heading text-base font-bold text-midnight">
               Looking for your next asset?
             </h3>
-            <p className="text-sm text-midnight/80">
-              Browse verified UI kits, templates, source code, and e-books
-              priced in ৳ BDT.
+            <p className="text-xs sm:text-sm text-midnight/80 truncate">
+              Browse verified UI kits, templates, source code, and e-books priced in ৳ BDT.
             </p>
           </div>
         </div>
 
         <Link
           href={ROUTES.explore}
-          className={`${buttonVariants({ variant: "default", size: "default" })} shrink-0`}
+          className={`${buttonVariants({ variant: "default", size: "sm" })} shrink-0`}
         >
           <span>Explore Products</span>
-          <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
+          <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
         </Link>
       </section>
+
+      {isDownloadsModalOpen ? (
+        <RecentDownloadsModal
+          downloads={recentDownloads}
+          activeKey={activeKey}
+          downloadUpdates={downloadUpdates}
+          onClose={() => setIsDownloadsModalOpen(false)}
+          onDownload={handleDownload}
+        />
+      ) : null}
     </div>
   );
 }

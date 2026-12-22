@@ -1,10 +1,14 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Check,
+  CheckCircle2,
+  Download,
   Infinity as InfinityIcon,
   ShieldCheck,
   ShoppingBag,
@@ -12,14 +16,14 @@ import {
   User,
   Zap,
 } from "lucide-react";
+import { checkProductOwnedAction } from "@/actions/buyer";
 import { useCart } from "@/components/cart/CartProvider";
 import { useToast } from "@/components/shared/ToastProvider";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/constants/domain";
 import type { ProductDetail } from "@/lib/api/catalog";
 import { authClient } from "@/lib/auth/auth-client";
 import { formatDate, formatFileSize, formatPaisa } from "@/lib/format";
-import Image from "next/image";
 
 interface SessionUser {
   id?: string;
@@ -47,6 +51,34 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
   const isRestrictedRole = user?.role === "SELLER" || user?.role === "ADMIN";
   const isInCart = items.some((item) => item.productId === product._id);
 
+  const ownershipKey =
+    user?.id && user.role === "BUYER" && !isOwnProduct
+      ? `${user.id}:${product._id}`
+      : null;
+
+  const [ownership, setOwnership] = useState<{
+    key: string;
+    orderId: string | null;
+  } | null>(null);
+
+  const ownedOrderId =
+    ownershipKey && ownership?.key === ownershipKey ? ownership.orderId : null;
+
+  useEffect(() => {
+    if (!ownershipKey) return;
+    let active = true;
+
+    checkProductOwnedAction(product._id).then((orderId) => {
+      if (active) {
+        setOwnership({ key: ownershipKey, orderId });
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [ownershipKey, product._id]);
+
   function buildCartItem() {
     return {
       productId: product._id,
@@ -61,6 +93,11 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
   }
 
   function handleAction(action: "buy" | "cart") {
+    if (ownedOrderId) {
+      router.push(`${ROUTES.buyerPurchases}?order=${ownedOrderId}`);
+      return;
+    }
+
     if (isOwnProduct) {
       showToast({
         title: "Your own product",
@@ -159,49 +196,78 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
 
         {/* Action Buttons */}
         <div className="flex flex-col gap-2.5">
-          <Button
-            type="button"
-            disabled={isOwnProduct}
-            onClick={() => handleAction("buy")}
-            className="w-full h-12"
-          >
-            <span>Buy Now</span>
-            <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
-          </Button>
+          {ownedOrderId ? (
+            <>
+              <div className="flex items-center justify-center gap-2 rounded-input bg-mint/60 border border-success/30 px-3.5 py-2.5 text-xs font-semibold text-midnight">
+                <CheckCircle2
+                  size={16}
+                  strokeWidth={2}
+                  className="text-success shrink-0"
+                  aria-hidden="true"
+                />
+                <span>You already own this product</span>
+              </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isOwnProduct}
-            onClick={() => handleAction("cart")}
-            className={`w-full h-12 ${
-              isInCart
-                ? "bg-mint/60 border-success/40 hover:border-success"
-                : "border-midnight"
-            }`}
-          >
-            {isInCart ? (
-              <>
-                <Check size={18} strokeWidth={2} className="text-success" aria-hidden="true" />
-                <span>In Cart · View Cart</span>
-              </>
-            ) : (
-              <>
-                <ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />
-                <span>Add to Cart</span>
-              </>
-            )}
-          </Button>
+              <Link
+                href={`${ROUTES.buyerPurchases}?order=${ownedOrderId}`}
+                className={`${buttonVariants({ variant: "default", size: "default" })} w-full h-12`}
+              >
+                <Download size={18} strokeWidth={1.75} aria-hidden="true" />
+                <span>Download from My Purchases</span>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Button
+                type="button"
+                disabled={isOwnProduct}
+                onClick={() => handleAction("buy")}
+                className="w-full h-12"
+              >
+                <span>Buy Now</span>
+                <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
+              </Button>
 
-          {isOwnProduct ? (
-            <p className="font-caption text-caption text-slate text-center">
-              You published this product.
-            </p>
-          ) : isRestrictedRole ? (
-            <p className="font-caption text-caption text-slate text-center">
-              Switch to a buyer account to purchase.
-            </p>
-          ) : null}
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isOwnProduct}
+                onClick={() => handleAction("cart")}
+                className={`w-full h-12 ${
+                  isInCart
+                    ? "bg-mint/60 border-success/40 hover:border-success"
+                    : "border-midnight"
+                }`}
+              >
+                {isInCart ? (
+                  <>
+                    <Check
+                      size={18}
+                      strokeWidth={2}
+                      className="text-success"
+                      aria-hidden="true"
+                    />
+                    <span>In Cart · View Cart</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />
+                    <span>Add to Cart</span>
+                  </>
+                )}
+              </Button>
+
+              {isOwnProduct ? (
+                <p className="font-caption text-caption text-slate text-center">
+                  You published this product.
+                </p>
+              ) : isRestrictedRole ? (
+                <p className="font-caption text-caption text-slate text-center">
+                  Switch to a buyer account to purchase.
+                </p>
+              ) : null}
+            </>
+          )}
         </div>
 
         {/* Trust Items */}
@@ -285,7 +351,6 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-12 h-12 rounded-full bg-lilac border border-fog overflow-hidden shrink-0 flex items-center justify-center ring-2 ring-volt">
             {product.sellerImage ? (
-               
               <Image
                 src={product.sellerImage}
                 alt={product.sellerName}

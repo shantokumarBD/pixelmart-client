@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { PAYMENT_STATUSES, ROUTES, type PaymentStatus } from "@/constants/domain";
-import { authFetch, requireRole } from "@/lib/auth/session";
 import {
   myOrderSchema,
   ordersMetaSchema,
@@ -14,6 +13,8 @@ import {
   type RecentDownload,
   type SignedDownloadResponse,
 } from "@/validations/order";
+import { authFetch, getApiToken, getSessionWithRetry, requireRole } from "@/lib/auth/session";
+import { clientEnv } from "@/lib/env";
 
 interface ApiEnvelope {
   success?: boolean;
@@ -189,5 +190,48 @@ export async function requestSignedDownloadAction(
       success: false,
       message: "Could not reach server. Please try again.",
     };
+  }
+}
+export async function checkProductOwnedAction(
+  productId: string
+): Promise<string | null> {
+  const safeProductId = productId.trim();
+  if (!safeProductId) return null;
+
+  try {
+    const session = await getSessionWithRetry();
+    if (!session?.user || session.user.role !== "BUYER") {
+      return null;
+    }
+
+    const token = await getApiToken();
+    if (!token) return null;
+
+    const response = await fetch(
+      `${clientEnv.NEXT_PUBLIC_API_URL}/api/orders/my?status=PAID&limit=50`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(15000),
+      }
+    );
+
+    if (!response.ok) return null;
+
+    const json = (await response.json()) as ApiEnvelope;
+    if (!json.success) return null;
+
+    const parsedOrders = z.array(myOrderSchema).safeParse(json.data);
+    if (!parsedOrders.success) return null;
+
+    const matchedOrder = parsedOrders.data.find((order) =>
+      order.items.some((item) => item.productId === safeProductId)
+    );
+
+    return matchedOrder?._id ?? null;
+  } catch {
+    return null;
   }
 }
