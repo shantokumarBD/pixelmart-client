@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   ArrowRight,
   ChevronDown,
@@ -85,7 +85,6 @@ function getInitials(name: string): string {
 
 export function DashboardShell({ user, children }: DashboardShellProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const { showToast } = useToast();
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -114,8 +113,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
     setMobileOpen(false);
     await authClient.signOut();
     showToast({ title: "Logged out", description: "See you soon.", tone: "info" });
-    router.push(ROUTES.login);
-    router.refresh();
+    window.location.replace(ROUTES.login);
   }
 
   function renderNavItems(items: DashboardNavItem[], compact: boolean, onNavigate?: () => void) {

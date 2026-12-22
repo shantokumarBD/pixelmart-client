@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { AlertCircle, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/forms/PasswordInput";
 import { useToast } from "@/components/shared/ToastProvider";
+import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/domain";
 import { authClient } from "@/lib/auth/auth-client";
 import { loginSchema } from "@/validations/auth";
@@ -26,7 +26,6 @@ function getDashboardRoute(role?: string): string {
 }
 
 export function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const { showToast } = useToast();
 
@@ -104,8 +103,7 @@ export function LoginForm() {
       });
 
       const destination = safeRedirect ?? getDashboardRoute(user.role);
-      router.push(destination);
-      router.refresh();
+      window.location.replace(destination);
     } catch {
       const fallbackMsg = "Something went wrong. Please try again.";
       setErrorMessage(fallbackMsg);

@@ -48,7 +48,10 @@ export function SellerApplicationPanel({
   const router = useRouter();
   const { showToast } = useToast();
 
-  const [data, setData] = useState<MySellerApplicationResponse | null>(initialData);
+  const [submittedData, setSubmittedData] =
+    useState<MySellerApplicationResponse | null>(null);
+  const data = submittedData ?? initialData;
+
   const [isReapplying, setIsReapplying] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -310,7 +313,7 @@ export function SellerApplicationPanel({
       return;
     }
 
-    setData(result.data);
+    setSubmittedData(result.data);
     setIsReapplying(false);
     showToast({
       title: "Application received",

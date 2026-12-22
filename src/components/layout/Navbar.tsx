@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   ChevronDown,
   LayoutDashboard,
@@ -40,7 +40,6 @@ function getDashboardRoute(role?: string | null): string {
 
 export function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const { showToast } = useToast();
   const { items: cartItems, openCart } = useCart();
   const { data: session, isPending } = authClient.useSession();
@@ -86,8 +85,7 @@ export function Navbar() {
       description: "See you soon.",
       tone: "info",
     });
-    router.push(ROUTES.home);
-    router.refresh();
+    window.location.replace(ROUTES.home);
   }
 
   return (
