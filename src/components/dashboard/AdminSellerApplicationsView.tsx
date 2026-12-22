@@ -39,12 +39,7 @@ export function AdminSellerApplicationsView({
     useState<SellerApplicantItem[]>(initialApplications);
   const [activeTab, setActiveTab] = useState<TabStatus>("PENDING");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(
-    () =>
-      initialApplications.find(
-        (item) => item.sellerApplication?.status === "PENDING"
-      )?._id ?? null
-  );
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const counts = useMemo(() => {
     const map: Record<TabStatus, number> = {
@@ -252,67 +247,63 @@ export function AdminSellerApplicationsView({
         </div>
       </Card>
 
-      <div className="flex flex-col xl:flex-row items-start gap-6">
-        <div className="flex-1 min-w-0 w-full">
-          <DataTable
-            rows={filteredRows}
-            columns={columns}
-            getRowId={(row) => row._id}
-            emptyTitle={`No ${activeTab.toLowerCase()} applications`}
-            emptyDescription="Applications matching this status and search will appear here."
-            renderMobileCard={(row) => (
-              <article className="bg-chalk/40 border border-fog rounded-thumb p-4 flex flex-col gap-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-9 h-9 rounded-full bg-lilac border border-fog text-midnight text-xs font-semibold inline-flex items-center justify-center shrink-0">
-                      {getUserInitials(row.name)}
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="text-sm font-semibold text-midnight truncate">
-                        {row.name}
-                      </h3>
-                      <p className="text-xs text-slate truncate">{row.email}</p>
-                    </div>
-                  </div>
-                  <StatusBadge status={row.sellerApplication?.status ?? "NONE"} />
+      <DataTable
+        rows={filteredRows}
+        columns={columns}
+        getRowId={(row) => row._id}
+        emptyTitle={`No ${activeTab.toLowerCase()} applications`}
+        emptyDescription="Applications matching this status and search will appear here."
+        renderMobileCard={(row) => (
+          <article className="bg-chalk/40 border border-fog rounded-thumb p-4 flex flex-col gap-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-9 h-9 rounded-full bg-lilac border border-fog text-midnight text-xs font-semibold inline-flex items-center justify-center shrink-0">
+                  {getUserInitials(row.name)}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold text-midnight truncate">
+                    {row.name}
+                  </h3>
+                  <p className="text-xs text-slate truncate">{row.email}</p>
                 </div>
+              </div>
+              <StatusBadge status={row.sellerApplication?.status ?? "NONE"} />
+            </div>
 
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-midnight">
-                    {row.sellerApplication?.storeName ?? "—"}
-                  </span>
-                  <span className="text-slate tabular-nums">
-                    {row.sellerApplication?.submittedAt
-                      ? formatDate(row.sellerApplication.submittedAt)
-                      : formatDate(row.createdAt)}
-                  </span>
-                </div>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-midnight">
+                {row.sellerApplication?.storeName ?? "—"}
+              </span>
+              <span className="text-slate tabular-nums">
+                {row.sellerApplication?.submittedAt
+                  ? formatDate(row.sellerApplication.submittedAt)
+                  : formatDate(row.createdAt)}
+              </span>
+            </div>
 
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setSelectedId(row._id)}
-                  className="w-full"
-                >
-                  Review Application
-                </Button>
-              </article>
-            )}
-          />
-        </div>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setSelectedId(row._id)}
+              className="w-full"
+            >
+              Review Application
+            </Button>
+          </article>
+        )}
+      />
 
-        {selectedApp ? (
-          <SellerApplicationReviewDrawer
-            key={selectedApp._id}
-            applicant={selectedApp}
-            isSubmitting={isSubmitting}
-            onClose={() => setSelectedId(null)}
-            onApprove={() => handleReview("APPROVE")}
-            onReject={(reason) => handleReview("REJECT", reason)}
-          />
-        ) : null}
-      </div>
+      {selectedApp ? (
+        <SellerApplicationReviewDrawer
+          key={selectedApp._id}
+          applicant={selectedApp}
+          isSubmitting={isSubmitting}
+          onClose={() => setSelectedId(null)}
+          onApprove={() => handleReview("APPROVE")}
+          onReject={(reason) => handleReview("REJECT", reason)}
+        />
+      ) : null}
     </div>
   );
 }
