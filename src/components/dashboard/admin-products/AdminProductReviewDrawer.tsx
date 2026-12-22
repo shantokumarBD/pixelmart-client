@@ -43,6 +43,9 @@ export function AdminProductReviewDrawer({
   const activeImageUrl =
     previewImages[activePreviewIdx] ?? product.thumbnailUrl ?? "";
 
+  const isPending = product.status === "PENDING";
+  const canArchive = product.status !== "ARCHIVED";
+
   async function submitRejection() {
     const ok = await onReject(rejectionReason);
     if (ok) {
@@ -52,197 +55,218 @@ export function AdminProductReviewDrawer({
   }
 
   return (
-    <Card
-      aria-label="Product review drawer"
-      className="w-full xl:w-[420px] shrink-0 p-0 gap-0 shadow-[0_12px_32px_-12px_rgba(11,18,32,0.12)]"
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-midnight/50 flex items-center justify-center p-4"
     >
-      {/* Header */}
-      <div className="p-6 border-b border-fog flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1.5 min-w-0">
-          <StatusBadge status={product.status} />
-          <h2 className="font-heading text-h3 text-midnight leading-snug">
-            {product.title}
-          </h2>
-          <span className="text-sm text-slate">by {product.sellerName}</span>
+      <Card
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="admin-product-modal-title"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg p-0 gap-0 shadow-[0_24px_48px_-12px_rgba(11,18,32,0.28)] max-h-[90vh] flex flex-col overflow-hidden"
+      >
+        {/* Header */}
+        <div className="p-6 border-b border-fog flex items-start justify-between gap-3 shrink-0">
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <StatusBadge status={product.status} />
+            <h2
+              id="admin-product-modal-title"
+              className="font-heading text-h3 text-midnight leading-snug"
+            >
+              {product.title}
+            </h2>
+            <span className="text-sm text-slate">by {product.sellerName}</span>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            aria-label="Close product inspect modal"
+            onClick={onClose}
+            className="bg-chalk hover:bg-fog"
+          >
+            <X size={18} strokeWidth={1.75} aria-hidden="true" />
+          </Button>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="icon-sm"
-          aria-label="Close review drawer"
-          onClick={onClose}
-          className="bg-chalk hover:bg-fog"
-        >
-          <X size={18} strokeWidth={1.75} aria-hidden="true" />
-        </Button>
-      </div>
-
-      {/* Body */}
-      <div className="p-6 flex flex-col gap-5">
-        {activeImageUrl ? (
-          <div className="flex flex-col gap-2.5">
-            <div className="w-full aspect-[16/10] rounded-card bg-lilac border border-fog overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={activeImageUrl}
-                alt={product.title}
-                className="w-full h-full object-cover"
-              />
+        {/* Scrollable Body */}
+        <div className="p-6 flex-1 overflow-y-auto flex flex-col gap-5">
+          {activeImageUrl ? (
+            <div className="flex flex-col gap-2.5">
+              <div className="w-full aspect-[16/10] rounded-card bg-lilac border border-fog overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={activeImageUrl}
+                  alt={product.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              {previewImages.length > 1 ? (
+                <div className="grid grid-cols-4 gap-2">
+                  {previewImages.map((imgUrl, idx) => (
+                    <button
+                      key={imgUrl}
+                      type="button"
+                      onClick={() => setActivePreviewIdx(idx)}
+                      className={`aspect-[16/10] rounded-input overflow-hidden border-2 cursor-pointer ${
+                        activePreviewIdx === idx
+                          ? "border-iris"
+                          : "border-fog opacity-80 hover:opacity-100"
+                      }`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={imgUrl}
+                        alt={`Preview ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              ) : null}
             </div>
-            {previewImages.length > 1 ? (
-              <div className="grid grid-cols-4 gap-2">
-                {previewImages.map((imgUrl, idx) => (
-                  <button
-                    key={imgUrl}
-                    type="button"
-                    onClick={() => setActivePreviewIdx(idx)}
-                    className={`aspect-[16/10] rounded-input overflow-hidden border-2 cursor-pointer ${
-                      activePreviewIdx === idx
-                        ? "border-iris"
-                        : "border-fog opacity-80 hover:opacity-100"
-                    }`}
+          ) : null}
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-chalk border border-fog rounded-input p-3.5 flex flex-col gap-1">
+              <span className="text-xs text-slate">Price</span>
+              <span className="font-heading text-h4 text-midnight tabular-nums">
+                {formatPaisa(product.discountPrice ?? product.price)}
+              </span>
+            </div>
+            <div className="bg-chalk border border-fog rounded-input p-3.5 flex flex-col gap-1">
+              <span className="text-xs text-slate">File Type &amp; Size</span>
+              <span className="text-xs font-semibold text-midnight tabular-nums">
+                {product.fileType} · {formatFileSize(product.fileSizeBytes)}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <span className="font-heading text-eyebrow uppercase text-slate">
+              Description
+            </span>
+            <p className="text-sm text-midnight leading-relaxed bg-chalk border border-fog rounded-input p-3.5">
+              {product.fullDescription || product.shortDescription}
+            </p>
+          </div>
+
+          {product.tags.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              <span className="font-heading text-eyebrow uppercase text-slate">
+                Tags
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {product.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center h-7 px-3 rounded-full bg-chalk border border-fog text-xs text-midnight"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={imgUrl}
-                      alt={`Preview ${idx + 1}`}
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
+                    {tag}
+                  </span>
                 ))}
               </div>
-            ) : null}
-          </div>
-        ) : null}
-
-        <div className="grid grid-cols-2 gap-3">
-          <div className="bg-chalk border border-fog rounded-input p-3.5 flex flex-col gap-1">
-            <span className="text-xs text-slate">Price</span>
-            <span className="font-heading text-h4 text-midnight tabular-nums">
-              {formatPaisa(product.discountPrice ?? product.price)}
-            </span>
-          </div>
-          <div className="bg-chalk border border-fog rounded-input p-3.5 flex flex-col gap-1">
-            <span className="text-xs text-slate">File Type &amp; Size</span>
-            <span className="text-xs font-semibold text-midnight tabular-nums">
-              {product.fileType} · {formatFileSize(product.fileSizeBytes)}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <span className="font-heading text-eyebrow uppercase text-slate">
-            Description
-          </span>
-          <p className="text-sm text-midnight leading-relaxed bg-chalk border border-fog rounded-input p-3.5 max-h-40 overflow-y-auto">
-            {product.fullDescription || product.shortDescription}
-          </p>
-        </div>
-
-        {product.tags.length > 0 ? (
-          <div className="flex flex-col gap-2">
-            <span className="font-heading text-eyebrow uppercase text-slate">
-              Tags
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {product.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center h-7 px-3 rounded-full bg-chalk border border-fog text-xs text-midnight"
-                >
-                  {tag}
-                </span>
-              ))}
             </div>
-          </div>
-        ) : null}
+          ) : null}
 
-        {product.status === "REJECTED" && product.rejectionReason ? (
-          <div className="bg-error-tint/50 border border-error/30 rounded-input p-3.5 flex flex-col gap-1">
-            <span className="text-xs font-semibold text-error">
-              Rejection Reason
-            </span>
-            <p className="text-sm text-midnight">{product.rejectionReason}</p>
-          </div>
-        ) : null}
+          {product.status === "REJECTED" && product.rejectionReason ? (
+            <div className="bg-error-tint/50 border border-error/30 rounded-input p-3.5 flex flex-col gap-1">
+              <span className="text-xs font-semibold text-error">
+                Rejection Reason
+              </span>
+              <p className="text-sm text-midnight">{product.rejectionReason}</p>
+              <span className="text-xs text-slate pt-1">
+                Waiting for the seller to edit and resubmit for review.
+              </span>
+            </div>
+          ) : null}
 
-        {product.status !== "ARCHIVED" && showRejectBox ? (
-          <div className="bg-error-tint/40 border border-error/30 rounded-card p-4 flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <Label
-                htmlFor="product-reject-reason"
-                className="text-xs font-semibold"
-              >
-                Rejection Reason (required)
-              </Label>
+          {isPending && showRejectBox ? (
+            <div className="bg-error-tint/40 border border-error/30 rounded-card p-4 flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <Label
+                  htmlFor="product-reject-reason"
+                  className="text-xs font-semibold"
+                >
+                  Rejection Reason (required)
+                </Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowRejectBox(false)}
+                  className="h-7 px-2 text-xs text-slate"
+                >
+                  Cancel
+                </Button>
+              </div>
+              <textarea
+                id="product-reject-reason"
+                rows={3}
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+                placeholder="Explain why this product is rejected (min 5 chars)..."
+                className="w-full rounded-input bg-snow border border-fog p-3 text-sm text-midnight placeholder:text-slate focus:outline-none focus:border-error focus:ring-2 focus:ring-error/30"
+              />
               <Button
                 type="button"
-                variant="ghost"
+                variant="destructive"
                 size="sm"
-                onClick={() => setShowRejectBox(false)}
-                className="h-7 px-2 text-xs text-slate"
+                disabled={isSubmitting}
+                onClick={submitRejection}
               >
-                Cancel
+                <XCircle size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span>
+                  {isSubmitting ? "Submitting..." : "Confirm Rejection"}
+                </span>
               </Button>
             </div>
-            <textarea
-              id="product-reject-reason"
-              rows={3}
-              value={rejectionReason}
-              onChange={(e) => setRejectionReason(e.target.value)}
-              placeholder="Explain why this product is rejected (min 5 chars)..."
-              className="w-full rounded-input bg-snow border border-fog p-3 text-sm text-midnight placeholder:text-slate focus:outline-none focus:border-error focus:ring-2 focus:ring-error/30"
-            />
+          ) : null}
+        </div>
+
+        {/* Footer Actions */}
+        {canArchive ? (
+          <div className="p-6 border-t border-fog bg-chalk/60 flex flex-wrap items-center gap-2.5 shrink-0">
+            {isPending ? (
+              <>
+                <Button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={onApprove}
+                  className="flex-1 min-w-[110px]"
+                >
+                  <CheckCircle2 size={17} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Approve</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isSubmitting}
+                  onClick={() => setShowRejectBox(true)}
+                  className="flex-1 min-w-[100px] border-error text-error hover:border-error hover:bg-error-tint"
+                >
+                  <XCircle size={17} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Reject</span>
+                </Button>
+              </>
+            ) : null}
+
             <Button
               type="button"
-              variant="destructive"
-              size="sm"
+              variant="outline"
               disabled={isSubmitting}
-              onClick={submitRejection}
+              onClick={onArchive}
+              className={!isPending ? "w-full" : ""}
+              title="Archive product"
             >
-              <XCircle size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>
-                {isSubmitting ? "Submitting..." : "Confirm Rejection"}
-              </span>
+              <Archive size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>Archive</span>
             </Button>
           </div>
         ) : null}
-      </div>
-
-      {product.status !== "ARCHIVED" ? (
-        <div className="p-6 border-t border-fog bg-chalk/60 flex flex-wrap items-center gap-2.5">
-          <Button
-            type="button"
-            disabled={isSubmitting}
-            onClick={onApprove}
-            className="flex-1 min-w-[110px]"
-          >
-            <CheckCircle2 size={17} strokeWidth={1.75} aria-hidden="true" />
-            <span>Approve</span>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isSubmitting}
-            onClick={() => setShowRejectBox(true)}
-            className="flex-1 min-w-[100px] border-error text-error hover:border-error hover:bg-error-tint"
-          >
-            <XCircle size={17} strokeWidth={1.75} aria-hidden="true" />
-            <span>Reject</span>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isSubmitting}
-            onClick={onArchive}
-            title="Archive product"
-          >
-            <Archive size={16} strokeWidth={1.75} aria-hidden="true" />
-            <span>Archive</span>
-          </Button>
-        </div>
-      ) : null}
-    </Card>
+      </Card>
+    </div>
   );
 }

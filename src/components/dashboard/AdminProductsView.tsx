@@ -7,7 +7,6 @@ import {
   moderateAdminProductAction,
   type AdminProductItem,
 } from "@/actions/adminProducts";
-
 import { DataTable, type DataTableColumn } from "@/components/dashboard/DataTable";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { useToast } from "@/components/shared/ToastProvider";
@@ -39,15 +38,17 @@ export function AdminProductsView({
   const { showToast } = useToast();
   const { isSubmitting, runAction } = useAsyncAction();
 
-  const [products, setProducts] = useState<AdminProductItem[]>(initialProducts);
+  const [overrides, setOverrides] = useState<Record<string, AdminProductItem>>(
+    {}
+  );
   const [activeTab, setActiveTab] = useState<ProductTab>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
-  const [selectedId, setSelectedId] = useState<string | null>(
-    () =>
-      initialProducts.find((item) => item.status === "PENDING")?._id ??
-      initialProducts[0]?._id ??
-      null
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const products = useMemo(
+    () => initialProducts.map((item) => overrides[item._id] ?? item),
+    [initialProducts, overrides]
   );
 
   const categories = useMemo(() => {
@@ -94,9 +95,11 @@ export function AdminProductsView({
   );
 
   function applyUpdatedProduct(updated: AdminProductItem) {
-    setProducts((prev) =>
-      prev.map((item) => (item._id === updated._id ? updated : item))
-    );
+    setOverrides((prev) => ({
+      ...prev,
+      [updated._id]: updated,
+    }));
+    setSelectedId(null);
   }
 
   async function handleModerate(
@@ -288,73 +291,67 @@ export function AdminProductsView({
         </div>
       </Card>
 
-      <div className="flex flex-col xl:flex-row items-start gap-6">
-        <div className="flex-1 min-w-0 w-full">
-          <DataTable
-            rows={filteredRows}
-            columns={columns}
-            getRowId={(row) => row._id}
-            emptyTitle="No products found"
-            emptyDescription="No products match the selected status, category, or search term."
-            renderMobileCard={(row) => (
-              <article className="bg-chalk/40 border border-fog rounded-thumb p-4 flex flex-col gap-3">
-                <div className="flex items-start justify-between gap-2.5">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-12 h-12 rounded-input bg-lilac border border-fog overflow-hidden shrink-0">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={row.thumbnailUrl}
-                        alt={row.title}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-sm font-semibold text-midnight truncate">
-                        {row.title}
-                      </h3>
-                      <p className="text-xs text-slate truncate">
-                        {row.sellerName}
-                      </p>
-                    </div>
-                  </div>
-                  <StatusBadge status={row.status} />
+      <DataTable
+        rows={filteredRows}
+        columns={columns}
+        getRowId={(row) => row._id}
+        emptyTitle="No products found"
+        emptyDescription="No products match the selected status, category, or search term."
+        renderMobileCard={(row) => (
+          <article className="bg-chalk/40 border border-fog rounded-thumb p-4 flex flex-col gap-3">
+            <div className="flex items-start justify-between gap-2.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-12 h-12 rounded-input bg-lilac border border-fog overflow-hidden shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={row.thumbnailUrl}
+                    alt={row.title}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-fog text-xs">
-                  <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-lilac font-semibold text-midnight">
-                    {row.categoryName}
-                  </span>
-                  <span className="font-bold text-midnight tabular-nums">
-                    {formatPaisa(row.discountPrice ?? row.price)}
-                  </span>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold text-midnight truncate">
+                    {row.title}
+                  </h3>
+                  <p className="text-xs text-slate truncate">{row.sellerName}</p>
                 </div>
+              </div>
+              <StatusBadge status={row.status} />
+            </div>
 
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setSelectedId(row._id)}
-                  className="w-full"
-                >
-                  Inspect Product
-                </Button>
-              </article>
-            )}
-          />
-        </div>
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-fog text-xs">
+              <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-lilac font-semibold text-midnight">
+                {row.categoryName}
+              </span>
+              <span className="font-bold text-midnight tabular-nums">
+                {formatPaisa(row.discountPrice ?? row.price)}
+              </span>
+            </div>
 
-        {selectedProduct ? (
-          <AdminProductReviewDrawer
-            key={selectedProduct._id}
-            product={selectedProduct}
-            isSubmitting={isSubmitting}
-            onClose={() => setSelectedId(null)}
-            onApprove={() => handleModerate("APPROVE")}
-            onReject={(reason: string) => handleModerate("REJECT", reason)}
-            onArchive={handleArchive}
-          />
-        ) : null}
-      </div>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setSelectedId(row._id)}
+              className="w-full"
+            >
+              Inspect Product
+            </Button>
+          </article>
+        )}
+      />
+
+      {selectedProduct ? (
+        <AdminProductReviewDrawer
+          key={selectedProduct._id}
+          product={selectedProduct}
+          isSubmitting={isSubmitting}
+          onClose={() => setSelectedId(null)}
+          onApprove={() => handleModerate("APPROVE")}
+          onReject={(reason: string) => handleModerate("REJECT", reason)}
+          onArchive={handleArchive}
+        />
+      ) : null}
     </div>
   );
 }
