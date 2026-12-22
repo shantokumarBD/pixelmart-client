@@ -1,8 +1,28 @@
 "use client";
 
-import { Check, Clock, Image as ImageIcon, Star } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  Image as ImageIcon,
+  Star,
+  User,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
+import type { DigitalFileType } from "@/constants/domain";
 import { formatPaisa } from "@/lib/format";
+
+const FILE_TYPE_TINTS: Record<DigitalFileType, string> = {
+  FIG: "bg-lilac",
+  HTML: "bg-mint",
+  ZIP: "bg-sky",
+  PDF: "bg-butter",
+  EPUB: "bg-butter",
+  PSD: "bg-peach",
+  AI: "bg-peach",
+  SKETCH: "bg-rose",
+  MP4: "bg-aqua",
+};
 
 interface ProductPreviewSidebarProps {
   title: string;
@@ -10,6 +30,7 @@ interface ProductPreviewSidebarProps {
   categoryName: string;
   sellerName: string;
   thumbnailUrl: string;
+  fileType: DigitalFileType;
   pricePaisa: number;
   discountPricePaisa: number | null;
   hasFile: boolean;
@@ -21,10 +42,13 @@ export function ProductPreviewSidebar({
   categoryName,
   sellerName,
   thumbnailUrl,
+  fileType,
   pricePaisa,
   discountPricePaisa,
   hasFile,
 }: ProductPreviewSidebarProps) {
+  const tintClass = FILE_TYPE_TINTS[fileType] ?? "bg-lilac";
+
   const hasValidDiscount =
     discountPricePaisa !== null &&
     discountPricePaisa >= 10000 &&
@@ -58,8 +82,11 @@ export function ProductPreviewSidebar({
           </span>
         </div>
 
-        <article className="bg-snow border border-fog rounded-card p-3.5 shadow-[0_8px_24px_-10px_rgba(11,18,32,0.08)] flex flex-col gap-3.5">
-          <div className="relative rounded-thumb overflow-hidden bg-chalk aspect-[4/3] flex items-center justify-center">
+        <article className="bg-snow border border-fog rounded-card p-4 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex flex-col gap-3.5">
+          {/* Thumbnail */}
+          <div
+            className={`relative w-full aspect-[4/3] rounded-thumb ${tintClass} border border-fog overflow-hidden flex items-center justify-center`}
+          >
             {thumbnailUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -74,68 +101,100 @@ export function ProductPreviewSidebar({
               </div>
             )}
 
+            <span className="absolute top-3 left-3 inline-flex items-center min-h-6 px-2.5 py-0.5 rounded-full bg-midnight text-snow font-label text-label-sm">
+              {fileType}
+            </span>
+
             <div
-              className="absolute top-0 right-0 pointer-events-none"
+              className="absolute top-0 right-0 flex flex-col items-end pointer-events-none"
               aria-hidden="true"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <rect x="8" y="0" width="8" height="8" fill="#FFFFFF" />
-                <rect x="16" y="0" width="8" height="8" fill="#FFFFFF" />
-                <rect x="16" y="8" width="8" height="8" fill="#C8F23D" />
-              </svg>
+              <div className="flex">
+                <span className="w-2 h-2 bg-snow" />
+                <span className="w-2 h-2 bg-snow" />
+                <span className="w-2 h-2 bg-snow" />
+              </div>
+              <div className="flex">
+                <span className="w-2 h-2 bg-snow" />
+                <span className="w-2 h-2 bg-snow" />
+              </div>
+              <div className="flex">
+                <span className="w-2 h-2 bg-snow" />
+              </div>
             </div>
-
-            {categoryName ? (
-              <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-lilac text-midnight text-xs font-semibold">
-                {categoryName}
-              </span>
-            ) : null}
-
-            {discountPercent > 0 ? (
-              <span className="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-volt text-midnight text-xs font-semibold tabular-nums">
-                -{discountPercent}%
-              </span>
-            ) : null}
           </div>
 
-          <div className="flex flex-col gap-2 px-0.5">
-            <h4 className="font-heading text-h4 text-midnight leading-snug line-clamp-2">
+          {/* Category + Rating */}
+          <div className="flex items-center justify-between gap-2">
+            {categoryName ? (
+              <span
+                className={`inline-flex items-center min-h-6 px-3 py-0.5 rounded-full ${tintClass} text-midnight font-label text-label-sm truncate`}
+              >
+                {categoryName}
+              </span>
+            ) : (
+              <span className="h-6" />
+            )}
+
+            <div className="inline-flex items-center gap-1 font-label text-label-sm text-midnight shrink-0">
+              <Star
+                size={15}
+                strokeWidth={1.75}
+                className="text-amber fill-amber"
+                aria-hidden="true"
+              />
+              <span>New</span>
+            </div>
+          </div>
+
+          {/* Title & Description */}
+          <div className="flex flex-col gap-1">
+            <h4 className="font-display font-semibold text-[18px] leading-snug text-midnight line-clamp-2">
               {title.trim() || "Untitled digital product"}
             </h4>
-            <p className="text-xs text-slate line-clamp-2">
+            <p className="font-body text-body-sm text-slate line-clamp-2">
               {shortDescription.trim() ||
                 "Your short product pitch will appear here."}
             </p>
+          </div>
 
-            <div className="flex items-center justify-between gap-2 pt-1">
-              <span className="text-xs text-slate truncate">{sellerName}</span>
-              <div className="flex items-center gap-1 shrink-0">
-                <Star
-                  size={14}
-                  className="text-amber fill-amber"
-                  aria-hidden="true"
-                />
-                <span className="text-xs text-midnight font-semibold">New</span>
-              </div>
-            </div>
+          {/* Seller */}
+          <div className="flex items-center gap-2">
+            <span className="w-6 h-6 rounded-full bg-lilac border border-fog text-iris inline-flex items-center justify-center shrink-0">
+              <User size={13} strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <span className="font-body text-body-sm text-slate truncate">
+              {sellerName}
+            </span>
+          </div>
 
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-fog">
+          {/* Price & CTA */}
+          <div className="flex flex-col gap-3 pt-2.5 border-t border-fog">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-baseline gap-2">
-                <span className="text-base font-extrabold text-midnight tabular-nums">
+                <span className="font-price font-extrabold text-[22px] leading-tight text-midnight tabular-nums">
                   {hasValidDiscount
                     ? formatPaisa(discountPricePaisa)
                     : formatPaisa(pricePaisa)}
                 </span>
                 {hasValidDiscount ? (
-                  <span className="text-xs text-slate line-through tabular-nums">
+                  <span className="font-price font-medium text-body-sm text-slate line-through tabular-nums">
                     {formatPaisa(pricePaisa)}
                   </span>
                 ) : null}
               </div>
-              <span className="h-8 px-3.5 rounded-full bg-midnight text-snow text-xs font-semibold inline-flex items-center">
-                Add to cart
-              </span>
+
+              {discountPercent > 0 ? (
+                <span className="inline-flex items-center min-h-6 px-2.5 py-0.5 rounded-full bg-volt text-on-volt font-label text-label-sm tabular-nums">
+                  -{discountPercent}%
+                </span>
+              ) : null}
             </div>
+
+            <span className="w-full min-h-[42px] px-5 rounded-full bg-snow border border-fog text-midnight font-label text-label-md inline-flex items-center justify-center gap-2">
+              <span>View Details</span>
+              <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+            </span>
           </div>
         </article>
       </Card>

@@ -125,6 +125,16 @@ export function useProductUploads() {
     });
   }
 
+  function resetUploads() {
+    setThumbnailUrl("");
+    setThumbnailName("");
+    setPreviewUrls([]);
+    setStorageKey("");
+    setFileName("");
+    setFileSizeBytes(0);
+    setFileType("ZIP");
+  }
+
   return {
     thumbnailUrl,
     thumbnailName,
@@ -143,5 +153,6 @@ export function useProductUploads() {
     handlePreviewUpload,
     removePreview,
     handleDeliverableUpload,
+    resetUploads,
   };
 }

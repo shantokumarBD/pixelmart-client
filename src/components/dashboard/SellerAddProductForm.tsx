@@ -78,6 +78,17 @@ export function SellerAddProductForm({
     setTags((prev) => [...prev, tag]);
   }
 
+  function resetForm() {
+    setTitle("");
+    setCategoryId(categories[0]?._id ?? "");
+    setShortDescription("");
+    setFullDescription("");
+    setPriceBdt("100");
+    setDiscountBdt("");
+    setTags([]);
+    uploads.resetUploads();
+  }
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (isSubmitting || uploads.isUploadingAny) return;
@@ -128,7 +139,10 @@ export function SellerAddProductForm({
       {
         successTitle: "Submitted for admin review",
         errorTitle: "Could not submit product",
-        onSuccess: () => router.push(ROUTES.sellerProducts),
+        onSuccess: () => {
+          resetForm();
+          router.push(ROUTES.sellerProducts);
+        },
       }
     );
   }
@@ -158,7 +172,7 @@ export function SellerAddProductForm({
         onSubmit={handleSubmit}
         className="w-full flex flex-col lg:flex-row gap-6 items-start"
       >
-        <div className="w-full flex-1 max-w-[760px] min-w-0 flex flex-col gap-6">
+        <div className="w-full flex-1 min-w-0 flex flex-col gap-6">
           <ProductBasicsSection
             categories={categories}
             title={title}
@@ -237,6 +251,7 @@ export function SellerAddProductForm({
           categoryName={selectedCategoryName}
           sellerName={sellerName}
           thumbnailUrl={uploads.thumbnailUrl}
+          fileType={uploads.fileType}
           pricePaisa={pricePaisa}
           discountPricePaisa={discountPricePaisa}
           hasFile={Boolean(uploads.storageKey)}

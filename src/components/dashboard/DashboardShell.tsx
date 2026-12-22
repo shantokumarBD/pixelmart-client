@@ -64,15 +64,24 @@ const NAV_ICON_MAP: Record<DashboardNavIcon, LucideIcon> = {
   payments: Landmark,
 };
 
-function isLinkActive(pathname: string, href: string): boolean {
-  if (
-    href === ROUTES.buyerDashboard ||
-    href === ROUTES.sellerDashboard ||
-    href === ROUTES.adminDashboard
-  ) {
-    return pathname === href;
-  }
-  return pathname === href || pathname.startsWith(`${href}/`);
+function getActiveNavHref(
+  pathname: string,
+  items: DashboardNavItem[]
+): string | null {
+  const matches = items.filter((item) => {
+    if (
+      item.href === ROUTES.buyerDashboard ||
+      item.href === ROUTES.sellerDashboard ||
+      item.href === ROUTES.adminDashboard
+    ) {
+      return pathname === item.href;
+    }
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  });
+
+  if (matches.length === 0) return null;
+  matches.sort((a, b) => b.href.length - a.href.length);
+  return matches[0].href;
 }
 
 function getInitials(name: string): string {
@@ -95,12 +104,19 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
 
   const navGroups = getDashboardNavGroups(user.role);
   const pageTitle = getDashboardPageTitle(pathname, user.role);
+  const activeNavHref = getActiveNavHref(pathname, [
+    ...navGroups.workspace,
+    ...navGroups.account,
+  ]);
   const overviewHref = navGroups.workspace[0]?.href ?? ROUTES.buyerDashboard;
   const showAvatarImg = Boolean(user.image) && failedAvatarUrl !== user.image;
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
         setMenuOpen(false);
       }
     }
@@ -112,14 +128,22 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
     setMenuOpen(false);
     setMobileOpen(false);
     await authClient.signOut();
-    showToast({ title: "Logged out", description: "See you soon.", tone: "info" });
+    showToast({
+      title: "Logged out",
+      description: "See you soon.",
+      tone: "info",
+    });
     window.location.replace(ROUTES.login);
   }
 
-  function renderNavItems(items: DashboardNavItem[], compact: boolean, onNavigate?: () => void) {
+  function renderNavItems(
+    items: DashboardNavItem[],
+    compact: boolean,
+    onNavigate?: () => void
+  ) {
     return items.map((item) => {
       const Icon = NAV_ICON_MAP[item.icon];
-      const active = isLinkActive(pathname, item.href);
+      const active = item.href === activeNavHref;
 
       return (
         <Link
@@ -136,7 +160,12 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
               : "text-fog hover:bg-snow/10 hover:text-snow"
           }`}
         >
-          <Icon size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+          <Icon
+            size={20}
+            strokeWidth={1.75}
+            className="shrink-0"
+            aria-hidden="true"
+          />
           {!compact ? <span className="truncate">{item.label}</span> : null}
         </Link>
       );
@@ -148,18 +177,34 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
       <>
         <div className="flex flex-col gap-5">
           {/* Logo & Collapse / Close Control */}
-          <div className={`flex items-center gap-2 px-1 ${compact ? "justify-center" : "justify-between"}`}>
+          <div
+            className={`flex items-center px-1 ${
+              compact ? "flex-col gap-3" : "justify-between gap-2"
+            }`}
+          >
             <Link
               href={overviewHref}
               onClick={onNavigate}
               className="inline-flex items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
                 <rect x="0" y="0" width="8" height="8" fill="#FFFFFF" />
                 <rect x="8" y="0" width="8" height="8" fill="#FFFFFF" />
-                <path d="M16 0H20C22.2091 0 24 1.79086 24 4V8H16V0Z" fill="#C8F23D" />
+                <path
+                  d="M16 0H20C22.2091 0 24 1.79086 24 4V8H16V0Z"
+                  fill="#C8F23D"
+                />
                 <rect x="0" y="8" width="8" height="8" fill="#FFFFFF" />
-                <path d="M16 8H24V12C24 14.2091 22.2091 16 20 16H16V8Z" fill="#FFFFFF" />
+                <path
+                  d="M16 8H24V12C24 14.2091 22.2091 16 20 16H16V8Z"
+                  fill="#FFFFFF"
+                />
                 <rect x="0" y="16" width="8" height="8" fill="#FFFFFF" />
               </svg>
               {!compact ? (
@@ -186,9 +231,17 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                 className="w-9 h-9 rounded-full bg-snow/10 text-fog hover:bg-snow/20 hover:text-snow inline-flex items-center justify-center transition-colors duration-micro"
               >
                 {compact ? (
-                  <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
+                  <ChevronRight
+                    size={18}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 ) : (
-                  <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+                  <ChevronLeft
+                    size={18}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 )}
               </button>
             )}
@@ -201,11 +254,19 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                 className={`inline-flex items-center gap-1.5 min-h-7 px-3 py-1 rounded-full text-xs font-semibold ${navGroups.roleBadgeClass}`}
               >
                 {user.role === "ADMIN" ? (
-                  <ShieldCheck size={14} strokeWidth={1.75} aria-hidden="true" />
+                  <ShieldCheck
+                    size={14}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 ) : user.role === "SELLER" ? (
                   <Store size={14} strokeWidth={1.75} aria-hidden="true" />
                 ) : (
-                  <ShoppingBag size={14} strokeWidth={1.75} aria-hidden="true" />
+                  <ShoppingBag
+                    size={14}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 )}
                 <span>{navGroups.roleLabel}</span>
               </span>
@@ -259,8 +320,10 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
 
         {/* Bottom User Card */}
         <div
-          className={`bg-snow/10 border border-snow/15 rounded-card p-3 flex items-center ${
-            compact ? "justify-center" : "justify-between gap-2.5"
+          className={`bg-snow/10 border border-snow/15 flex items-center ${
+            compact
+              ? "w-11 h-11 rounded-full p-0 justify-center mx-auto shrink-0"
+              : "rounded-card p-3 justify-between gap-2.5"
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
@@ -353,7 +416,10 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
         {/* Desktop 72px Top Bar */}
         <header className="hidden md:flex w-full h-[72px] px-8 bg-chalk border-b border-fog items-center justify-between gap-4 sticky top-0 z-20">
           <div className="flex flex-col">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-1.5 text-xs text-slate"
+            >
               <span>{navGroups.roleLabel}</span>
               <span aria-hidden="true">/</span>
               <span className="text-midnight font-medium">{pageTitle}</span>
@@ -397,7 +463,12 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                 <span className="text-sm font-semibold text-midnight max-w-[120px] truncate">
                   {user.name.split(" ")[0]}
                 </span>
-                <ChevronDown size={16} strokeWidth={1.75} className="text-slate" aria-hidden="true" />
+                <ChevronDown
+                  size={16}
+                  strokeWidth={1.75}
+                  className="text-slate"
+                  aria-hidden="true"
+                />
               </button>
 
               {menuOpen ? (
@@ -422,7 +493,12 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                     onClick={() => setMenuOpen(false)}
                     className="h-9 px-3 rounded-input text-sm font-medium text-midnight hover:bg-chalk flex items-center gap-2"
                   >
-                    <User size={17} strokeWidth={1.75} className="text-slate" aria-hidden="true" />
+                    <User
+                      size={17}
+                      strokeWidth={1.75}
+                      className="text-slate"
+                      aria-hidden="true"
+                    />
                     <span>Profile</span>
                   </Link>
 
@@ -442,9 +518,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
         </header>
 
         {/* Page Content */}
-        <main className="w-full flex-1 p-4 sm:p-6 lg:p-8">
-          {children}
-        </main>
+        <main className="w-full flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
 
       {/* Mobile Midnight Slide Drawer */}
