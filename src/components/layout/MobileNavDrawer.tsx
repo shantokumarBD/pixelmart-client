@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { ROUTES } from "@/constants/domain";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 
 interface NavUser {
   name?: string | null;
@@ -39,6 +40,8 @@ export function MobileNavDrawer({
   onClose,
   onLogout,
 }: MobileNavDrawerProps) {
+  useEscapeKey(open, onClose);
+
   if (!open) return null;
 
   return (
@@ -46,20 +49,38 @@ export function MobileNavDrawer({
       role="dialog"
       aria-modal="true"
       aria-label="Mobile navigation menu"
-      className="fixed inset-0 z-50 bg-midnight text-snow p-5 flex flex-col justify-between md:hidden overflow-y-auto"
+      className="fixed inset-0 z-[60] pointer-events-auto bg-midnight text-snow p-5 pb-7 flex flex-col justify-between md:hidden overflow-y-auto"
     >
       {/* Top logo & close button */}
       <div className="flex items-center justify-between">
-        <Link href={ROUTES.home} onClick={onClose} className="inline-flex items-center gap-2.5">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <Link
+          href={ROUTES.home}
+          onClick={onClose}
+          className="inline-flex items-center gap-2.5"
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
             <rect x="0" y="0" width="8" height="8" fill="#FFFFFF" />
             <rect x="8" y="0" width="8" height="8" fill="#FFFFFF" />
-            <path d="M16 0H20C22.2091 0 24 1.79086 24 4V8H16V0Z" fill="#C8F23D" />
+            <path
+              d="M16 0H20C22.2091 0 24 1.79086 24 4V8H16V0Z"
+              fill="#C8F23D"
+            />
             <rect x="0" y="8" width="8" height="8" fill="#FFFFFF" />
-            <path d="M16 8H24V12C24 14.2091 22.2091 16 20 16H16V8Z" fill="#FFFFFF" />
+            <path
+              d="M16 8H24V12C24 14.2091 22.2091 16 20 16H16V8Z"
+              fill="#FFFFFF"
+            />
             <rect x="0" y="16" width="8" height="8" fill="#FFFFFF" />
           </svg>
-          <span className="font-h4 text-h4 text-snow tracking-tight">PixelMart</span>
+          <span className="font-h4 text-h4 text-snow tracking-tight">
+            PixelMart
+          </span>
         </Link>
 
         <button

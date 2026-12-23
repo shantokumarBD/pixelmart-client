@@ -6,10 +6,12 @@ const globalForMongo = globalThis as typeof globalThis & {
 };
 
 export const mongoClient: MongoClient =
-  globalForMongo.__mongoClient ?? new MongoClient(serverEnv.MONGODB_URI);
+  globalForMongo.__mongoClient ??
+  new MongoClient(serverEnv.MONGODB_URI, {
+    maxPoolSize: 10,
+    serverSelectionTimeoutMS: 10000,
+  });
 
-if (process.env.NODE_ENV !== "production") {
-  globalForMongo.__mongoClient = mongoClient;
-}
+globalForMongo.__mongoClient = mongoClient;
 
 export const mongoDb = mongoClient.db(serverEnv.MONGODB_DB_NAME);
