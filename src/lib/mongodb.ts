@@ -8,8 +8,10 @@ const globalForMongo = globalThis as typeof globalThis & {
 export const mongoClient: MongoClient =
   globalForMongo.__mongoClient ??
   new MongoClient(serverEnv.MONGODB_URI, {
+    family: 4,
     maxPoolSize: 10,
-    serverSelectionTimeoutMS: 10000,
+    serverSelectionTimeoutMS: 15000,
+    connectTimeoutMS: 15000,
   });
 
 globalForMongo.__mongoClient = mongoClient;
