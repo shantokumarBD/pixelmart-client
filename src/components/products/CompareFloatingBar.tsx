@@ -24,7 +24,7 @@ export function CompareFloatingBar() {
   }
 
   return (
-    <div className="fixed bottom-5 left-5 z-40 flex items-center gap-2 rounded-full border border-fog bg-midnight py-1.5 pl-3.5 pr-2 text-snow shadow-lg">
+    <div className="fixed bottom-20 left-4 sm:bottom-5 sm:left-5 z-40 flex items-center gap-2 rounded-full border border-fog bg-midnight py-1.5 pl-3.5 pr-2 text-snow shadow-lg">
       <GitCompareArrows className="size-4 text-volt shrink-0" />
       <span className="text-xs font-semibold whitespace-nowrap">
         {compareIds.length} / 3 selected

@@ -228,7 +228,10 @@ export function AiChatbotWidget() {
       return;
     }
 
-    if (action.productId && items.length === 0) {
+    if (
+      action.productId &&
+      !items.some((item) => item.productId === action.productId)
+    ) {
       const targetMsg = messages.find((m) => m.id === messageId);
       const matched = targetMsg?.products.find((p) => p._id === action.productId);
       if (matched) {
