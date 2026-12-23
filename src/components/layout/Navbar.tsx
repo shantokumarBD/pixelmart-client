@@ -5,6 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+} from "motion/react";
+import {
   ChevronDown,
   LayoutDashboard,
   LogOut,
@@ -19,6 +25,7 @@ import { MobileNavDrawer } from "@/components/layout/MobileNavDrawer";
 import { useToast } from "@/components/shared/ToastProvider";
 import { ROUTES } from "@/constants/domain";
 import { authClient } from "@/lib/auth/auth-client";
+import { DURATION, EASE_PIXEL, SPRING_SNAPPY } from "@/lib/motion";
 
 interface SessionUser {
   name?: string | null;
@@ -44,8 +51,11 @@ export function Navbar() {
   const { showToast } = useToast();
   const { items: cartItems, openCart } = useCart();
   const { data: session, isPending } = authClient.useSession();
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollY } = useScroll();
 
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
@@ -56,14 +66,21 @@ export function Navbar() {
   const showAvatarImg = Boolean(user?.image) && failedAvatarUrl !== user?.image;
   const cartCount = cartItems.length;
 
-  useEffect(() => {
-    function handleScroll() {
-      setIsScrolled(window.scrollY > 16);
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    setIsScrolled(latest > 24);
+
+    if (prefersReducedMotion || menuOpen || mobileOpen) {
+      setIsHidden(false);
+      return;
     }
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+
+    const previous = scrollY.getPrevious() ?? 0;
+    if (latest > 120 && latest > previous) {
+      setIsHidden(true);
+    } else if (latest < previous || latest <= 24) {
+      setIsHidden(false);
+    }
+  });
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -91,7 +108,14 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 pt-4 px-4 sm:px-6 pointer-events-none">
+      <motion.header
+        initial={false}
+        animate={
+          prefersReducedMotion ? { y: 0 } : { y: isHidden ? -96 : 0 }
+        }
+        transition={{ duration: DURATION.standard, ease: EASE_PIXEL }}
+        className="sticky top-0 z-40 pt-4 px-4 sm:px-6 pointer-events-none"
+      >
         <nav
           aria-label="Main navigation"
           className={`pointer-events-auto max-w-[1120px] mx-auto bg-snow border border-fog rounded-full px-4 sm:px-5 flex items-center justify-between transition-all duration-micro ${
@@ -130,7 +154,7 @@ export function Navbar() {
             </span>
           </Link>
 
-          {/* Center: Desktop links */}
+          {/* Center: Desktop links with shared layoutId active pill */}
           <div className="hidden md:flex items-center gap-1.5">
             {NAV_LINKS.map((item) => {
               const isActive = pathname === item.href;
@@ -140,13 +164,21 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`inline-flex items-center h-9 px-4 rounded-full font-label text-label-md transition-colors duration-micro ${
+                  className={`relative inline-flex items-center h-9 px-4 rounded-full font-label text-label-md transition-colors duration-micro ${
                     isActive
-                      ? "bg-volt text-on-volt"
+                      ? "text-on-volt"
                       : "text-midnight hover:bg-fog"
                   }`}
                 >
-                  {item.label}
+                  {isActive ? (
+                    <motion.span
+                      layoutId="navbar-active-pill"
+                      transition={SPRING_SNAPPY}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-volt"
+                    />
+                  ) : null}
+                  <span className="relative z-10">{item.label}</span>
                 </Link>
               );
             })}
@@ -156,18 +188,27 @@ export function Navbar() {
           <div className="flex items-center gap-2 sm:gap-2.5">
             <button
               type="button"
+              data-cart-badge="true"
               aria-label={`Shopping cart (${cartCount} items)`}
               onClick={openCart}
-              className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-chalk border border-fog text-midnight hover:bg-fog transition-colors duration-micro"
+              className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-chalk border border-fog text-midnight hover:bg-fog transition-colors duration-micro cursor-pointer"
             >
               <ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span
+              <motion.span
+                key={cartCount}
+                initial={
+                  prefersReducedMotion || cartCount === 0
+                    ? false
+                    : { scale: 1.38 }
+                }
+                animate={{ scale: 1 }}
+                transition={SPRING_SNAPPY}
                 className={`absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full border border-snow font-label text-label-sm tabular-nums ${
                   cartCount > 0 ? "bg-volt text-on-volt" : "bg-fog text-midnight"
                 }`}
               >
                 {cartCount}
-              </span>
+              </motion.span>
             </button>
 
             {isPending ? (
@@ -202,7 +243,7 @@ export function Navbar() {
                     aria-expanded={menuOpen}
                     aria-label="Open account menu"
                     onClick={() => setMenuOpen((prev) => !prev)}
-                    className="inline-flex items-center gap-2 h-10 pl-1.5 pr-3 rounded-full bg-chalk border border-fog hover:bg-fog transition-colors duration-micro"
+                    className="inline-flex items-center gap-2 h-10 pl-1.5 pr-3 rounded-full bg-chalk border border-fog hover:bg-fog transition-colors duration-micro cursor-pointer"
                   >
                     {showAvatarImg ? (
                       <Image
@@ -276,7 +317,7 @@ export function Navbar() {
                         type="button"
                         role="menuitem"
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-input text-body-sm text-midnight hover:bg-error-tint transition-colors duration-micro"
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-input text-body-sm text-midnight hover:bg-error-tint transition-colors duration-micro cursor-pointer"
                       >
                         <LogOut
                           size={17}
@@ -312,13 +353,13 @@ export function Navbar() {
               type="button"
               aria-label="Open menu"
               onClick={() => setMobileOpen(true)}
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-chalk border border-fog text-midnight hover:bg-fog transition-colors duration-micro"
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-chalk border border-fog text-midnight hover:bg-fog transition-colors duration-micro cursor-pointer"
             >
               <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         </nav>
-      </header>
+      </motion.header>
 
       <MobileNavDrawer
         open={mobileOpen}
