@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/LoginForm";
-import { ROUTES } from "@/constants/domain";
 import {
   Card,
   CardContent,
@@ -9,6 +8,18 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { ROUTES } from "@/constants/domain";
+import { redirectIfAuthenticated } from "@/lib/auth/session";
+
+interface AuthSearchParams {
+  callbackUrl?: string | string[];
+  redirect?: string | string[];
+  returnUrl?: string | string[];
+}
+
+function firstParam(value?: string | string[]): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
 
 function PixelMartLogo() {
   return (
@@ -46,7 +57,26 @@ const SHOWCASE_PILLS = [
   { tag: "PDF", label: "E-Books & Technical Guides", bg: "bg-butter" },
 ] as const;
 
-export default function LoginPage() {
+async function LoginGate({
+  searchParamsPromise,
+}: {
+  searchParamsPromise: Promise<AuthSearchParams>;
+}) {
+  const params = await searchParamsPromise;
+  const callbackUrl =
+    firstParam(params.callbackUrl) ??
+    firstParam(params.redirect) ??
+    firstParam(params.returnUrl);
+
+  await redirectIfAuthenticated(callbackUrl);
+  return <LoginForm />;
+}
+
+export default function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<AuthSearchParams>;
+}) {
   return (
     <main className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 bg-chalk">
       {/* Mobile compact header */}
@@ -129,7 +159,7 @@ export default function LoginPage() {
                 </p>
               }
             >
-              <LoginForm />
+              <LoginGate searchParamsPromise={searchParams} />
             </Suspense>
           </CardContent>
         </Card>

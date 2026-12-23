@@ -10,6 +10,23 @@ export type AppSession = typeof auth.$Infer.Session;
 
 const jwtSecretKey = new TextEncoder().encode(serverEnv.JWT_SECRET);
 
+function getDashboardRoute(role?: string | null): string {
+  if (role === "ADMIN") return ROUTES.adminDashboard;
+  if (role === "SELLER") return ROUTES.sellerDashboard;
+  return ROUTES.buyerDashboard;
+}
+
+function getSafeCallbackRedirect(param?: string | null): string | null {
+  if (!param) return null;
+  if (!param.startsWith("/") || param.startsWith("//") || param.includes("://")) {
+    return null;
+  }
+  if (param.startsWith(ROUTES.login) || param.startsWith(ROUTES.register)) {
+    return null;
+  }
+  return param;
+}
+
 export async function getSessionWithRetry(): Promise<AppSession | null> {
   const reqHeaders = await headers();
 
@@ -17,11 +34,26 @@ export async function getSessionWithRetry(): Promise<AppSession | null> {
     try {
       return await auth.api.getSession({ headers: reqHeaders });
     } catch {
-      
+      // Retry once for transient cold-start connection hiccups.
     }
   }
 
   return null;
+}
+
+export async function redirectIfAuthenticated(
+  callbackUrl?: string | null
+): Promise<void> {
+  const session = await getSessionWithRetry();
+
+  if (!session || session.user.status === "BLOCKED") {
+    return;
+  }
+
+  const target =
+    getSafeCallbackRedirect(callbackUrl) ??
+    getDashboardRoute(session.user.role);
+  redirect(target);
 }
 
 export async function requireAuth(callbackUrl?: string): Promise<AppSession> {
