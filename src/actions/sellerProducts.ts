@@ -41,6 +41,9 @@ export interface SellerProductItem {
   price: number;
   discountPrice: number | null;
   tags: string[];
+  version?: string;
+  updateNote?: string | null;
+  lastUpdatedAt?: string | null;
   status: ProductStatus;
   rejectionReason: string | null;
   totalSales: number;
@@ -61,7 +64,7 @@ const httpUrlSchema = z
   .url("Must be a valid URL")
   .refine(
     (val) => val.startsWith("https://") || val.startsWith("http://"),
-    "URL must start with http:// or https://",
+    "URL must start with http:// or https://"
   );
 
 const createProductSchema = z
@@ -113,13 +116,26 @@ const createProductSchema = z
       data.discountPrice < data.price,
     {
       message: "Discount price must be lower than regular price",
-    },
+    }
   );
+
+const releaseUpdateSchema = z.object({
+  version: z
+    .string()
+    .trim()
+    .min(1, "Version is required (e.g. 1.1.0)")
+    .max(24, "Version cannot exceed 24 characters"),
+  updateNote: z
+    .string()
+    .trim()
+    .min(3, "Update note must be at least 3 characters")
+    .max(400, "Update note cannot exceed 400 characters"),
+});
 
 export type CreateSellerProductInput = z.infer<typeof createProductSchema>;
 
 export async function getCloudinarySignAction(
-  kind: CloudinaryUploadKind,
+  kind: CloudinaryUploadKind
 ): Promise<
   | { success: true; data: CloudinarySignData }
   | { success: false; message: string }
@@ -168,7 +184,7 @@ export async function fetchSellerProductsAction(): Promise<
 }
 
 export async function createSellerProductAction(
-  input: CreateSellerProductInput,
+  input: CreateSellerProductInput
 ): Promise<
   | { success: true; message: string; data: SellerProductItem }
   | { success: false; message: string }
@@ -213,8 +229,58 @@ export async function createSellerProductAction(
   }
 }
 
-export async function archiveSellerProductAction(
+export async function updateSellerProductReleaseAction(
   productId: string,
+  input: { version: string; updateNote: string }
+): Promise<
+  | { success: true; message: string; data: SellerProductItem }
+  | { success: false; message: string }
+> {
+  await requireRole("SELLER");
+
+  const parsed = releaseUpdateSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      success: false,
+      message:
+        parsed.error.issues[0]?.message ?? "Please enter valid release details",
+    };
+  }
+
+  try {
+    const response = await authFetch(`/api/products/${productId}`, {
+      method: "PATCH",
+      body: JSON.stringify(parsed.data),
+    });
+
+    const json = (await response.json()) as ApiResponse<SellerProductItem>;
+    if (!response.ok || !json.success || !json.data) {
+      return {
+        success: false,
+        message: json.message ?? "Could not publish product update",
+      };
+    }
+
+    revalidatePath(ROUTES.sellerProducts);
+    revalidatePath(ROUTES.buyerDashboard);
+    revalidatePath(ROUTES.buyerPurchases);
+    revalidatePath(ROUTES.productDetails(json.data.slug));
+
+    return {
+      success: true,
+      message: json.message ?? "Release update published for buyers",
+      data: json.data,
+    };
+  } catch {
+    return {
+      success: false,
+      message: "Could not reach server. Please try again.",
+    };
+  }
+}
+
+export async function archiveSellerProductAction(
+  productId: string
 ): Promise<
   | { success: true; message: string; data: SellerProductItem }
   | { success: false; message: string }

@@ -1,5 +1,9 @@
 import { Suspense } from "react";
-import { fetchMyOrdersAction } from "@/actions/buyer";
+import {
+  fetchBuyerProductUpdatesAction,
+  fetchMyOrdersAction,
+} from "@/actions/buyer";
+import { BuyerProductUpdatesCard } from "@/components/dashboard/buyer/BuyerProductUpdatesCard";
 import { BuyerPurchasesView } from "@/components/dashboard/buyer-purchases/BuyerPurchasesView";
 import { Card } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/session";
@@ -20,7 +24,10 @@ async function BuyerPurchasesLoader({
   const rawPage = Number(resolvedParams.page ?? "1");
   const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
 
-  const result = await fetchMyOrdersAction({ page, limit: 12 });
+  const [result, productUpdates] = await Promise.all([
+    fetchMyOrdersAction({ page, limit: 12 }),
+    fetchBuyerProductUpdatesAction(),
+  ]);
 
   if (!result.success) {
     return (
@@ -34,11 +41,14 @@ async function BuyerPurchasesLoader({
   }
 
   return (
-    <BuyerPurchasesView
-      orders={result.data}
-      meta={result.meta}
-      initialSelectedOrderId={resolvedParams.order}
-    />
+    <div className="flex flex-col gap-6">
+      <BuyerProductUpdatesCard updates={productUpdates} />
+      <BuyerPurchasesView
+        orders={result.data}
+        meta={result.meta}
+        initialSelectedOrderId={resolvedParams.order}
+      />
+    </div>
   );
 }
 

@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AlertCircle, Plus, Search, Star } from "lucide-react";
 import {
   archiveSellerProductAction,
   deleteSellerProductAction,
+  updateSellerProductReleaseAction,
   type SellerProductItem,
 } from "@/actions/sellerProducts";
 import { DataTable, type DataTableColumn } from "@/components/dashboard/DataTable";
@@ -17,7 +19,6 @@ import { Input } from "@/components/ui/input";
 import { ROUTES, type ProductStatus } from "@/constants/domain";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { formatDate, formatFileSize, formatPaisa } from "@/lib/format";
-import Image from "next/image";
 
 type ProductTab = "ALL" | ProductStatus;
 
@@ -136,6 +137,29 @@ export function SellerProductsView({
     });
   }
 
+  async function handleReleaseUpdate(input: {
+    version: string;
+    updateNote: string;
+  }): Promise<boolean> {
+    if (!selectedProduct) return false;
+
+    return runAction(
+      () => updateSellerProductReleaseAction(selectedProduct._id, input),
+      {
+        successTitle: "Release update published",
+        errorTitle: "Could not publish update",
+        tone: "success",
+        onSuccess: (updated) => {
+          setOverrides((prev) => ({
+            ...prev,
+            [updated._id]: updated,
+          }));
+          setSelectedId(null);
+        },
+      }
+    );
+  }
+
   const columns: DataTableColumn<SellerProductItem>[] = [
     {
       key: "product",
@@ -143,7 +167,6 @@ export function SellerProductsView({
       cell: (row) => (
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-11 h-11 rounded-thumb bg-lilac border border-fog overflow-hidden shrink-0">
-            { }
             <Image
               src={row.thumbnailUrl}
               alt={row.title}
@@ -157,7 +180,8 @@ export function SellerProductsView({
               {row.title}
             </p>
             <p className="text-xs text-slate truncate">
-              {row.fileType} · {formatFileSize(row.fileSizeBytes)}
+              {row.fileType} · {formatFileSize(row.fileSizeBytes)} · v
+              {row.version ?? "1.0.0"}
             </p>
           </div>
         </div>
@@ -362,7 +386,6 @@ export function SellerProductsView({
             <div className="flex items-start justify-between gap-2.5">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-12 h-12 rounded-thumb bg-lilac border border-fog overflow-hidden shrink-0">
-                  { }
                   <Image
                     src={row.thumbnailUrl}
                     alt={row.title}
@@ -375,7 +398,9 @@ export function SellerProductsView({
                   <h3 className="text-sm font-semibold text-midnight truncate">
                     {row.title}
                   </h3>
-                  <p className="text-xs text-slate">{row.categoryName}</p>
+                  <p className="text-xs text-slate">
+                    {row.categoryName} · v{row.version ?? "1.0.0"}
+                  </p>
                 </div>
               </div>
               <StatusBadge status={row.status} />
@@ -423,6 +448,7 @@ export function SellerProductsView({
           onClose={() => setSelectedId(null)}
           onArchive={handleArchive}
           onDelete={handleDelete}
+          onReleaseUpdate={handleReleaseUpdate}
         />
       ) : null}
     </div>

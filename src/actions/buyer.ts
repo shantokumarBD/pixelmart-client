@@ -3,18 +3,20 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { PAYMENT_STATUSES, ROUTES, type PaymentStatus } from "@/constants/domain";
+import { authFetch, getApiToken, getSessionWithRetry, requireRole } from "@/lib/auth/session";
+import { clientEnv } from "@/lib/env";
 import {
   myOrderSchema,
   ordersMetaSchema,
+  productUpdateNotificationSchema,
   recentDownloadSchema,
   signedDownloadResponseSchema,
   type MyOrder,
   type OrdersMeta,
+  type ProductUpdateNotification,
   type RecentDownload,
   type SignedDownloadResponse,
 } from "@/validations/order";
-import { authFetch, getApiToken, getSessionWithRetry, requireRole } from "@/lib/auth/session";
-import { clientEnv } from "@/lib/env";
 
 interface ApiEnvelope {
   success?: boolean;
@@ -142,6 +144,28 @@ export async function fetchRecentDownloadsAction(
   }
 }
 
+export async function fetchBuyerProductUpdatesAction(): Promise<
+  ProductUpdateNotification[]
+> {
+  await requireRole("BUYER", "SELLER");
+
+  try {
+    const response = await authFetch("/api/orders/updates");
+    if (!response.ok) return [];
+
+    const json = (await response.json()) as ApiEnvelope;
+    if (!json.success) return [];
+
+    const parsed = z
+      .array(productUpdateNotificationSchema)
+      .safeParse(json.data);
+
+    return parsed.success ? parsed.data : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function requestSignedDownloadAction(
   orderId: string,
   productId: string
@@ -192,6 +216,7 @@ export async function requestSignedDownloadAction(
     };
   }
 }
+
 export async function checkProductOwnedAction(
   productId: string
 ): Promise<string | null> {

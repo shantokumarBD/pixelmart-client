@@ -1,28 +1,34 @@
 import { Suspense } from "react";
 import {
+  fetchBuyerProductUpdatesAction,
   fetchMyOrdersAction,
   fetchRecentDownloadsAction,
 } from "@/actions/buyer";
 import { BuyerOverviewView } from "@/components/dashboard/buyer/BuyerOverviewView";
+import { BuyerProductUpdatesCard } from "@/components/dashboard/buyer/BuyerProductUpdatesCard";
 import { requireRole } from "@/lib/auth/session";
 
 async function BuyerOverviewLoader() {
   const session = await requireRole("BUYER");
 
-  const [ordersResult, downloadsResult] = await Promise.all([
+  const [ordersResult, downloadsResult, productUpdates] = await Promise.all([
     fetchMyOrdersAction({ page: 1, limit: 50 }),
     fetchRecentDownloadsAction(6),
+    fetchBuyerProductUpdatesAction(),
   ]);
 
   const orders = ordersResult.success ? ordersResult.data : [];
   const recentDownloads = downloadsResult.success ? downloadsResult.data : [];
 
   return (
-    <BuyerOverviewView
-      buyerName={session.user.name || "Buyer"}
-      orders={orders}
-      recentDownloads={recentDownloads}
-    />
+    <div className="flex flex-col gap-6">
+      <BuyerOverviewView
+        buyerName={session.user.name || "Buyer"}
+        orders={orders}
+        recentDownloads={recentDownloads}
+      />
+      <BuyerProductUpdatesCard updates={productUpdates} />
+    </div>
   );
 }
 

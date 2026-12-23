@@ -142,6 +142,20 @@ export const signedDownloadResponseSchema = z.object({
   lastDownloadedAt: z.string().min(1),
 });
 
+export const productUpdateNotificationSchema = z.object({
+  productId: z.string().min(1),
+  title: z.string().min(1),
+  slug: z.string().min(1),
+  thumbnailUrl: z.string().url(),
+  fileType: z.enum(DIGITAL_FILE_TYPES),
+  version: z.string().min(1),
+  updateNote: z.string().nullable(),
+  lastUpdatedAt: z.string().nullable(),
+  orderCode: z.string().min(1),
+  purchasedAt: z.string().nullable(),
+  isNewSincePurchase: z.boolean(),
+});
+
 export type CartItem = z.infer<typeof cartItemSchema>;
 export type AppliedCoupon = z.infer<typeof appliedCouponSchema>;
 export type OrderPreviewData = z.infer<typeof orderPreviewResponseSchema>;
@@ -152,3 +166,6 @@ export type MyOrder = z.infer<typeof myOrderSchema>;
 export type OrdersMeta = z.infer<typeof ordersMetaSchema>;
 export type RecentDownload = z.infer<typeof recentDownloadSchema>;
 export type SignedDownloadResponse = z.infer<typeof signedDownloadResponseSchema>;
+export type ProductUpdateNotification = z.infer<
+  typeof productUpdateNotificationSchema
+>;
