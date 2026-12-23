@@ -30,6 +30,9 @@ export interface PublicProduct {
   totalSales: number;
   averageRating: number;
   reviewCount: number;
+  version?: string;
+  updateNote?: string | null;
+  lastUpdatedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
