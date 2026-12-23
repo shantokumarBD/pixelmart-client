@@ -83,9 +83,10 @@ Mock data সরানো হয়েছে: হ্যাঁ
 
 ## 4. Animation rule
 
-- Only add motion from `docs/design/MOTION.md`, and only the presets listed for the current page.
-- Motion code lives in small `"use client"` wrappers in `src/components/motion/`. Pages stay Server Components and import the wrappers.
-- Animate `transform` and `opacity` only. Respect `prefers-reduced-motion`.
+- Only add motion from `docs/design/MOTION.md` (including Home v2 presets: `M-PERSPECTIVE`, `M-PINNED-H`, `M-SPOTLIGHT`, `M-TILT`, `M-VELOCITY`, `M-CURTAIN`), and only the presets listed for the current page.
+- Shared motion tokens live in `src/lib/motion.ts`; motion components live in small `"use client"` wrappers in `src/components/motion/`. Pages stay Server Components and pass live MongoDB data (zero dummy data).
+- Animate `transform` and `opacity` only. Respect `prefers-reduced-motion`, and turn off 3D tilt, pinned horizontal scroll, and heavy parallax on touch/mobile screens.
+- Never put `overflow: hidden` on any ancestor of `position: sticky` containers; use `overflow-x: clip` where horizontal clipping is needed.
 - In the first pass of a page, build structure and styling first. Add animation in a separate step or commit unless the task asks for both.
 
 ## 5. Where things are

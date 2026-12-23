@@ -222,6 +222,59 @@
   to { transform: scaleX(0); }
 }
 
+@keyframes pixel-assemble {
+  0%,
+  15% {
+    opacity: 0.12;
+    transform: scale(0.75);
+  }
+  45%,
+  85% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.12;
+    transform: scale(0.75);
+  }
+}
+
+.px-sq {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pixel-assemble 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.px-sq-1 {
+  animation-delay: 0.05s;
+}
+.px-sq-2 {
+  animation-delay: 0.15s;
+}
+.px-sq-3 {
+  animation-delay: 0.25s;
+}
+.px-sq-4 {
+  animation-delay: 0.35s;
+}
+.px-sq-5 {
+  animation-delay: 0.45s;
+}
+.px-sq-6 {
+  animation-delay: 0.55s;
+}
+.px-sq-volt {
+  animation-delay: 0.78s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .px-sq {
+    animation: none;
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @media print {
   body * {
     visibility: hidden;
