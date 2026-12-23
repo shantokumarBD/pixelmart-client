@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, PackageOpen } from "lucide-react";
+
 import { ProductCard } from "@/components/products/ProductCard";
 import { Card } from "@/components/ui/card";
 import { ROUTES } from "@/constants/domain";
@@ -16,18 +17,21 @@ export function FeaturedProductsSection({
       className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-10 flex flex-col gap-6"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <span className="font-heading text-eyebrow uppercase text-slate">
-            Featured
-          </span>
-          <h2 className="font-heading text-h2 text-midnight">
+        <div className="flex flex-col gap-1.5">
+          <div className="inline-flex items-center gap-2">
+            <span className="w-2 h-2 bg-volt shrink-0" aria-hidden="true" />
+            <span className="font-eyebrow text-eyebrow uppercase text-midnight">
+              Featured
+            </span>
+          </div>
+          <h2 className="font-h2 text-2xl sm:text-h2 text-midnight">
             Hand-picked this week
           </h2>
         </div>
 
         <Link
           href={ROUTES.explore}
-          className="text-sm font-semibold text-iris hover:underline inline-flex items-center gap-1"
+          className="font-label text-label-md text-iris hover:underline inline-flex items-center gap-1"
         >
           <span>Explore all</span>
           <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -51,8 +55,12 @@ export function FeaturedProductsSection({
         </Card>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {products.slice(0, 6).map((product) => (
-            <ProductCard key={product._id} product={product} />
+          {products.slice(0, 6).map((product, index) => (
+            <ProductCard
+              key={product._id}
+              product={product}
+              staggerIndex={index}
+            />
           ))}
         </div>
       )}

@@ -1,24 +1,28 @@
 import { Suspense } from "react";
+
 import { fetchPublicCreatorsAction } from "@/actions/analytics";
 import { fetchHomeReviewsAction } from "@/actions/reviews";
+import { AiPortalSection } from "@/components/home/AiPortalSection";
 import { CategoriesBentoSection } from "@/components/home/CategoriesBentoSection";
+import { CreatorDealsSection } from "@/components/home/CreatorDealsSection";
 import { FeaturedCreatorsSection } from "@/components/home/FeaturedCreatorsSection";
 import { FeaturedProductsSection } from "@/components/home/FeaturedProductsSection";
 import { FileFormatSliderSection } from "@/components/home/FileFormatSliderSection";
 import { HeroSection } from "@/components/home/HeroSection";
+import { HomeCompareSection } from "@/components/home/HomeCompareSection";
 import { HomeFaqSection } from "@/components/home/HomeFaqSection";
 import { LiveTickerSection } from "@/components/home/LiveTickerSection";
 import { RecentlyAddedAndSellerBanner } from "@/components/home/RecentlyAddedAndSellerBanner";
 import { ReviewsAndStepsSection } from "@/components/home/ReviewsAndStepsSection";
 import { SpotlightStackSection } from "@/components/home/SpotlightStackSection";
 import { TrendingProductsSection } from "@/components/home/TrendingProductsSection";
+import { UpdatedAssetsSection } from "@/components/home/UpdatedAssetsSection";
 import { WhyChooseSection } from "@/components/home/WhyChooseSection";
 import {
-  HeroEntrance,
   RevealSection,
   ScrollProgressBar,
-  ScrollScaleSection,
 } from "@/components/shared/MotionPrimitives";
+import type { DigitalFileType } from "@/constants/domain";
 import {
   fetchActiveCategories,
   fetchPublicProducts,
@@ -27,76 +31,103 @@ import {
 async function HomeContentLoader() {
   const [
     categories,
-    featuredResult,
+    catalogResult,
     trendingResult,
     creators,
     homeReviews,
   ] = await Promise.all([
     fetchActiveCategories(),
-    fetchPublicProducts({ sort: "recent", limit: 6 }),
+    fetchPublicProducts({ sort: "recent", limit: 24 }),
     fetchPublicProducts({ sort: "popular", limit: 5 }),
     fetchPublicCreatorsAction(6),
     fetchHomeReviewsAction(6),
   ]);
 
-  const featuredProducts = featuredResult.products;
+  const recentProducts = catalogResult.products;
+  const totalProducts = catalogResult.meta.total || recentProducts.length;
   const trendingProducts = trendingResult.products;
+
+  const formatCounts: Partial<Record<DigitalFileType, number>> = {};
+  for (const product of recentProducts) {
+    formatCounts[product.fileType] = (formatCounts[product.fileType] ?? 0) + 1;
+  }
+
+  const compareProducts =
+    trendingProducts.length >= 2 ? trendingProducts : recentProducts;
 
   return (
     <main className="w-full flex flex-col">
       <ScrollProgressBar />
 
-      <HeroEntrance>
-        <HeroSection
-          categories={categories}
-          previewProducts={featuredProducts}
-        />
-      </HeroEntrance>
+      {/* H1: Hero + Search + Dual Parallax Marquees */}
+      <HeroSection
+        categories={categories}
+        previewProducts={recentProducts}
+      />
 
+      {/* Live Velocity Ticker */}
       <LiveTickerSection
-        products={featuredProducts}
+        products={recentProducts}
         categories={categories}
       />
 
-      <RevealSection>
-        <FileFormatSliderSection />
-      </RevealSection>
+      {/* H2: Pinned Horizontal File Format Showcase (no outer transform wrapper) */}
+      <FileFormatSliderSection
+        formatCounts={formatCounts}
+        totalProducts={totalProducts}
+      />
 
-      <ScrollScaleSection>
+      {/* Category Bento Showcase */}
+      <RevealSection>
         <CategoriesBentoSection categories={categories} />
-      </ScrollScaleSection>
-
-      <RevealSection>
-        <SpotlightStackSection products={featuredProducts} />
       </RevealSection>
 
+      {/* H4: Draggable Spotlight Stack */}
+      <SpotlightStackSection products={recentProducts} />
+
+      {/* H10: 3D Perspective Creator Deals (only renders if active discounts exist) */}
+      <CreatorDealsSection products={recentProducts} />
+
+      {/* H5: Featured Products with Staggered Tilt Cards */}
+      <FeaturedProductsSection products={recentProducts} />
+
+      {/* H6: Trending Ranked List with Cursor Floating Preview */}
+      <TrendingProductsSection products={trendingProducts} />
+
+      {/* H11: Sticky Scroll Spec Compare Matrix */}
+      <HomeCompareSection products={compareProducts} />
+
+      {/* H7: Featured Creators Strip */}
+      <FeaturedCreatorsSection
+        creators={creators}
+        products={recentProducts}
+      />
+
+      {/* H12: Velocity-Skewed Changelog & Releases */}
+      <UpdatedAssetsSection products={recentProducts} />
+
+      {/* Why PixelMart */}
       <RevealSection>
-        <FeaturedProductsSection products={featuredProducts} />
-      </RevealSection>
-
-      <ScrollScaleSection>
-        <TrendingProductsSection products={trendingProducts} />
-      </ScrollScaleSection>
-
-      <RevealSection>
-        <FeaturedCreatorsSection creators={creators} />
-      </RevealSection>
-
-      <ScrollScaleSection>
         <WhyChooseSection />
-      </ScrollScaleSection>
-
-      <RevealSection>
-        <ReviewsAndStepsSection reviews={homeReviews} />
       </RevealSection>
 
+      {/* H8: Dual Marquee Reviews + H3: Sticky Stacked Steps */}
+      <ReviewsAndStepsSection reviews={homeReviews} />
+
+      {/* H13: CRAFT / FASTER AI Curtain Portal */}
+      <AiPortalSection
+        products={recentProducts}
+        categories={categories}
+        totalProducts={totalProducts}
+      />
+
+      {/* Quick FAQs */}
       <RevealSection>
         <HomeFaqSection />
       </RevealSection>
 
-      <RevealSection>
-        <RecentlyAddedAndSellerBanner recentProducts={featuredProducts} />
-      </RevealSection>
+      {/* H5: Recently Added + H9: Interactive 90/10 Earnings Calculator Banner */}
+      <RecentlyAddedAndSellerBanner recentProducts={recentProducts} />
     </main>
   );
 }
