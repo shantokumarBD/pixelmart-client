@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -15,12 +16,12 @@ import {
 } from "lucide-react";
 import { getCheckoutStatusAction } from "@/actions/orders";
 import { useCart } from "@/components/cart/CartProvider";
+import { PaymentReceiptModal } from "@/components/payment/PaymentReceiptModal";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ROUTES, type DigitalFileType } from "@/constants/domain";
 import { formatPaisa } from "@/lib/format";
 import type { CheckoutStatusData } from "@/validations/order";
-import Image from "next/image";
 
 const FILE_TYPE_TINTS: Record<DigitalFileType, string> = {
   FIG: "bg-lilac",
@@ -53,6 +54,7 @@ export function PaymentSuccessView({
     useState<CheckoutStatusData>(initialStatus);
   const [pollCount, setPollCount] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [showReceipt, setShowReceipt] = useState(false);
 
   const paymentStatus = statusData.payment.status;
   const order = statusData.order;
@@ -77,13 +79,13 @@ export function PaymentSuccessView({
         const nextStatus = res.data.payment.status;
         if (nextStatus === "FAILED") {
           router.replace(
-            `${ROUTES.paymentFailed}?session_id=${encodeURIComponent(sessionId)}`,
+            `${ROUTES.paymentFailed}?session_id=${encodeURIComponent(sessionId)}`
           );
           return;
         }
         if (nextStatus === "CANCELLED") {
           router.replace(
-            `${ROUTES.paymentCancelled}?session_id=${encodeURIComponent(sessionId)}`,
+            `${ROUTES.paymentCancelled}?session_id=${encodeURIComponent(sessionId)}`
           );
           return;
         }
@@ -352,7 +354,6 @@ export function PaymentSuccessView({
                       <div
                         className={`relative w-12 h-12 rounded-thumb ${tintClass} border border-fog shrink-0 overflow-hidden`}
                       >
-                        { }
                         <Image
                           src={item.thumbnailSnapshot}
                           alt={item.titleSnapshot}
@@ -414,7 +415,7 @@ export function PaymentSuccessView({
             </div>
 
             {/* Actions */}
-            <div className="flex items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href={ROUTES.buyerPurchases}
                 className={`hidden sm:inline-flex ${buttonVariants({
@@ -424,6 +425,16 @@ export function PaymentSuccessView({
                 <Download size={18} strokeWidth={1.75} aria-hidden="true" />
                 <span>Go to My Downloads</span>
               </Link>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowReceipt(true)}
+                className="w-full sm:w-auto h-11 sm:h-12 px-4 shrink-0"
+              >
+                <ReceiptText size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span>Payment receipt</span>
+              </Button>
 
               <Link
                 href={ROUTES.explore}
@@ -458,6 +469,25 @@ export function PaymentSuccessView({
           <span>Go to My Downloads</span>
         </Link>
       </div>
+
+      <PaymentReceiptModal
+        open={showReceipt}
+        onClose={() => setShowReceipt(false)}
+        receipt={{
+          orderCode: order.orderCode,
+          paidAt: order.paidAt,
+          subtotal: order.subtotal,
+          discountAmount: order.discountAmount,
+          finalAmount: order.finalAmount,
+          currency: order.currency,
+          items: order.items.map((item) => ({
+            productId: item.productId,
+            title: item.titleSnapshot,
+            fileType: item.fileTypeSnapshot,
+            unitPrice: item.unitPrice,
+          })),
+        }}
+      />
     </>
   );
 }

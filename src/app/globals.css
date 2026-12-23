@@ -221,3 +221,30 @@
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #pixelmart-payment-receipt,
+  #pixelmart-payment-receipt * {
+    visibility: visible;
+  }
+
+  #pixelmart-payment-receipt {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+    overflow: visible;
+    border: none;
+    box-shadow: none;
+    background: #ffffff;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

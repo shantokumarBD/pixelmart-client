@@ -1,15 +1,18 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import {
   Clock,
   Download,
   Loader2,
   Lock,
+  ReceiptText,
   ShieldCheck,
   X,
 } from "lucide-react";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
+import { PaymentReceiptModal } from "@/components/payment/PaymentReceiptModal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
@@ -38,7 +41,8 @@ export function OrderDetailsModal({
   onClose,
   onDownload,
 }: OrderDetailsModalProps) {
-  useEscapeKey(true, onClose);
+  const [showReceipt, setShowReceipt] = useState(false);
+  useEscapeKey(!showReceipt, onClose);
 
   const isPaid = order.paymentStatus === "PAID";
 
@@ -247,7 +251,7 @@ export function OrderDetailsModal({
         </div>
 
         {/* Footer */}
-        <div className="p-5 sm:p-6 border-t border-fog bg-chalk/60 flex items-center justify-between gap-4 shrink-0">
+        <div className="p-5 sm:p-6 border-t border-fog bg-chalk/60 flex flex-wrap items-center justify-between gap-4 shrink-0">
           <div className="flex flex-col">
             <span className="text-xs text-slate">
               {order.discountAmount > 0
@@ -261,11 +265,45 @@ export function OrderDetailsModal({
             </span>
           </div>
 
-          <Button type="button" variant="outline" onClick={onClose}>
-            Close
-          </Button>
+          <div className="flex items-center gap-2">
+            {isPaid ? (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setShowReceipt(true)}
+              >
+                <ReceiptText size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>Payment receipt</span>
+              </Button>
+            ) : null}
+
+            <Button type="button" variant="outline" onClick={onClose}>
+              Close
+            </Button>
+          </div>
         </div>
       </Card>
+
+      {isPaid ? (
+        <PaymentReceiptModal
+          open={showReceipt}
+          onClose={() => setShowReceipt(false)}
+          receipt={{
+            orderCode: order.orderCode,
+            paidAt: order.paidAt ?? order.createdAt,
+            subtotal: order.subtotal,
+            discountAmount: order.discountAmount,
+            finalAmount: order.finalAmount,
+            currency: order.currency,
+            items: order.items.map((item) => ({
+              productId: item.productId,
+              title: item.titleSnapshot,
+              fileType: item.fileTypeSnapshot,
+              unitPrice: item.unitPrice,
+            })),
+          }}
+        />
+      ) : null}
     </div>
   );
 }
