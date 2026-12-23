@@ -1,35 +1,24 @@
 "use server";
 
-import { z } from "zod";
-import { publicSellerProductSchema } from "@/validations/analytics";
+import { mutateServerData } from "@/lib/api/serverApi";
 import { clientEnv } from "@/lib/env";
-
-const recommendInputSchema = z.object({
-  query: z
-    .string()
-    .trim()
-    .min(3, "Please describe what you need (at least 3 characters)")
-    .max(400, "Query cannot exceed 400 characters"),
-});
-
-const recommendationItemSchema = z.object({
-  product: publicSellerProductSchema.extend({
-    tags: z.array(z.string()).default([]),
-  }),
-  reason: z.string().min(1),
-});
-
-const recommendResponseSchema = z.object({
-  source: z.enum(["gemini", "fallback"]),
-  query: z.string(),
-  recommendations: z.array(recommendationItemSchema),
-});
-
-export type AiRecommendationItem = z.infer<typeof recommendationItemSchema>;
-export type AiRecommendResponse = z.infer<typeof recommendResponseSchema>;
+import {
+  chatInputSchema,
+  chatResponseSchema,
+  recommendInputSchema,
+  recommendResponseSchema,
+  type AiChatResponse,
+  type AiRecommendResponse,
+  type ChatHistoryItem,
+  type ChatInput,
+} from "@/validations/ai";
 
 export type RecommendProductsResult =
   | { success: true; data: AiRecommendResponse }
+  | { success: false; message: string; isValidation?: boolean };
+
+export type ChatWithAiResult =
+  | { success: true; data: AiChatResponse }
   | { success: false; message: string; isValidation?: boolean };
 
 interface ApiEnvelope {
@@ -39,9 +28,13 @@ interface ApiEnvelope {
 }
 
 export async function recommendProductsAction(
-  rawQuery: string
+  rawQuery: string,
+  history: ChatHistoryItem[] = []
 ): Promise<RecommendProductsResult> {
-  const parsedInput = recommendInputSchema.safeParse({ query: rawQuery });
+  const parsedInput = recommendInputSchema.safeParse({
+    query: rawQuery,
+    history,
+  });
   if (!parsedInput.success) {
     return {
       success: false,
@@ -59,7 +52,7 @@ export async function recommendProductsAction(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsedInput.data),
         cache: "no-store",
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(25000),
       }
     );
 
@@ -87,4 +80,42 @@ export async function recommendProductsAction(
       message: "Could not reach the recommendation service. Please try again.",
     };
   }
+}
+
+export async function chatWithAiAction(
+  rawInput: ChatInput
+): Promise<ChatWithAiResult> {
+  const parsedInput = chatInputSchema.safeParse(rawInput);
+  if (!parsedInput.success) {
+    return {
+      success: false,
+      message:
+        parsedInput.error.issues[0]?.message ?? "Please enter a valid message",
+      isValidation: true,
+    };
+  }
+
+  const result = await mutateServerData<unknown>(
+    "/api/ai/chat",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(parsedInput.data),
+    },
+    "Could not reach PixelMart AI right now"
+  );
+
+  if (!result.success) {
+    return { success: false, message: result.message };
+  }
+
+  const parsedData = chatResponseSchema.safeParse(result.data);
+  if (!parsedData.success) {
+    return {
+      success: false,
+      message: "Received unexpected response format from AI assistant",
+    };
+  }
+
+  return { success: true, data: parsedData.data };
 }
