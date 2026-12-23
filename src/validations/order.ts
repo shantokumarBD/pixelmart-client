@@ -18,6 +18,12 @@ export const cartItemSchema = z.object({
 
 export const cartStorageSchema = z.array(cartItemSchema);
 
+export const appliedCouponSchema = z.object({
+  code: z.string().min(1),
+  discountPercent: z.number().int().positive(),
+  discountAmount: z.number().int().nonnegative(),
+});
+
 export const orderPreviewItemSchema = z.object({
   productId: z.string().min(1),
   title: z.string().min(1),
@@ -30,8 +36,11 @@ export const orderPreviewItemSchema = z.object({
 export const orderPreviewResponseSchema = z.object({
   items: z.array(orderPreviewItemSchema),
   subtotal: z.number().int().nonnegative(),
+  itemDiscountAmount: z.number().int().nonnegative().optional(),
+  couponDiscountAmount: z.number().int().nonnegative().optional(),
   discountAmount: z.number().int().nonnegative(),
   finalAmount: z.number().int().nonnegative(),
+  appliedCoupon: appliedCouponSchema.nullable().optional(),
   currency: z.string().min(1),
 });
 
@@ -43,6 +52,7 @@ export const createOrderResponseSchema = z.object({
   subtotal: z.number().int().nonnegative(),
   discountAmount: z.number().int().nonnegative(),
   finalAmount: z.number().int().nonnegative(),
+  appliedCoupon: appliedCouponSchema.nullable().optional(),
   currency: z.string().min(1),
 });
 
@@ -68,6 +78,7 @@ export const checkoutStatusResponseSchema = z.object({
     subtotal: z.number().int().nonnegative(),
     discountAmount: z.number().int().nonnegative(),
     finalAmount: z.number().int().nonnegative(),
+    couponSnapshot: appliedCouponSchema.nullable().optional(),
     currency: z.string().min(1),
     paymentStatus: z.enum(PAYMENT_STATUSES),
     orderStatus: z.enum(ORDER_STATUSES),
@@ -94,6 +105,7 @@ export const myOrderSchema = z.object({
   subtotal: z.number().int().nonnegative(),
   discountAmount: z.number().int().nonnegative(),
   finalAmount: z.number().int().nonnegative(),
+  couponSnapshot: appliedCouponSchema.nullable().optional(),
   currency: z.string().min(1),
   paymentStatus: z.enum(PAYMENT_STATUSES),
   orderStatus: z.enum(ORDER_STATUSES),
@@ -131,6 +143,7 @@ export const signedDownloadResponseSchema = z.object({
 });
 
 export type CartItem = z.infer<typeof cartItemSchema>;
+export type AppliedCoupon = z.infer<typeof appliedCouponSchema>;
 export type OrderPreviewData = z.infer<typeof orderPreviewResponseSchema>;
 export type CreateOrderData = z.infer<typeof createOrderResponseSchema>;
 export type CheckoutStatusData = z.infer<typeof checkoutStatusResponseSchema>;

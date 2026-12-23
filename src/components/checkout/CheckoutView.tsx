@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AlertTriangle, Ban } from "lucide-react";
 import {
@@ -16,7 +17,6 @@ import { ROUTES, type DigitalFileType } from "@/constants/domain";
 import { formatPaisa } from "@/lib/format";
 import type { OrderPreviewData } from "@/validations/order";
 import { CheckoutSummaryCard } from "./CheckoutSummaryCard";
-import Image from "next/image";
 
 const FILE_TYPE_TINTS: Record<DigitalFileType, string> = {
   FIG: "bg-lilac",
@@ -42,6 +42,13 @@ export function CheckoutView() {
   const { showToast } = useToast();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCouponCode, setAppliedCouponCode] = useState<string | null>(
+    null
+  );
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+
   const [previewState, setPreviewState] = useState<PreviewState>({
     key: "",
     data: null,
@@ -50,6 +57,7 @@ export function CheckoutView() {
 
   const productIds = items.map((item) => item.productId);
   const productKey = productIds.join(",");
+  const activePreviewKey = `${productKey}::${appliedCouponCode ?? ""}`;
 
   useEffect(() => {
     if (!isHydrated || !productKey) {
@@ -58,14 +66,24 @@ export function CheckoutView() {
 
     let cancelled = false;
     const idsToCheck = productKey.split(",");
+    const keySnapshot = `${productKey}::${appliedCouponCode ?? ""}`;
 
     async function loadLivePreview() {
-      const result = await previewOrderAction(idsToCheck);
+      const result = await previewOrderAction(
+        idsToCheck,
+        appliedCouponCode ?? undefined
+      );
       if (cancelled) return;
 
       if (!result.success) {
+        if (result.code?.includes("COUPON") && appliedCouponCode) {
+          setAppliedCouponCode(null);
+          setCouponError(result.message);
+          return;
+        }
+
         setPreviewState({
-          key: productKey,
+          key: keySnapshot,
           data: null,
           error: result.message,
           code: result.code,
@@ -74,7 +92,7 @@ export function CheckoutView() {
       }
 
       setPreviewState({
-        key: productKey,
+        key: keySnapshot,
         data: result.data,
         error: null,
       });
@@ -85,15 +103,15 @@ export function CheckoutView() {
     return () => {
       cancelled = true;
     };
-  }, [isHydrated, productKey]);
+  }, [isHydrated, productKey, appliedCouponCode]);
 
   const isLoadingPreview =
-    isHydrated && productIds.length > 0 && previewState.key !== productKey;
+    isHydrated && productIds.length > 0 && previewState.key !== activePreviewKey;
 
   const livePreview =
-    previewState.key === productKey ? previewState.data : null;
+    previewState.key === activePreviewKey ? previewState.data : null;
   const previewError =
-    previewState.key === productKey ? previewState.error : null;
+    previewState.key === activePreviewKey ? previewState.error : null;
 
   const liveItemMap = new Map(
     (livePreview?.items ?? []).map((item) => [item.productId, item])
@@ -110,15 +128,64 @@ export function CheckoutView() {
   const discountAmount =
     livePreview?.discountAmount ?? Math.max(0, fallbackSubtotal - fallbackFinal);
   const finalAmount = livePreview?.finalAmount ?? fallbackFinal;
+  const appliedCoupon = livePreview?.appliedCoupon ?? null;
 
   const canPay =
-    isHydrated && items.length > 0 && !isLoadingPreview && !previewError && livePreview !== null;
+    isHydrated &&
+    items.length > 0 &&
+    !isLoadingPreview &&
+    !previewError &&
+    livePreview !== null;
+
+  async function handleApplyCoupon() {
+    const code = couponInput.trim().toUpperCase();
+    if (!code || productIds.length === 0 || isApplyingCoupon) return;
+
+    setCouponError(null);
+    setIsApplyingCoupon(true);
+
+    const result = await previewOrderAction(productIds, code);
+    setIsApplyingCoupon(false);
+
+    if (!result.success) {
+      setCouponError(result.message);
+      showToast({
+        title: "Coupon unavailable",
+        description: result.message,
+        tone: "error",
+      });
+      return;
+    }
+
+    setAppliedCouponCode(code);
+    setPreviewState({
+      key: `${productKey}::${code}`,
+      data: result.data,
+      error: null,
+    });
+    showToast({
+      title: `Coupon ${code} applied`,
+      description: `You save an extra ${formatPaisa(
+        result.data.couponDiscountAmount ?? 0
+      )}.`,
+      tone: "success",
+    });
+  }
+
+  function handleRemoveCoupon() {
+    setAppliedCouponCode(null);
+    setCouponError(null);
+    setCouponInput("");
+  }
 
   async function handlePaySecurely() {
     if (!canPay || isSubmitting) return;
 
     setIsSubmitting(true);
-    const result = await createOrderCheckoutAction(productIds);
+    const result = await createOrderCheckoutAction(
+      productIds,
+      appliedCouponCode ?? undefined
+    );
 
     if (!result.success) {
       setIsSubmitting(false);
@@ -175,6 +242,16 @@ export function CheckoutView() {
               isLoadingPreview={isLoadingPreview}
               isSubmitting={isSubmitting}
               disabledHint={previewError}
+              couponInput={couponInput}
+              onCouponInputChange={(value) => {
+                setCouponInput(value);
+                if (couponError) setCouponError(null);
+              }}
+              appliedCoupon={appliedCoupon}
+              couponError={couponError}
+              isApplyingCoupon={isApplyingCoupon}
+              onApplyCoupon={handleApplyCoupon}
+              onRemoveCoupon={handleRemoveCoupon}
               onPay={handlePaySecurely}
             />
           </div>
@@ -256,7 +333,6 @@ export function CheckoutView() {
                       href={`/products/${item.slug}`}
                       className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-thumb ${tintClass} border border-fog shrink-0 overflow-hidden`}
                     >
-                      { }
                       <Image
                         src={live?.thumbnailUrl ?? item.thumbnailUrl}
                         alt={live?.title ?? item.title}
@@ -338,6 +414,16 @@ export function CheckoutView() {
             isLoadingPreview={isLoadingPreview}
             isSubmitting={isSubmitting}
             disabledHint={previewError}
+            couponInput={couponInput}
+            onCouponInputChange={(value) => {
+              setCouponInput(value);
+              if (couponError) setCouponError(null);
+            }}
+            appliedCoupon={appliedCoupon}
+            couponError={couponError}
+            isApplyingCoupon={isApplyingCoupon}
+            onApplyCoupon={handleApplyCoupon}
+            onRemoveCoupon={handleRemoveCoupon}
             onPay={handlePaySecurely}
           />
         </div>

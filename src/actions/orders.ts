@@ -16,6 +16,12 @@ const orderIdsSchema = z
   .min(1, "Select at least one product")
   .max(20, "Maximum 20 products per checkout");
 
+const couponInputSchema = z
+  .string()
+  .trim()
+  .max(24, "Coupon code cannot exceed 24 characters")
+  .optional();
+
 const sessionIdSchema = z.string().trim().min(1, "Session ID is required");
 
 interface OrderApiEnvelope {
@@ -38,7 +44,8 @@ export type CheckoutStatusActionResult =
   | { success: false; message: string };
 
 export async function previewOrderAction(
-  productIds: string[]
+  productIds: string[],
+  couponCode?: string
 ): Promise<OrderPreviewActionResult> {
   await requireRole("BUYER");
 
@@ -51,10 +58,24 @@ export async function previewOrderAction(
     };
   }
 
+  const parsedCoupon = couponInputSchema.safeParse(couponCode);
+  if (!parsedCoupon.success) {
+    return {
+      success: false,
+      message: parsedCoupon.error.issues[0]?.message ?? "Invalid coupon code",
+      code: "VALIDATION_ERROR",
+    };
+  }
+
+  const trimmedCoupon = parsedCoupon.data?.trim();
+
   try {
     const response = await authFetch("/api/orders/preview", {
       method: "POST",
-      body: JSON.stringify({ productIds: parsedIds.data }),
+      body: JSON.stringify({
+        productIds: parsedIds.data,
+        ...(trimmedCoupon ? { couponCode: trimmedCoupon } : {}),
+      }),
     });
 
     const json = (await response.json()) as OrderApiEnvelope;
@@ -84,7 +105,8 @@ export async function previewOrderAction(
 }
 
 export async function createOrderCheckoutAction(
-  productIds: string[]
+  productIds: string[],
+  couponCode?: string
 ): Promise<CreateOrderActionResult> {
   await requireRole("BUYER");
 
@@ -97,10 +119,24 @@ export async function createOrderCheckoutAction(
     };
   }
 
+  const parsedCoupon = couponInputSchema.safeParse(couponCode);
+  if (!parsedCoupon.success) {
+    return {
+      success: false,
+      message: parsedCoupon.error.issues[0]?.message ?? "Invalid coupon code",
+      code: "VALIDATION_ERROR",
+    };
+  }
+
+  const trimmedCoupon = parsedCoupon.data?.trim();
+
   try {
     const response = await authFetch("/api/orders", {
       method: "POST",
-      body: JSON.stringify({ productIds: parsedIds.data }),
+      body: JSON.stringify({
+        productIds: parsedIds.data,
+        ...(trimmedCoupon ? { couponCode: trimmedCoupon } : {}),
+      }),
     });
 
     const json = (await response.json()) as OrderApiEnvelope;

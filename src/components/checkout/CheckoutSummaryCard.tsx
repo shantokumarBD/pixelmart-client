@@ -7,10 +7,105 @@ import {
   Loader2,
   Lock,
   ShieldCheck,
+  Tag,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { formatPaisa } from "@/lib/format";
+import type { AppliedCoupon } from "@/validations/order";
+
+interface PromoCodeBoxProps {
+  couponInput: string;
+  onCouponInputChange: (value: string) => void;
+  appliedCoupon: AppliedCoupon | null;
+  couponError: string | null;
+  isApplyingCoupon: boolean;
+  disabled: boolean;
+  onApplyCoupon: () => void;
+  onRemoveCoupon: () => void;
+}
+
+function PromoCodeBox({
+  couponInput,
+  onCouponInputChange,
+  appliedCoupon,
+  couponError,
+  isApplyingCoupon,
+  disabled,
+  onApplyCoupon,
+  onRemoveCoupon,
+}: PromoCodeBoxProps) {
+  if (appliedCoupon) {
+    return (
+      <div className="rounded-input bg-mint/45 border border-fog px-3 py-2.5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Tag
+            size={14}
+            strokeWidth={2}
+            className="text-iris shrink-0"
+            aria-hidden="true"
+          />
+          <span className="text-xs font-semibold text-midnight truncate">
+            {appliedCoupon.code} ({appliedCoupon.discountPercent}% off) applied
+          </span>
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Remove promo coupon"
+          disabled={disabled}
+          onClick={onRemoveCoupon}
+          className="shrink-0 h-7 w-7"
+        >
+          <X size={14} strokeWidth={1.75} aria-hidden="true" />
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center gap-2">
+        <Input
+          type="text"
+          value={couponInput}
+          onChange={(e) => onCouponInputChange(e.target.value.toUpperCase())}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              onApplyCoupon();
+            }
+          }}
+          disabled={disabled || isApplyingCoupon}
+          maxLength={24}
+          aria-label="Promo coupon code"
+          placeholder="Promo code (e.g. SAVE20)"
+          className="h-10 bg-chalk text-sm uppercase"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={disabled || isApplyingCoupon || !couponInput.trim()}
+          onClick={onApplyCoupon}
+          className="h-10 px-4 shrink-0"
+        >
+          {isApplyingCoupon ? (
+            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+          ) : (
+            "Apply"
+          )}
+        </Button>
+      </div>
+      {couponError ? (
+        <p className="text-xs text-coral">{couponError}</p>
+      ) : null}
+    </div>
+  );
+}
 
 interface CheckoutSummaryCardProps {
   subtotal: number;
@@ -20,6 +115,13 @@ interface CheckoutSummaryCardProps {
   isLoadingPreview: boolean;
   isSubmitting: boolean;
   disabledHint: string | null;
+  couponInput: string;
+  onCouponInputChange: (value: string) => void;
+  appliedCoupon: AppliedCoupon | null;
+  couponError: string | null;
+  isApplyingCoupon: boolean;
+  onApplyCoupon: () => void;
+  onRemoveCoupon: () => void;
   onPay: () => void;
 }
 
@@ -31,6 +133,13 @@ export function CheckoutSummaryCard({
   isLoadingPreview,
   isSubmitting,
   disabledHint,
+  couponInput,
+  onCouponInputChange,
+  appliedCoupon,
+  couponError,
+  isApplyingCoupon,
+  onApplyCoupon,
+  onRemoveCoupon,
   onPay,
 }: CheckoutSummaryCardProps) {
   const [mobileExpanded, setMobileExpanded] = useState(false);
@@ -55,7 +164,9 @@ export function CheckoutSummaryCard({
                 </span>
               </span>
               <span className="font-caption text-caption text-slate">
-                Tap to see details
+                {appliedCoupon
+                  ? `Coupon ${appliedCoupon.code} applied · Tap for details`
+                  : "Tap to add promo code or see details"}
               </span>
             </div>
             <span
@@ -73,6 +184,17 @@ export function CheckoutSummaryCard({
               id="mobile-summary-details"
               className="px-4 pb-4 pt-3 border-t border-fog flex flex-col gap-3"
             >
+              <PromoCodeBox
+                couponInput={couponInput}
+                onCouponInputChange={onCouponInputChange}
+                appliedCoupon={appliedCoupon}
+                couponError={couponError}
+                isApplyingCoupon={isApplyingCoupon}
+                disabled={isSubmitting || isLoadingPreview}
+                onApplyCoupon={onApplyCoupon}
+                onRemoveCoupon={onRemoveCoupon}
+              />
+
               <div className="flex items-center justify-between text-body-sm">
                 <span className="text-slate">Subtotal</span>
                 <span className="font-price font-semibold text-midnight tabular-nums">
@@ -82,7 +204,11 @@ export function CheckoutSummaryCard({
 
               {discountAmount > 0 ? (
                 <div className="flex items-center justify-between text-body-sm">
-                  <span className="text-slate">Applicable discount</span>
+                  <span className="text-slate">
+                    {appliedCoupon
+                      ? `Discount (incl. ${appliedCoupon.code})`
+                      : "Applicable discount"}
+                  </span>
                   <span className="font-price font-semibold text-midnight tabular-nums">
                     -{formatPaisa(discountAmount)}
                   </span>
@@ -125,6 +251,17 @@ export function CheckoutSummaryCard({
         <Card className="p-6 gap-5 shadow-[0_8px_24px_-8px_rgba(11,18,32,0.08)]">
           <h2 className="font-h3 text-h3 text-midnight">Order summary</h2>
 
+          <PromoCodeBox
+            couponInput={couponInput}
+            onCouponInputChange={onCouponInputChange}
+            appliedCoupon={appliedCoupon}
+            couponError={couponError}
+            isApplyingCoupon={isApplyingCoupon}
+            disabled={isSubmitting || isLoadingPreview}
+            onApplyCoupon={onApplyCoupon}
+            onRemoveCoupon={onRemoveCoupon}
+          />
+
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between text-body-sm">
               <span className="text-slate">Subtotal</span>
@@ -135,7 +272,11 @@ export function CheckoutSummaryCard({
 
             {discountAmount > 0 ? (
               <div className="flex items-center justify-between text-body-sm">
-                <span className="text-slate">Applicable discount</span>
+                <span className="text-slate">
+                  {appliedCoupon
+                    ? `Discount (incl. ${appliedCoupon.code})`
+                    : "Applicable discount"}
+                </span>
                 <span className="font-price font-semibold text-midnight tabular-nums">
                   -{formatPaisa(discountAmount)}
                 </span>

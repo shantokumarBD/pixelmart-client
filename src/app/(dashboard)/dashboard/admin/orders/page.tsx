@@ -1,26 +1,35 @@
 import { Suspense } from "react";
 import { fetchAdminOrdersAction } from "@/actions/analytics";
-import { AdminOrdersView } from "@/components/dashboard/admin-orders/AdminOrdersView";
+import { fetchAdminCouponsAction } from "@/actions/coupons";
+import { AdminOrdersTabs } from "@/components/dashboard/admin-orders/AdminOrdersTabs";
 import { Card } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/session";
 
 async function AdminOrdersLoader() {
   await requireRole("ADMIN");
 
-  const result = await fetchAdminOrdersAction({ page: 1, limit: 50 });
+  const [ordersResult, coupons] = await Promise.all([
+    fetchAdminOrdersAction({ page: 1, limit: 50 }),
+    fetchAdminCouponsAction(),
+  ]);
 
-  if (!result.success) {
+  if (!ordersResult.success) {
     return (
       <Card className="p-8 text-center items-center gap-2">
         <h2 className="font-heading text-h3 text-midnight">
           Could not load orders
         </h2>
-        <p className="text-sm text-slate max-w-md">{result.message}</p>
+        <p className="text-sm text-slate max-w-md">{ordersResult.message}</p>
       </Card>
     );
   }
 
-  return <AdminOrdersView orders={result.data} />;
+  return (
+    <AdminOrdersTabs
+      initialOrders={ordersResult.data}
+      initialCoupons={coupons ?? []}
+    />
+  );
 }
 
 export default function AdminOrdersPage() {
