@@ -4,15 +4,16 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/forms/PasswordInput";
 import { ProfilePhotoField } from "@/components/forms/ProfilePhotoField";
 import { useToast } from "@/components/shared/ToastProvider";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ROUTES } from "@/constants/domain";
 import { authClient } from "@/lib/auth/auth-client";
 import { registerSchema } from "@/validations/auth";
+import { GoogleAuthButton } from "@/lib/auth/GoogleAuthButton";
 
 function getSafeRedirect(param: string | null): string | null {
   if (!param) return null;
@@ -188,6 +189,12 @@ export function RegisterForm() {
         <span className="font-caption text-caption text-slate">or</span>
         <div className="h-px flex-1 bg-fog" />
       </div>
+
+      <GoogleAuthButton
+        callbackUrl={safeRedirect}
+        disabled={isLoading}
+        label="Sign up with Google"
+      />
 
       <p className="text-center font-body text-body-sm text-slate">
         Already have an account?{" "}

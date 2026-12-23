@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/domain";
 import { authClient } from "@/lib/auth/auth-client";
 import { loginSchema } from "@/validations/auth";
+import { GoogleAuthButton } from "@/lib/auth/GoogleAuthButton";
 
 function getSafeRedirect(param: string | null): string | null {
   if (!param) return null;
@@ -37,6 +38,15 @@ export function LoginForm() {
       searchParams.get("redirect") ||
       searchParams.get("returnUrl")
   );
+
+  const oauthErrorParam = searchParams.get("error");
+  const oauthErrorMessage =
+    oauthErrorParam === "account_not_linked"
+      ? "An account with this email already exists. Please log in with your email and password."
+      : oauthErrorParam
+      ? "Google sign-in could not be completed. Please try again."
+      : "";
+  const visibleError = errorMessage || oauthErrorMessage;
 
   const registerHref = safeRedirect
     ? `${ROUTES.register}?callbackUrl=${encodeURIComponent(safeRedirect)}`
@@ -118,7 +128,7 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-      {errorMessage ? (
+      {visibleError ? (
         <div
           role="alert"
           className="bg-error-tint border border-fog rounded-thumb p-3.5 flex items-start gap-2.5"
@@ -129,7 +139,7 @@ export function LoginForm() {
             className="text-error shrink-0 mt-0.5"
             aria-hidden="true"
           />
-          <p className="font-body text-body-sm text-midnight">{errorMessage}</p>
+          <p className="font-body text-body-sm text-midnight">{visibleError}</p>
         </div>
       ) : null}
 
@@ -166,6 +176,12 @@ export function LoginForm() {
         <span className="font-caption text-caption text-slate">or</span>
         <div className="h-px flex-1 bg-fog" />
       </div>
+
+      <GoogleAuthButton
+        callbackUrl={safeRedirect}
+        disabled={isLoading}
+        label="Continue with Google"
+      />
 
       <p className="text-center font-body text-body-sm text-slate">
         New here?{" "}

@@ -5,6 +5,10 @@ import { clientEnv } from "@/lib/env";
 import { mongoClient, mongoDb } from "@/lib/mongodb";
 import { serverEnv } from "@/lib/server-env";
 
+const hasGoogleCredentials = Boolean(
+  serverEnv.GOOGLE_CLIENT_ID && serverEnv.GOOGLE_CLIENT_SECRET
+);
+
 export const auth = betterAuth({
   secret: serverEnv.BETTER_AUTH_SECRET,
   baseURL: serverEnv.BETTER_AUTH_URL,
@@ -17,6 +21,16 @@ export const auth = betterAuth({
     autoSignIn: false,
     minPasswordLength: 6,
   },
+  ...(hasGoogleCredentials
+    ? {
+        socialProviders: {
+          google: {
+            clientId: serverEnv.GOOGLE_CLIENT_ID as string,
+            clientSecret: serverEnv.GOOGLE_CLIENT_SECRET as string,
+          },
+        },
+      }
+    : {}),
   session: {
     cookieCache: {
       enabled: false,

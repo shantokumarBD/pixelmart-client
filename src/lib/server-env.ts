@@ -11,6 +11,8 @@ const serverEnvSchema = z.object({
     .string()
     .min(32, "JWT_SECRET must be at least 32 characters"),
   IMGBB_API_KEY: z.string().min(1, "IMGBB_API_KEY is required"),
+  GOOGLE_CLIENT_ID: z.string().trim().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().trim().optional(),
 });
 
 const parsed = serverEnvSchema.safeParse(process.env);
