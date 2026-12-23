@@ -3,14 +3,17 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AlertCircle, Plus, Search, Star } from "lucide-react";
+import { AlertCircle, Pencil, Plus, Search, Star } from "lucide-react";
 import {
   archiveSellerProductAction,
   deleteSellerProductAction,
+  updateSellerProductAction,
   updateSellerProductReleaseAction,
   type SellerProductItem,
+  type UpdateSellerProductInput,
 } from "@/actions/sellerProducts";
 import { DataTable, type DataTableColumn } from "@/components/dashboard/DataTable";
+import { SellerProductEditModal } from "@/components/dashboard/seller-products/SellerProductEditModal";
 import { SellerProductManageModal } from "@/components/dashboard/seller-products/SellerProductManageModal";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -18,6 +21,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ROUTES, type ProductStatus } from "@/constants/domain";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
+import type { CategoryItem } from "@/lib/api/catalog";
 import { formatDate, formatFileSize, formatPaisa } from "@/lib/format";
 
 type ProductTab = "ALL" | ProductStatus;
@@ -32,10 +36,12 @@ const TABS: { value: ProductTab; label: string }[] = [
 
 interface SellerProductsViewProps {
   initialProducts: SellerProductItem[];
+  categories: CategoryItem[];
 }
 
 export function SellerProductsView({
   initialProducts,
+  categories,
 }: SellerProductsViewProps) {
   const { isSubmitting, runAction } = useAsyncAction();
 
@@ -46,6 +52,7 @@ export function SellerProductsView({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const products = useMemo(
     () =>
@@ -57,7 +64,7 @@ export function SellerProductsView({
     [initialProducts, overrides]
   );
 
-  const categories = useMemo(() => {
+  const categoryNames = useMemo(() => {
     const names = new Set<string>();
     for (const item of products) {
       if (item.categoryName) names.add(item.categoryName);
@@ -97,6 +104,11 @@ export function SellerProductsView({
   const selectedProduct = useMemo(
     () => products.find((item) => item._id === selectedId) ?? null,
     [products, selectedId]
+  );
+
+  const editingProduct = useMemo(
+    () => products.find((item) => item._id === editingId) ?? null,
+    [products, editingId]
   );
 
   async function handleArchive(): Promise<boolean> {
@@ -155,6 +167,28 @@ export function SellerProductsView({
             [updated._id]: updated,
           }));
           setSelectedId(null);
+        },
+      }
+    );
+  }
+
+  async function handleEditSave(
+    input: UpdateSellerProductInput
+  ): Promise<boolean> {
+    if (!editingProduct) return false;
+
+    return runAction(
+      () => updateSellerProductAction(editingProduct._id, input),
+      {
+        successTitle: "Product updated",
+        errorTitle: "Update failed",
+        tone: "success",
+        onSuccess: (updated) => {
+          setOverrides((prev) => ({
+            ...prev,
+            [updated._id]: updated,
+          }));
+          setEditingId(null);
         },
       }
     );
@@ -259,15 +293,29 @@ export function SellerProductsView({
       header: "Actions",
       align: "right",
       cell: (row) => (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => setSelectedId(row._id)}
-          className="hover:bg-volt hover:border-volt"
-        >
-          Manage
-        </Button>
+        <div className="inline-flex items-center gap-1.5">
+          {row.status !== "ARCHIVED" ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setEditingId(row._id)}
+              className="hover:bg-chalk"
+            >
+              <Pencil size={13} strokeWidth={1.75} aria-hidden="true" />
+              <span>Edit</span>
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setSelectedId(row._id)}
+            className="hover:bg-volt hover:border-volt"
+          >
+            Manage
+          </Button>
+        </div>
       ),
     },
   ];
@@ -354,7 +402,7 @@ export function SellerProductsView({
               className="h-10 pl-3.5 pr-8 rounded-input bg-chalk border border-fog text-xs font-semibold text-midnight focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris"
             >
               <option value="ALL">All Categories</option>
-              {categories.map((cat) => (
+              {categoryNames.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>
@@ -427,15 +475,28 @@ export function SellerProductsView({
               </span>
             </div>
 
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setSelectedId(row._id)}
-              className="w-full"
-            >
-              Manage Product
-            </Button>
+            <div className="flex items-center gap-2">
+              {row.status !== "ARCHIVED" ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setEditingId(row._id)}
+                  className="flex-1"
+                >
+                  Edit
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setSelectedId(row._id)}
+                className="flex-1"
+              >
+                Manage Product
+              </Button>
+            </div>
           </article>
         )}
       />
@@ -449,6 +510,17 @@ export function SellerProductsView({
           onArchive={handleArchive}
           onDelete={handleDelete}
           onReleaseUpdate={handleReleaseUpdate}
+        />
+      ) : null}
+
+      {editingProduct ? (
+        <SellerProductEditModal
+          key={editingProduct._id}
+          product={editingProduct}
+          categories={categories}
+          isSubmitting={isSubmitting}
+          onClose={() => setEditingId(null)}
+          onSave={handleEditSave}
         />
       ) : null}
     </div>

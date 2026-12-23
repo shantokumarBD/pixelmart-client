@@ -2,11 +2,15 @@ import { Suspense } from "react";
 import { fetchSellerProductsAction } from "@/actions/sellerProducts";
 import { SellerProductsView } from "@/components/dashboard/seller-products/SellerProductsView";
 import { Card } from "@/components/ui/card";
+import { fetchActiveCategories } from "@/lib/api/catalog";
 import { requireRole } from "@/lib/auth/session";
 
 async function SellerProductsLoader() {
   await requireRole("SELLER");
-  const products = await fetchSellerProductsAction();
+  const [products, categories] = await Promise.all([
+    fetchSellerProductsAction(),
+    fetchActiveCategories(),
+  ]);
 
   if (!products) {
     return (
@@ -22,7 +26,12 @@ async function SellerProductsLoader() {
     );
   }
 
-  return <SellerProductsView initialProducts={products} />;
+  return (
+    <SellerProductsView
+      initialProducts={products}
+      categories={categories}
+    />
+  );
 }
 
 export default function SellerProductsPage() {

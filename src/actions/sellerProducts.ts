@@ -101,7 +101,7 @@ const createProductSchema = z
     discountPrice: z
       .number()
       .int()
-      .min(MIN_PRODUCT_PRICE_PAISA)
+      .min(MIN_PRODUCT_PRICE_PAISA, "Minimum discount price is ৳100")
       .nullable()
       .optional(),
     tags: z
@@ -114,6 +114,48 @@ const createProductSchema = z
       data.discountPrice === undefined ||
       data.discountPrice === null ||
       data.discountPrice < data.price,
+    {
+      message: "Discount price must be lower than regular price",
+    }
+  );
+
+const updateProductSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(3, "Title must be at least 3 characters")
+      .max(120),
+    categoryId: z.string().trim().min(1, "Please select a category"),
+    shortDescription: z
+      .string()
+      .trim()
+      .min(10, "Short description must be at least 10 characters")
+      .max(240),
+    fullDescription: z
+      .string()
+      .trim()
+      .min(20, "Full description must be at least 20 characters")
+      .max(5000),
+    thumbnailUrl: httpUrlSchema,
+    fileType: z.enum(DIGITAL_FILE_TYPES),
+    price: z
+      .number()
+      .int()
+      .min(MIN_PRODUCT_PRICE_PAISA, "Minimum price is ৳100"),
+    discountPrice: z
+      .number()
+      .int()
+      .min(MIN_PRODUCT_PRICE_PAISA, "Minimum discount price is ৳100")
+      .nullable(),
+    tags: z
+      .array(z.string().trim().min(1).max(30))
+      .min(1, "Add at least 1 tag")
+      .max(10, "Maximum 10 tags allowed"),
+  })
+  .refine(
+    (data) =>
+      data.discountPrice === null || data.discountPrice < data.price,
     {
       message: "Discount price must be lower than regular price",
     }
@@ -133,6 +175,7 @@ const releaseUpdateSchema = z.object({
 });
 
 export type CreateSellerProductInput = z.infer<typeof createProductSchema>;
+export type UpdateSellerProductInput = z.infer<typeof updateProductSchema>;
 
 export async function getCloudinarySignAction(
   kind: CloudinaryUploadKind
@@ -219,6 +262,55 @@ export async function createSellerProductAction(
     return {
       success: true,
       message: json.message ?? "Product submitted for approval",
+      data: json.data,
+    };
+  } catch {
+    return {
+      success: false,
+      message: "Could not reach server. Please try again.",
+    };
+  }
+}
+
+export async function updateSellerProductAction(
+  productId: string,
+  input: UpdateSellerProductInput
+): Promise<
+  | { success: true; message: string; data: SellerProductItem }
+  | { success: false; message: string }
+> {
+  await requireRole("SELLER");
+
+  const parsed = updateProductSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      success: false,
+      message: parsed.error.issues[0]?.message ?? "Please check product fields",
+    };
+  }
+
+  try {
+    const response = await authFetch(`/api/products/${productId}`, {
+      method: "PATCH",
+      body: JSON.stringify(parsed.data),
+    });
+
+    const json = (await response.json()) as ApiResponse<SellerProductItem>;
+    if (!response.ok || !json.success || !json.data) {
+      return {
+        success: false,
+        message: json.message ?? "Could not update product",
+      };
+    }
+
+    revalidatePath(ROUTES.sellerProducts);
+    revalidatePath(ROUTES.adminProducts);
+    revalidatePath(ROUTES.explore);
+    revalidatePath(ROUTES.productDetails(json.data.slug));
+
+    return {
+      success: true,
+      message: json.message ?? "Product updated successfully",
       data: json.data,
     };
   } catch {
