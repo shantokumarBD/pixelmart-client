@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Star, User } from "lucide-react";
+import { VerifiedSellerBadge } from "@/components/shared/VerifiedSellerBadge";
 import { ROUTES } from "@/constants/domain";
 import type { PublicCreator } from "@/validations/analytics";
 
@@ -63,9 +64,14 @@ export function FeaturedCreatorsSection({
               </div>
 
               <div className="min-w-0 flex-1 flex flex-col gap-1">
-                <span className="text-sm font-bold text-snow truncate group-hover:text-volt transition-colors">
-                  {creator.storeName}
-                </span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-sm font-bold text-snow truncate group-hover:text-volt transition-colors">
+                    {creator.storeName}
+                  </span>
+                  {creator.isVerified ? (
+                    <VerifiedSellerBadge variant="dark" compact />
+                  ) : null}
+                </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-fog tabular-nums">
                   <span>{creator.approvedProducts} products</span>
                   <span>·</span>

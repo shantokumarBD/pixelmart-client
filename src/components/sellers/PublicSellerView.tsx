@@ -10,6 +10,7 @@ import {
   User,
 } from "lucide-react";
 import { ProductCard } from "@/components/products/ProductCard";
+import { VerifiedSellerBadge } from "@/components/shared/VerifiedSellerBadge";
 import { Card } from "@/components/ui/card";
 import { ROUTES } from "@/constants/domain";
 import { formatDate } from "@/lib/format";
@@ -68,6 +69,9 @@ export function PublicSellerView({ data }: { data: PublicSellerProfileData }) {
                   <Store size={14} strokeWidth={1.75} aria-hidden="true" />
                   <span>Creator</span>
                 </span>
+                {seller.isVerified ? (
+                  <VerifiedSellerBadge variant="light" />
+                ) : null}
               </div>
 
               {seller.storeDescription || seller.bio ? (

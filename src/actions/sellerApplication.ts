@@ -2,8 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import type { SellerApplicationStatus, UserRole } from "@/constants/domain";
-import { authFetch, getSessionWithRetry } from "@/lib/auth/session";
+import {
+  ROUTES,
+  type SellerApplicationStatus,
+  type UserRole,
+} from "@/constants/domain";
+import { authFetch, getSessionWithRetry, requireRole } from "@/lib/auth/session";
 
 export interface SellerApplicationData {
   storeName: string | null;
@@ -15,14 +19,32 @@ export interface SellerApplicationData {
   reviewedAt: string | null;
 }
 
+export interface SellerVerificationData {
+  documentUrl: string | null;
+  note: string | null;
+  status: SellerApplicationStatus;
+  rejectionReason: string | null;
+  submittedAt: string | null;
+  reviewedAt: string | null;
+}
+
 export interface MySellerApplicationResponse {
   role: UserRole;
   sellerApplication: SellerApplicationData;
+  sellerVerification?: SellerVerificationData;
 }
 
 export type SubmitApplicationResult =
   | { success: true; message: string; data: MySellerApplicationResponse }
   | { success: false; message: string; fieldErrors?: Record<string, string> };
+
+export type SubmitVerificationResult =
+  | {
+      success: true;
+      message: string;
+      data: { role: UserRole; sellerVerification: SellerVerificationData };
+    }
+  | { success: false; message: string };
 
 interface ApiResponse<T> {
   success?: boolean;
@@ -55,6 +77,22 @@ const submitFormSchema = z.object({
   acceptTerms: z.literal(true, {
     message: "You must accept the seller terms to continue",
   }),
+});
+
+const submitVerificationSchema = z.object({
+  documentUrl: z
+    .string()
+    .trim()
+    .url("Please provide a valid verification document URL")
+    .refine(
+      (val) => val.startsWith("https://") || val.startsWith("http://"),
+      "Document URL must start with http:// or https://"
+    ),
+  note: z
+    .string()
+    .trim()
+    .max(400, "Note cannot exceed 400 characters")
+    .optional(),
 });
 
 export async function fetchMySellerApplication(): Promise<MySellerApplicationResponse | null> {
@@ -149,6 +187,63 @@ export async function submitSellerApplicationAction(
       throw error;
     }
 
+    return {
+      success: false,
+      message: "Could not reach server. Please try again.",
+    };
+  }
+}
+
+export async function submitSellerVerificationAction(input: {
+  documentUrl: string;
+  note?: string;
+}): Promise<SubmitVerificationResult> {
+  await requireRole("SELLER");
+
+  const trimmedNote = input.note?.trim();
+  const parsed = submitVerificationSchema.safeParse({
+    documentUrl: input.documentUrl,
+    note: trimmedNote && trimmedNote.length > 0 ? trimmedNote : undefined,
+  });
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      message:
+        parsed.error.issues[0]?.message ?? "Invalid verification submission",
+    };
+  }
+
+  try {
+    const response = await authFetch("/api/seller-applications/verification", {
+      method: "POST",
+      body: JSON.stringify({
+        documentUrl: parsed.data.documentUrl,
+        note: parsed.data.note,
+      }),
+    });
+
+    const json = (await response.json()) as ApiResponse<{
+      role: UserRole;
+      sellerVerification: SellerVerificationData;
+    }>;
+
+    if (!response.ok || !json.success || !json.data) {
+      return {
+        success: false,
+        message: json.message ?? "Could not submit verification request",
+      };
+    }
+
+    revalidatePath(ROUTES.sellerProfileEdit);
+    revalidatePath(ROUTES.adminSellers);
+
+    return {
+      success: true,
+      message: json.message ?? "Verification request submitted for review",
+      data: json.data,
+    };
+  } catch {
     return {
       success: false,
       message: "Could not reach server. Please try again.",

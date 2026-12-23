@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { fetchMyProfile } from "@/actions/profile";
+import { fetchMySellerApplication } from "@/actions/sellerApplication";
+import { SellerVerificationCard } from "@/components/dashboard/seller-profile/SellerVerificationCard";
 import { ProfileView } from "@/components/profile/ProfileView";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,7 +11,10 @@ import { requireRole } from "@/lib/auth/session";
 
 async function SellerProfileLoader() {
   await requireRole("SELLER");
-  const profile = await fetchMyProfile();
+  const [profile, applicationData] = await Promise.all([
+    fetchMyProfile(),
+    fetchMySellerApplication(),
+  ]);
 
   if (!profile) {
     return (
@@ -30,7 +35,14 @@ async function SellerProfileLoader() {
     );
   }
 
-  return <ProfileView initialProfile={profile} />;
+  return (
+    <div className="flex flex-col gap-6">
+      <ProfileView initialProfile={profile} />
+      <SellerVerificationCard
+        initialVerification={applicationData?.sellerVerification ?? null}
+      />
+    </div>
+  );
 }
 
 export default function SellerProfilePage() {

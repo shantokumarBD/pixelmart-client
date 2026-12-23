@@ -1,11 +1,17 @@
 import { Suspense } from "react";
-import { fetchSellerApplications } from "@/actions/adminSellers";
-import { AdminSellerApplicationsView } from "@/components/dashboard/AdminSellerApplicationsView";
+import {
+  fetchSellerApplications,
+  fetchSellerVerifications,
+} from "@/actions/adminSellers";
+import { AdminSellersTabs } from "@/components/dashboard/admin-sellers/AdminSellersTabs";
 import { requireRole } from "@/lib/auth/session";
 
 async function AdminSellersLoader() {
   await requireRole("ADMIN");
-  const applications = await fetchSellerApplications();
+  const [applications, verifications] = await Promise.all([
+    fetchSellerApplications(),
+    fetchSellerVerifications(),
+  ]);
 
   if (!applications) {
     return (
@@ -20,7 +26,12 @@ async function AdminSellersLoader() {
     );
   }
 
-  return <AdminSellerApplicationsView initialApplications={applications} />;
+  return (
+    <AdminSellersTabs
+      initialApplications={applications}
+      initialVerifications={verifications ?? []}
+    />
+  );
 }
 
 export default function AdminSellerApplicationsPage() {
