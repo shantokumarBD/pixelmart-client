@@ -9,6 +9,8 @@ import {
   Check,
   CheckCircle2,
   Download,
+  GitCompareArrows,
+  Heart,
   Infinity as InfinityIcon,
   ShieldCheck,
   ShoppingBag,
@@ -17,10 +19,12 @@ import {
   Zap,
 } from "lucide-react";
 import { checkProductOwnedAction } from "@/actions/buyer";
+import { fetchMyWishlistAction, toggleWishlistAction } from "@/actions/wishlist";
 import { useCart } from "@/components/cart/CartProvider";
 import { useToast } from "@/components/shared/ToastProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/constants/domain";
+import { useCompareList } from "@/hooks/useCompareList";
 import type { ProductDetail } from "@/lib/api/catalog";
 import { authClient } from "@/lib/auth/auth-client";
 import { formatDate, formatFileSize, formatPaisa } from "@/lib/format";
@@ -34,6 +38,7 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
   const router = useRouter();
   const { showToast } = useToast();
   const { items, addItem, openCart } = useCart();
+  const { compareIds, toggleCompare } = useCompareList();
   const { data: session } = authClient.useSession();
 
   const user = session?.user as SessionUser | undefined;
@@ -50,19 +55,33 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
   const isOwnProduct = user?.id === product.sellerId;
   const isRestrictedRole = user?.role === "SELLER" || user?.role === "ADMIN";
   const isInCart = items.some((item) => item.productId === product._id);
+  const isCompared = compareIds.includes(product._id);
 
   const ownershipKey =
     user?.id && user.role === "BUYER" && !isOwnProduct
       ? `${user.id}:${product._id}`
       : null;
 
+  const wishlistKey =
+    user?.id && user.role === "BUYER" ? `${user.id}:${product._id}` : null;
+
   const [ownership, setOwnership] = useState<{
     key: string;
     orderId: string | null;
   } | null>(null);
 
+  const [wishlistState, setWishlistState] = useState<{
+    key: string;
+    saved: boolean;
+  } | null>(null);
+  const [wishlistPending, setWishlistPending] = useState(false);
+
   const ownedOrderId =
     ownershipKey && ownership?.key === ownershipKey ? ownership.orderId : null;
+  const isWishlisted =
+    Boolean(wishlistKey) &&
+    wishlistState?.key === wishlistKey &&
+    wishlistState.saved;
 
   useEffect(() => {
     if (!ownershipKey) return;
@@ -78,6 +97,24 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
       active = false;
     };
   }, [ownershipKey, product._id]);
+
+  useEffect(() => {
+    if (!wishlistKey) return;
+    let active = true;
+
+    fetchMyWishlistAction().then((res) => {
+      if (active && res.success) {
+        setWishlistState({
+          key: wishlistKey,
+          saved: res.wishlistIds.includes(product._id),
+        });
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [wishlistKey, product._id]);
 
   function buildCartItem() {
     return {
@@ -144,6 +181,70 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
     }
 
     router.push(ROUTES.checkout);
+  }
+
+  async function handleToggleWishlist() {
+    if (!user) {
+      router.push(
+        `${ROUTES.login}?callbackUrl=${encodeURIComponent(
+          ROUTES.productDetails(product.slug)
+        )}`
+      );
+      return;
+    }
+
+    if (user.role !== "BUYER") {
+      showToast({
+        title: "Buyer account required",
+        description: "Only buyer accounts can save items to a wishlist.",
+        tone: "warning",
+      });
+      return;
+    }
+
+    if (wishlistPending || !wishlistKey) return;
+    setWishlistPending(true);
+
+    try {
+      const res = await toggleWishlistAction(product._id, isWishlisted);
+      if (!res.success) {
+        showToast({
+          title: "Wishlist update failed",
+          description: res.message,
+          tone: "error",
+        });
+        return;
+      }
+
+      const nextSaved = res.wishlist.includes(product._id);
+      setWishlistState({ key: wishlistKey, saved: nextSaved });
+      showToast({
+        title: nextSaved ? "Saved to wishlist" : "Removed from wishlist",
+        description: product.title,
+        tone: nextSaved ? "success" : "info",
+      });
+    } finally {
+      setWishlistPending(false);
+    }
+  }
+
+  function handleToggleCompare() {
+    const result = toggleCompare(product._id);
+    if (result === "full") {
+      showToast({
+        title: "Compare list is full",
+        description: "You can compare up to 3 products at once.",
+        tone: "warning",
+      });
+      return;
+    }
+
+    showToast({
+      title:
+        result === "added" ? "Added to comparison" : "Removed from comparison",
+      description: product.title,
+      tone: result === "added" ? "success" : "info",
+    });
   }
 
   return (
@@ -268,6 +369,39 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
               ) : null}
             </>
           )}
+
+          {/* Secondary Row: Wishlist + Compare */}
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={wishlistPending}
+              onClick={() => void handleToggleWishlist()}
+              className={isWishlisted ? "bg-rose/60 border-error/30" : ""}
+            >
+              <Heart
+                size={15}
+                strokeWidth={1.75}
+                className={isWishlisted ? "fill-error text-error" : ""}
+                aria-hidden="true"
+              />
+              <span>{isWishlisted ? "Saved" : "Wishlist"}</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleToggleCompare}
+              className={isCompared ? "bg-lilac border-iris/40" : ""}
+            >
+              <GitCompareArrows size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>
+                {isCompared ? `Compared (${compareIds.length}/3)` : "Compare"}
+              </span>
+            </Button>
+          </div>
         </div>
 
         {/* Trust Items */}

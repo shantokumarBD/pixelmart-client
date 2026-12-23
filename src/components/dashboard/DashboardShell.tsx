@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -8,6 +9,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Heart,
   Landmark,
   LayoutDashboard,
   LogOut,
@@ -35,7 +37,6 @@ import {
 import { useToast } from "@/components/shared/ToastProvider";
 import { ROUTES, type UserRole } from "@/constants/domain";
 import { authClient } from "@/lib/auth/auth-client";
-import Image from "next/image";
 
 export interface DashboardUser {
   id: string;
@@ -53,6 +54,7 @@ interface DashboardShellProps {
 const NAV_ICON_MAP: Record<DashboardNavIcon, LucideIcon> = {
   dashboard: LayoutDashboard,
   purchases: Receipt,
+  wishlist: Heart,
   reviews: Star,
   profile: User,
   products: Package,
@@ -177,7 +179,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
     return (
       <>
         <div className="flex flex-col gap-5">
-          {/* Logo & Collapse / Close Control */}
           <div
             className={`flex items-center px-1 ${
               compact ? "flex-col gap-3" : "justify-between gap-2"
@@ -248,7 +249,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
             )}
           </div>
 
-          {/* Role Chip */}
           {!compact ? (
             <div className="px-1">
               <span
@@ -274,7 +274,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
             </div>
           ) : null}
 
-          {/* Navigation Groups */}
           <nav aria-label="Dashboard menu" className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
               {!compact ? (
@@ -295,7 +294,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
             </div>
           </nav>
 
-          {/* Buyer-only Promo Card */}
           {!compact && user.role === "BUYER" ? (
             <div className="bg-mint text-midnight rounded-card p-4 flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
@@ -319,7 +317,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           ) : null}
         </div>
 
-        {/* Bottom User Card */}
         <div
           className={`bg-snow/10 border border-snow/15 flex items-center ${
             compact
@@ -329,7 +326,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
         >
           <div className="flex items-center gap-2.5 min-w-0">
             {showAvatarImg ? (
-               
               <Image
                 src={user.image ?? ""}
                 alt={user.name}
@@ -373,7 +369,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
 
   return (
     <div className="min-h-screen w-full flex bg-chalk text-midnight">
-      {/* Desktop Midnight Sidebar */}
       <aside
         aria-label="Dashboard navigation"
         className={`hidden md:flex shrink-0 bg-midnight text-snow p-4 flex-col justify-between gap-6 sticky top-0 h-screen overflow-y-auto transition-all duration-200 ${
@@ -383,9 +378,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
         {renderSidebarContent(isCollapsed)}
       </aside>
 
-      {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Mobile 56px Top Header */}
         <header className="md:hidden h-14 px-4 bg-chalk border-b border-fog flex items-center justify-between gap-3 sticky top-0 z-20">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -416,7 +409,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           </Link>
         </header>
 
-        {/* Desktop 72px Top Bar */}
         <header className="hidden md:flex w-full h-[72px] px-8 bg-chalk border-b border-fog items-center justify-between gap-4 sticky top-0 z-20">
           <div className="flex flex-col">
             <nav
@@ -441,7 +433,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
               <span>Back to store</span>
             </Link>
 
-            {/* Profile Dropdown */}
             <div ref={dropdownRef} className="relative">
               <button
                 type="button"
@@ -451,7 +442,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                 className="h-10 pl-1.5 pr-3 rounded-full bg-snow border border-fog inline-flex items-center gap-2 hover:bg-fog transition-colors duration-micro cursor-pointer"
               >
                 {showAvatarImg ? (
-                   
                   <Image
                     src={user.image ?? ""}
                     alt={user.name}
@@ -522,11 +512,9 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           </div>
         </header>
 
-        {/* Page Content */}
         <main className="w-full flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
 
-      {/* Mobile Midnight Slide Drawer */}
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div

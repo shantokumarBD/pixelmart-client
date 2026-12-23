@@ -56,7 +56,8 @@ export const MAX_IMAGE_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export const ROUTES = {
   home: "/",
-  explore:"/explore-products",
+  explore: "/explore-products",
+  compare: "/compare",
   productDetails: (slug: string) => `/products/${slug}`,
   sellerProfile: (id: string) => `/sellers/${id}`,
   becomeSeller: "/become-seller",
@@ -75,6 +76,7 @@ export const ROUTES = {
   dashboard: "/dashboard",
   buyerDashboard: "/dashboard/buyer",
   buyerPurchases: "/dashboard/buyer/purchases",
+  buyerWishlist: "/dashboard/buyer/wishlist",
   buyerReviews: "/dashboard/buyer/reviews",
   buyerProfile: "/dashboard/buyer/profile",
   sellerDashboard: "/dashboard/seller",

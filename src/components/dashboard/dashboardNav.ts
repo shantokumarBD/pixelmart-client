@@ -3,6 +3,7 @@ import { ROUTES, type UserRole } from "@/constants/domain";
 export type DashboardNavIcon =
   | "dashboard"
   | "purchases"
+  | "wishlist"
   | "reviews"
   | "profile"
   | "products"
@@ -33,6 +34,7 @@ const BUYER_NAV: DashboardNavGroups = {
   workspace: [
     { href: ROUTES.buyerDashboard, label: "Overview", icon: "dashboard" },
     { href: ROUTES.buyerPurchases, label: "My Purchases", icon: "purchases" },
+    { href: ROUTES.buyerWishlist, label: "Wishlist", icon: "wishlist" },
     { href: ROUTES.buyerReviews, label: "My Reviews", icon: "reviews" },
   ],
   account: [{ href: ROUTES.buyerProfile, label: "Profile", icon: "profile" }],
