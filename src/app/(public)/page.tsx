@@ -4,11 +4,21 @@ import { fetchHomeReviewsAction } from "@/actions/reviews";
 import { CategoriesBentoSection } from "@/components/home/CategoriesBentoSection";
 import { FeaturedCreatorsSection } from "@/components/home/FeaturedCreatorsSection";
 import { FeaturedProductsSection } from "@/components/home/FeaturedProductsSection";
+import { FileFormatSliderSection } from "@/components/home/FileFormatSliderSection";
 import { HeroSection } from "@/components/home/HeroSection";
+import { HomeFaqSection } from "@/components/home/HomeFaqSection";
+import { LiveTickerSection } from "@/components/home/LiveTickerSection";
 import { RecentlyAddedAndSellerBanner } from "@/components/home/RecentlyAddedAndSellerBanner";
 import { ReviewsAndStepsSection } from "@/components/home/ReviewsAndStepsSection";
+import { SpotlightStackSection } from "@/components/home/SpotlightStackSection";
 import { TrendingProductsSection } from "@/components/home/TrendingProductsSection";
 import { WhyChooseSection } from "@/components/home/WhyChooseSection";
+import {
+  HeroEntrance,
+  RevealSection,
+  ScrollProgressBar,
+  ScrollScaleSection,
+} from "@/components/shared/MotionPrimitives";
 import {
   fetchActiveCategories,
   fetchPublicProducts,
@@ -34,17 +44,59 @@ async function HomeContentLoader() {
 
   return (
     <main className="w-full flex flex-col">
-      <HeroSection
+      <ScrollProgressBar />
+
+      <HeroEntrance>
+        <HeroSection
+          categories={categories}
+          previewProducts={featuredProducts}
+        />
+      </HeroEntrance>
+
+      <LiveTickerSection
+        products={featuredProducts}
         categories={categories}
-        previewProducts={featuredProducts}
       />
-      <CategoriesBentoSection categories={categories} />
-      <FeaturedProductsSection products={featuredProducts} />
-      <TrendingProductsSection products={trendingProducts} />
-      <FeaturedCreatorsSection creators={creators} />
-      <WhyChooseSection />
-      <ReviewsAndStepsSection reviews={homeReviews} />
-      <RecentlyAddedAndSellerBanner recentProducts={featuredProducts} />
+
+      <RevealSection>
+        <FileFormatSliderSection />
+      </RevealSection>
+
+      <ScrollScaleSection>
+        <CategoriesBentoSection categories={categories} />
+      </ScrollScaleSection>
+
+      <RevealSection>
+        <SpotlightStackSection products={featuredProducts} />
+      </RevealSection>
+
+      <RevealSection>
+        <FeaturedProductsSection products={featuredProducts} />
+      </RevealSection>
+
+      <ScrollScaleSection>
+        <TrendingProductsSection products={trendingProducts} />
+      </ScrollScaleSection>
+
+      <RevealSection>
+        <FeaturedCreatorsSection creators={creators} />
+      </RevealSection>
+
+      <ScrollScaleSection>
+        <WhyChooseSection />
+      </ScrollScaleSection>
+
+      <RevealSection>
+        <ReviewsAndStepsSection reviews={homeReviews} />
+      </RevealSection>
+
+      <RevealSection>
+        <HomeFaqSection />
+      </RevealSection>
+
+      <RevealSection>
+        <RecentlyAddedAndSellerBanner recentProducts={featuredProducts} />
+      </RevealSection>
     </main>
   );
 }

@@ -5,6 +5,7 @@ import "./globals.css";
 import { AiChatbotWidget } from "@/components/ai-chat/AiChatbotWidget";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { CartProvider } from "@/components/cart/CartProvider";
+import { MotionRoot } from "@/components/shared/MotionPrimitives";
 import { ToastProvider } from "@/components/shared/ToastProvider";
 import { clientEnv } from "@/lib/env";
 
@@ -50,15 +51,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${sora.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="bg-chalk text-midnight font-body antialiased selection:bg-volt selection:text-midnight">
-        <ToastProvider>
-          <CartProvider>
-            {children}
-            <CartDrawer />
-            <Suspense fallback={null}>
-              <AiChatbotWidget />
-            </Suspense>
-          </CartProvider>
-        </ToastProvider>
+        <MotionRoot>
+          <ToastProvider>
+            <CartProvider>
+              {children}
+              <CartDrawer />
+              <Suspense fallback={null}>
+                <AiChatbotWidget />
+              </Suspense>
+            </CartProvider>
+          </ToastProvider>
+        </MotionRoot>
       </body>
     </html>
   );
