@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { RegisterForm } from "@/components/auth/RegisterForm";
 import {
   Card,
   CardContent,
@@ -7,14 +8,24 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { RegisterForm } from "@/components/auth/RegisterForm";
 import { ROUTES } from "@/constants/domain";
+import { redirectIfAuthenticated } from "@/lib/auth/session";
+
+interface AuthSearchParams {
+  callbackUrl?: string | string[];
+  redirect?: string | string[];
+  returnUrl?: string | string[];
+}
+
+function firstParam(value?: string | string[]): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
 
 function PixelMartLogo() {
   return (
     <Link
       href={ROUTES.home}
-      className="inline-flex items-center gap-2.5 rounded-full pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt"
+      className="inline-flex items-center gap-2.5 rounded-pill pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt"
     >
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <rect x="0" y="0" width="8" height="8" fill="#FFFFFF" />
@@ -35,7 +46,26 @@ const SHOWCASE_PILLS = [
   { tag: "PDF", label: "E-Books & Technical Guides", bg: "bg-butter" },
 ] as const;
 
-export default function RegisterPage() {
+async function RegisterGate({
+  searchParamsPromise,
+}: {
+  searchParamsPromise: Promise<AuthSearchParams>;
+}) {
+  const params = await searchParamsPromise;
+  const callbackUrl =
+    firstParam(params.callbackUrl) ??
+    firstParam(params.redirect) ??
+    firstParam(params.returnUrl);
+
+  await redirectIfAuthenticated(callbackUrl);
+  return <RegisterForm />;
+}
+
+export default function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<AuthSearchParams>;
+}) {
   return (
     <main className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 bg-chalk">
       {/* Mobile compact header */}
@@ -117,7 +147,7 @@ export default function RegisterPage() {
                 </p>
               }
             >
-              <RegisterForm />
+              <RegisterGate searchParamsPromise={searchParams} />
             </Suspense>
           </CardContent>
         </Card>
