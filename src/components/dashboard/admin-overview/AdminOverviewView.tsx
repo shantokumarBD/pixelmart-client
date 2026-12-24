@@ -10,6 +10,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import { AdminRevenueChartCard } from "@/components/dashboard/admin-overview/AdminRevenueChartCard";
 import { SimpleBarChart } from "@/components/dashboard/SimpleBarChart";
 import { Card } from "@/components/ui/card";
 import { ROUTES } from "@/constants/domain";
@@ -31,12 +32,6 @@ export function AdminOverviewView({ data }: { data: AdminDashboardData }) {
     monthlyUsersChart,
     categoryBreakdown,
   } = data;
-
-  const revenueChartItems = monthlyRevenueChart.map((point) => ({
-    label: shortMonthLabel(point.month),
-    value: point.revenue,
-    formattedValue: formatPaisa(point.revenue),
-  }));
 
   const userChartItems = monthlyUsersChart.map((point) => ({
     label: shortMonthLabel(point.month),
@@ -60,7 +55,7 @@ export function AdminOverviewView({ data }: { data: AdminDashboardData }) {
         </p>
       </div>
 
-      {/* Bento Metrics Grid (P28) */}
+      {/* Bento Metrics Grid */}
       <section
         aria-label="Admin summary metrics"
         className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch"
@@ -214,20 +209,7 @@ export function AdminOverviewView({ data }: { data: AdminDashboardData }) {
 
       {/* Two Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <Card className="lg:col-span-6 p-5 sm:p-6 gap-4">
-          <div className="flex flex-col gap-0.5">
-            <h3 className="font-heading text-h3 text-midnight">
-              Monthly Verified Revenue
-            </h3>
-            <span className="text-xs text-slate">
-              Last 6 months (PAID orders only)
-            </span>
-          </div>
-          <SimpleBarChart
-            items={revenueChartItems}
-            emptyMessage="No paid orders recorded in the last 6 months yet."
-          />
-        </Card>
+        <AdminRevenueChartCard monthlyRevenueChart={monthlyRevenueChart} />
 
         <Card className="lg:col-span-6 p-5 sm:p-6 gap-4">
           <div className="flex flex-col gap-0.5">
