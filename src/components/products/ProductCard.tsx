@@ -13,10 +13,10 @@ import {
   Star,
   User,
 } from "lucide-react";
-import { toggleWishlistAction } from "@/actions/wishlist";
 import { useCart } from "@/components/cart/CartProvider";
 import { TiltCard } from "@/components/motion/TiltCard";
 import { useToast } from "@/components/shared/ToastProvider";
+import { useWishlist } from "@/components/wishlist/WishlistProvider";
 import { ROUTES, type DigitalFileType } from "@/constants/domain";
 import type { PublicProduct } from "@/lib/api/catalog";
 import { authClient } from "@/lib/auth/auth-client";
@@ -55,16 +55,17 @@ export function ProductCard({
   const prefersReducedMotion = useReducedMotion();
   const { showToast } = useToast();
   const { items, addItem } = useCart();
+  const { isWishlisted, isPending, toggleWishlist } = useWishlist();
   const { data: session } = authClient.useSession();
 
-  const [wishlisted, setWishlisted] = useState(initialWishlisted);
-  const [wishlistBusy, setWishlistBusy] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
   const user = session?.user as SessionUser | undefined;
   const isInCart = items.some((item) => item.productId === product._id);
   const isOwnProduct = user?.id === product.sellerId;
   const isRestrictedRole = user?.role === "SELLER" || user?.role === "ADMIN";
+  const wishlisted = isWishlisted(product._id) || initialWishlisted;
+  const wishlistBusy = isPending(product._id);
 
   const tintClass = FILE_TYPE_TINTS[product.fileType] ?? "bg-lilac";
   const hasDiscount =
@@ -128,7 +129,7 @@ export function ProductCard({
     });
   }
 
-  async function handleQuickWishlist(): Promise<void> {
+  function handleQuickWishlist(): void {
     if (!user) {
       router.push(
         `${ROUTES.login}?callbackUrl=${encodeURIComponent(
@@ -147,30 +148,7 @@ export function ProductCard({
       return;
     }
 
-    if (wishlistBusy) return;
-    setWishlistBusy(true);
-
-    try {
-      const res = await toggleWishlistAction(product._id, wishlisted);
-      if (!res.success) {
-        showToast({
-          title: "Wishlist update failed",
-          description: res.message,
-          tone: "error",
-        });
-        return;
-      }
-
-      const nextSaved = res.wishlist.includes(product._id);
-      setWishlisted(nextSaved);
-      showToast({
-        title: nextSaved ? "Saved to wishlist" : "Removed from wishlist",
-        description: product.title,
-        tone: nextSaved ? "success" : "info",
-      });
-    } finally {
-      setWishlistBusy(false);
-    }
+    void toggleWishlist(product._id, product.title);
   }
 
   return (
@@ -270,7 +248,7 @@ export function ProductCard({
                   }
                   disabled={wishlistBusy}
                   onClick={handleQuickWishlist}
-                  className={`w-7 h-7 rounded-full border inline-flex items-center justify-center transition-transform duration-micro hover:scale-110 active:scale-90 cursor-pointer ${
+                  className={`w-7 h-7 rounded-full border inline-flex items-center justify-center transition-transform duration-micro hover:scale-110 active:scale-90 disabled:opacity-60 disabled:cursor-wait cursor-pointer ${
                     wishlisted
                       ? "bg-rose border-rose text-midnight"
                       : "bg-snow border-fog text-midnight"

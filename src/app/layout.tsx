@@ -7,6 +7,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { MotionRoot } from "@/components/shared/MotionPrimitives";
 import { ToastProvider } from "@/components/shared/ToastProvider";
+import { WishlistProvider } from "@/components/wishlist/WishlistProvider";
 import { clientEnv } from "@/lib/env";
 
 const sora = Sora({
@@ -54,11 +55,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <MotionRoot>
           <ToastProvider>
             <CartProvider>
-              {children}
-              <CartDrawer />
-              <Suspense fallback={null}>
-                <AiChatbotWidget />
-              </Suspense>
+              <WishlistProvider>
+                {children}
+                <CartDrawer />
+                <Suspense fallback={null}>
+                  <AiChatbotWidget />
+                </Suspense>
+              </WishlistProvider>
             </CartProvider>
           </ToastProvider>
         </MotionRoot>
