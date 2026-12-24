@@ -12,14 +12,13 @@ interface CurtainPortalProps {
   className?: string;
 }
 
-export function CurtainPortal({
+function DesktopCurtainPortal({
   leftWord,
   rightWord,
   children,
   className,
 }: CurtainPortalProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const canUseDesktopMotion = useDesktopMotion();
 
   const { scrollYProgress } = useScroll({
     target: stageRef,
@@ -40,10 +39,6 @@ export function CurtainPortal({
     [0, 0.35, 1],
     [0.7, 0.92, 1]
   );
-
-  if (!canUseDesktopMotion) {
-    return <div className={cn("w-full", className)}>{children}</div>;
-  }
 
   return (
     <div
@@ -87,5 +82,28 @@ export function CurtainPortal({
         {rightWord}
       </motion.span>
     </div>
+  );
+}
+
+export function CurtainPortal({
+  leftWord,
+  rightWord,
+  children,
+  className,
+}: CurtainPortalProps) {
+  const canUseDesktopMotion = useDesktopMotion();
+
+  if (!canUseDesktopMotion) {
+    return <div className={cn("w-full", className)}>{children}</div>;
+  }
+
+  return (
+    <DesktopCurtainPortal
+      leftWord={leftWord}
+      rightWord={rightWord}
+      className={className}
+    >
+      {children}
+    </DesktopCurtainPortal>
   );
 }

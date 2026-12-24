@@ -24,6 +24,7 @@ import { useCart } from "@/components/cart/CartProvider";
 import { MobileNavDrawer } from "@/components/layout/MobileNavDrawer";
 import { useToast } from "@/components/shared/ToastProvider";
 import { ROUTES } from "@/constants/domain";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { authClient } from "@/lib/auth/auth-client";
 import { DURATION, EASE_PIXEL, SPRING_SNAPPY } from "@/lib/motion";
 
@@ -65,6 +66,8 @@ export function Navbar() {
   const dashboardHref = getDashboardRoute(user?.role);
   const showAvatarImg = Boolean(user?.image) && failedAvatarUrl !== user?.image;
   const cartCount = cartItems.length;
+
+  useEscapeKey(menuOpen, () => setMenuOpen(false));
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     setIsScrolled(latest > 24);
@@ -213,7 +216,7 @@ export function Navbar() {
 
             {isPending ? (
               <span
-                className="h-9 w-24 rounded-full bg-chalk animate-pulse"
+                className="hidden md:inline-block h-9 w-24 rounded-full bg-chalk animate-pulse"
                 aria-hidden="true"
               />
             ) : user ? (
