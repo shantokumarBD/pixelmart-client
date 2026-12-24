@@ -38,16 +38,32 @@ export function CompareView({
 
   const userRole = session?.user?.role;
   const canBuy = !session?.user || userRole === "BUYER";
+  const validIds = initialProducts.map((p) => p._id);
 
   useEffect(() => {
     if (initialIds.length === 0 && compareIds.length > 0) {
       router.replace(`${ROUTES.compare}?ids=${compareIds.join(",")}`);
+      return;
     }
-  }, [compareIds, initialIds.length, router]);
+
+    if (initialIds.length > validIds.length) {
+      const validSet = new Set(validIds);
+      for (const id of initialIds) {
+        if (!validSet.has(id) && compareIds.includes(id)) {
+          removeCompare(id);
+        }
+      }
+      router.replace(
+        validIds.length > 0
+          ? `${ROUTES.compare}?ids=${validIds.join(",")}`
+          : ROUTES.compare
+      );
+    }
+  }, [compareIds, initialIds, removeCompare, router, validIds]);
 
   function handleAddFromPicker(productId: string) {
-    if (initialIds.includes(productId)) return;
-    if (initialIds.length >= 3) {
+    if (validIds.includes(productId)) return;
+    if (validIds.length >= 3) {
       showToast({
         title: "Compare list is full",
         description: "Remove one product to add another (max 3).",
@@ -60,13 +76,13 @@ export function CompareView({
       toggleCompare(productId);
     }
 
-    const nextIds = [...initialIds, productId].slice(0, 3);
+    const nextIds = [...validIds, productId].slice(0, 3);
     router.replace(`${ROUTES.compare}?ids=${nextIds.join(",")}`);
   }
 
   function handleRemoveItem(productId: string) {
     removeCompare(productId);
-    const remaining = initialIds.filter((id) => id !== productId);
+    const remaining = validIds.filter((id) => id !== productId);
     router.replace(
       remaining.length > 0
         ? `${ROUTES.compare}?ids=${remaining.join(",")}`
@@ -120,7 +136,7 @@ export function CompareView({
         </div>
 
         <div className="flex items-center gap-2">
-          {initialProducts.length > 0 ? (
+          {initialProducts.length > 0 || initialIds.length > 0 ? (
             <Button
               type="button"
               variant="outline"
@@ -141,7 +157,7 @@ export function CompareView({
       </div>
 
       <CompareProductPicker
-        selectedIds={initialIds}
+        selectedIds={validIds}
         onAddProduct={handleAddFromPicker}
       />
 

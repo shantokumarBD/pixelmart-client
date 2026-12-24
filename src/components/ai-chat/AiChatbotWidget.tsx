@@ -184,6 +184,7 @@ export function AiChatbotWidget() {
     }
 
     const status = addItem(toCartItemFromAiProduct(product));
+    setIsOpen(false);
     openCart();
     showToast({
       title: status === "added" ? "Added to cart" : "Already in cart",
@@ -193,6 +194,7 @@ export function AiChatbotWidget() {
   }
 
   function handleOpenProduct(slug: string, title?: string) {
+    setIsOpen(false);
     showToast({
       title: "Opening product page",
       description: title ?? slug,
@@ -377,7 +379,7 @@ export function AiChatbotWidget() {
       />
 
       {isOpen ? (
-        <Card className="fixed bottom-20 right-4 z-50 flex h-[min(560px,calc(100vh-7rem))] w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden border-fog bg-snow py-0 shadow-2xl sm:right-5 sm:w-[400px]">
+        <Card className="fixed bottom-20 right-4 z-40 flex h-[min(560px,calc(100vh-7rem))] w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden border-fog bg-snow py-0 shadow-2xl sm:right-5 sm:w-[400px]">
           <div className="flex items-center justify-between gap-2 border-b border-fog bg-midnight px-4 py-3 text-white">
             <div className="flex items-center gap-2">
               <span className="flex size-8 items-center justify-center rounded-full bg-volt text-midnight">
@@ -493,7 +495,7 @@ export function AiChatbotWidget() {
         </Card>
       ) : null}
 
-      <div className="fixed bottom-5 right-5 z-40">
+      <div className="fixed bottom-5 right-5 z-30">
         <Button
           type="button"
           size="default"
