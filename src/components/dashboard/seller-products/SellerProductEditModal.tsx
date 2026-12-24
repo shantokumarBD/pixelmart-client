@@ -18,6 +18,28 @@ import { useEscapeKey } from "@/hooks/useEscapeKey";
 import type { CategoryItem } from "@/lib/api/catalog";
 import { bdtToPaisa } from "@/lib/format";
 
+const ALLOWED_IMAGE_HOSTS = new Set([
+  "res.cloudinary.com",
+  "lh3.googleusercontent.com",
+  "i.ibb.co",
+  "i.ibb.co.com",
+  "avatars.githubusercontent.com",
+  "images.unsplash.com",
+  "i.imgur.com",
+]);
+
+function isSupportedImageUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    return (
+      parsed.protocol === "https:" &&
+      ALLOWED_IMAGE_HOSTS.has(parsed.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
+  }
+}
+
 interface SellerProductEditModalProps {
   product: SellerProductItem;
   categories: CategoryItem[];
@@ -39,11 +61,12 @@ export function SellerProductEditModal({
   const [title, setTitle] = useState(product.title);
   const [categoryId, setCategoryId] = useState(product.categoryId);
   const [fileType, setFileType] = useState<DigitalFileType>(product.fileType);
-  const [priceBdt, setPriceBdt] = useState(String(Math.round(product.price / 100)));
+  const [priceBdt, setPriceBdt] = useState(String(product.price / 100));
   const [discountBdt, setDiscountBdt] = useState(
-    product.discountPrice ? String(Math.round(product.discountPrice / 100)) : ""
+    product.discountPrice ? String(product.discountPrice / 100) : ""
   );
   const [thumbnailUrl, setThumbnailUrl] = useState(product.thumbnailUrl);
+  const [previewFailed, setPreviewFailed] = useState(false);
   const [shortDescription, setShortDescription] = useState(
     product.shortDescription
   );
@@ -72,6 +95,7 @@ export function SellerProductEditModal({
       return;
     }
 
+    setPreviewFailed(false);
     setThumbnailUrl(result.url);
     showToast({
       title: "Thumbnail uploaded",
@@ -83,6 +107,17 @@ export function SellerProductEditModal({
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (isSubmitting || isUploadingThumb) return;
+
+    const trimmedThumb = thumbnailUrl.trim();
+    if (!isSupportedImageUrl(trimmedThumb)) {
+      showToast({
+        title: "Unsupported image host",
+        description:
+          "Use the Upload button or paste a Cloudinary, ImgBB, Unsplash, GitHub, or Imgur HTTPS URL.",
+        tone: "error",
+      });
+      return;
+    }
 
     const tags = tagsInput
       .split(",")
@@ -100,7 +135,7 @@ export function SellerProductEditModal({
       categoryId,
       shortDescription: shortDescription.trim(),
       fullDescription: fullDescription.trim(),
-      thumbnailUrl: thumbnailUrl.trim(),
+      thumbnailUrl: trimmedThumb,
       fileType,
       price: regularPrice,
       discountPrice,
@@ -217,6 +252,7 @@ export function SellerProductEditModal({
                   type="number"
                   required
                   min={100}
+                  step="any"
                   value={priceBdt}
                   onChange={(e) => setPriceBdt(e.target.value)}
                   className="bg-chalk"
@@ -231,6 +267,7 @@ export function SellerProductEditModal({
                   id="edit-discount"
                   type="number"
                   min={100}
+                  step="any"
                   value={discountBdt}
                   onChange={(e) => setDiscountBdt(e.target.value)}
                   placeholder="Leave blank for none"
@@ -242,13 +279,15 @@ export function SellerProductEditModal({
             <div className="flex flex-col gap-2">
               <Label htmlFor="edit-thumb">Thumbnail Image URL</Label>
               <div className="flex items-center gap-3">
-                {thumbnailUrl ? (
+                {thumbnailUrl && !previewFailed ? (
                   <div className="w-14 h-10 rounded-thumb border border-fog overflow-hidden shrink-0 bg-chalk">
                     <Image
                       src={thumbnailUrl}
                       alt={title || "Thumbnail preview"}
                       width={56}
                       height={40}
+                      unoptimized
+                      onError={() => setPreviewFailed(true)}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -258,7 +297,10 @@ export function SellerProductEditModal({
                   type="url"
                   required
                   value={thumbnailUrl}
-                  onChange={(e) => setThumbnailUrl(e.target.value)}
+                  onChange={(e) => {
+                    setPreviewFailed(false);
+                    setThumbnailUrl(e.target.value);
+                  }}
                   className="flex-1 bg-chalk"
                 />
                 <label className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-pill border border-fog bg-snow hover:bg-chalk text-xs font-semibold text-midnight cursor-pointer shrink-0">

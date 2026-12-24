@@ -1,12 +1,35 @@
 "use client";
 
 import { useId, useState } from "react";
+import Image from "next/image";
 import { Upload, User } from "lucide-react";
 import { uploadImageToImgbb } from "@/actions/upload";
 import { useToast } from "@/components/shared/ToastProvider";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import Image from "next/image";
+
+const ALLOWED_IMAGE_HOSTS = new Set([
+  "res.cloudinary.com",
+  "lh3.googleusercontent.com",
+  "i.ibb.co",
+  "i.ibb.co.com",
+  "avatars.githubusercontent.com",
+  "images.unsplash.com",
+  "i.imgur.com",
+]);
+
+function isSupportedImageUrl(raw: string): boolean {
+  if (!raw) return true;
+  try {
+    const parsed = new URL(raw);
+    return (
+      parsed.protocol === "https:" &&
+      ALLOWED_IMAGE_HOSTS.has(parsed.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
+  }
+}
 
 interface ProfilePhotoFieldProps {
   name?: string;
@@ -27,6 +50,9 @@ export function ProfilePhotoField({
   const [fileName, setFileName] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const [previewFailed, setPreviewFailed] = useState(false);
+
+  const hasUnsupportedHost =
+    Boolean(imageUrl) && !isSupportedImageUrl(imageUrl);
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -67,12 +93,15 @@ export function ProfilePhotoField({
         <span className="font-caption text-caption text-slate">Optional</span>
       </div>
 
-      <input type="hidden" name={name} value={imageUrl} />
+      <input
+        type="hidden"
+        name={name}
+        value={hasUnsupportedHost ? initialUrl : imageUrl}
+      />
 
       <div className="flex items-center gap-3 p-2.5 rounded-input bg-chalk border border-fog">
         <div className="w-14 h-14 rounded-full bg-lilac border border-fog overflow-hidden shrink-0 flex items-center justify-center">
           {imageUrl && !previewFailed ? (
-             
             <Image
               src={imageUrl}
               alt="Profile photo preview"
@@ -131,7 +160,7 @@ export function ProfilePhotoField({
                 setPreviewFailed(false);
                 setImageUrl(e.target.value.trim());
               }}
-              placeholder="https://example.com/avatar.jpg"
+              placeholder="https://i.ibb.co/... or Upload tab"
               className="h-9 px-3 text-caption"
             />
           ) : (
@@ -157,6 +186,13 @@ export function ProfilePhotoField({
           )}
         </div>
       </div>
+
+      {hasUnsupportedHost ? (
+        <p className="font-caption text-caption text-error">
+          Use the Upload tab or an HTTPS link from Cloudinary, ImgBB, GitHub,
+          Unsplash, or Imgur.
+        </p>
+      ) : null}
     </div>
   );
 }
