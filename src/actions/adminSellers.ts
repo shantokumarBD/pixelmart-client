@@ -9,7 +9,11 @@ import {
   type UserRole,
   type UserStatus,
 } from "@/constants/domain";
-import { authFetch, requireRole } from "@/lib/auth/session";
+import {
+  authFetch,
+  requireRole,
+  rethrowIfRedirect,
+} from "@/lib/auth/session";
 
 export interface SellerApplicantItem {
   _id: string;
@@ -154,7 +158,8 @@ export async function reviewSellerApplicationAction(
           : "Seller application rejected"),
       data: json.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
@@ -232,7 +237,8 @@ export async function reviewSellerVerificationAction(
           : "Seller verification rejected"),
       data: json.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",

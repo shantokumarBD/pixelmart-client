@@ -2,7 +2,11 @@
 
 import { z } from "zod";
 import type { PaymentStatus } from "@/constants/domain";
-import { authFetch, requireRole } from "@/lib/auth/session";
+import {
+  authFetch,
+  requireRole,
+  rethrowIfRedirect,
+} from "@/lib/auth/session";
 import { clientEnv } from "@/lib/env";
 import {
   adminDashboardSchema,
@@ -60,7 +64,8 @@ export async function fetchSellerDashboardAction(): Promise<
     }
 
     return { success: true, data: parsed.data };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return { success: false, message: "Could not reach server" };
   }
 }
@@ -87,7 +92,8 @@ export async function fetchAdminDashboardAction(): Promise<
     }
 
     return { success: true, data: parsed.data };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return { success: false, message: "Could not reach server" };
   }
 }
@@ -118,7 +124,8 @@ export async function fetchSellerSalesAction(
     }
 
     return { success: true, data: parsedData.data, meta: parsedMeta.data };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return { success: false, message: "Could not reach server" };
   }
 }
@@ -156,7 +163,8 @@ export async function fetchAdminOrdersAction(input?: {
     }
 
     return { success: true, data: parsedData.data, meta: parsedMeta.data };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return { success: false, message: "Could not reach server" };
   }
 }
@@ -198,6 +206,7 @@ export async function fetchPublicSellerAction(
     return null;
   }
 }
+
 export async function fetchAdminPaymentsAction(input?: {
   page?: number;
   limit?: number;
@@ -233,7 +242,8 @@ export async function fetchAdminPaymentsAction(input?: {
     }
 
     return { success: true, data: parsedData.data, meta: parsedMeta.data };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return { success: false, message: "Could not reach server" };
   }
 }
