@@ -104,6 +104,7 @@ export const sellerSaleItemSchema = z.object({
   titleSnapshot: z.string().min(1),
   thumbnailSnapshot: z.string().url(),
   fileTypeSnapshot: z.enum(DIGITAL_FILE_TYPES),
+  quantity: z.number().int().positive().default(1),
   unitPrice: z.number().int().nonnegative(),
   commissionAmount: z.number().int().nonnegative(),
   sellerNetAmount: z.number().int().nonnegative(),

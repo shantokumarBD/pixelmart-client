@@ -93,8 +93,27 @@ export function SellerSalesView({ sales }: SellerSalesViewProps) {
       ),
     },
     {
+      key: "date",
+      header: "Purchase Date",
+      cell: (row) => (
+        <span className="text-xs text-slate tabular-nums whitespace-nowrap">
+          {row.paidAt ? formatDate(row.paidAt) : "—"}
+        </span>
+      ),
+    },
+    {
+      key: "quantity",
+      header: "Qty",
+      align: "right",
+      cell: (row) => (
+        <span className="text-sm font-semibold text-midnight tabular-nums">
+          {row.quantity}
+        </span>
+      ),
+    },
+    {
       key: "gross",
-      header: "Price",
+      header: "Gross Sale",
       align: "right",
       cell: (row) => (
         <span className="text-sm text-midnight tabular-nums whitespace-nowrap">
@@ -104,7 +123,7 @@ export function SellerSalesView({ sales }: SellerSalesViewProps) {
     },
     {
       key: "commission",
-      header: "Fee (10%)",
+      header: "Commission (10%)",
       align: "right",
       cell: (row) => (
         <span className="text-sm text-slate tabular-nums whitespace-nowrap">
@@ -114,21 +133,11 @@ export function SellerSalesView({ sales }: SellerSalesViewProps) {
     },
     {
       key: "net",
-      header: "Net (90%)",
+      header: "Net Earnings (90%)",
       align: "right",
       cell: (row) => (
         <span className="text-sm font-bold text-midnight tabular-nums whitespace-nowrap">
           {formatPaisa(row.sellerNetAmount)}
-        </span>
-      ),
-    },
-    {
-      key: "date",
-      header: "Paid Date",
-      align: "right",
-      cell: (row) => (
-        <span className="text-xs text-slate tabular-nums whitespace-nowrap">
-          {row.paidAt ? formatDate(row.paidAt) : "—"}
         </span>
       ),
     },
@@ -251,7 +260,7 @@ export function SellerSalesView({ sales }: SellerSalesViewProps) {
                   {row.titleSnapshot}
                 </span>
                 <span className="text-xs text-slate truncate">
-                  {row.buyerEmail}
+                  {row.buyerEmail} · Qty {row.quantity}
                 </span>
               </div>
             </div>

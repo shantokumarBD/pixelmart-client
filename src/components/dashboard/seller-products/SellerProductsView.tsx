@@ -217,6 +217,14 @@ export function SellerProductsView({
               {row.fileType} · {formatFileSize(row.fileSizeBytes)} · v
               {row.version ?? "1.0.0"}
             </p>
+            {row.status === "REJECTED" && row.rejectionReason ? (
+              <p
+                title={row.rejectionReason}
+                className="mt-0.5 text-xs text-error truncate max-w-[240px]"
+              >
+                Reason: {row.rejectionReason}
+              </p>
+            ) : null}
           </div>
         </div>
       ),
