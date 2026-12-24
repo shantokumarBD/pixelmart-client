@@ -7,7 +7,12 @@ import {
   type SellerApplicationStatus,
   type UserRole,
 } from "@/constants/domain";
-import { authFetch, getSessionWithRetry, requireRole } from "@/lib/auth/session";
+import {
+  authFetch,
+  getSessionWithRetry,
+  requireRole,
+  rethrowIfRedirect,
+} from "@/lib/auth/session";
 
 export interface SellerApplicationData {
   storeName: string | null;
@@ -110,15 +115,7 @@ export async function fetchMySellerApplication(): Promise<MySellerApplicationRes
 
     return json.data;
   } catch (error: unknown) {
-    const isNextRedirect =
-      error instanceof Error &&
-      "digest" in error &&
-      String((error as { digest?: unknown }).digest).startsWith("NEXT_REDIRECT");
-
-    if (isNextRedirect) {
-      throw error;
-    }
-
+    rethrowIfRedirect(error);
     return null;
   }
 }
@@ -178,15 +175,7 @@ export async function submitSellerApplicationAction(
       data: json.data,
     };
   } catch (error: unknown) {
-    const isNextRedirect =
-      error instanceof Error &&
-      "digest" in error &&
-      String((error as { digest?: unknown }).digest).startsWith("NEXT_REDIRECT");
-
-    if (isNextRedirect) {
-      throw error;
-    }
-
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
@@ -243,7 +232,8 @@ export async function submitSellerVerificationAction(input: {
       message: json.message ?? "Verification request submitted for review",
       data: json.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AlertTriangle, Ban } from "lucide-react";
@@ -48,6 +48,7 @@ export function CheckoutView() {
   );
   const [couponError, setCouponError] = useState<string | null>(null);
   const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+  const skipPreviewKeyRef = useRef<string | null>(null);
 
   const [previewState, setPreviewState] = useState<PreviewState>({
     key: "",
@@ -64,9 +65,14 @@ export function CheckoutView() {
       return;
     }
 
+    const keySnapshot = `${productKey}::${appliedCouponCode ?? ""}`;
+    if (skipPreviewKeyRef.current === keySnapshot) {
+      skipPreviewKeyRef.current = null;
+      return;
+    }
+
     let cancelled = false;
     const idsToCheck = productKey.split(",");
-    const keySnapshot = `${productKey}::${appliedCouponCode ?? ""}`;
 
     async function loadLivePreview() {
       const result = await previewOrderAction(
@@ -157,12 +163,14 @@ export function CheckoutView() {
       return;
     }
 
-    setAppliedCouponCode(code);
+    const appliedKey = `${productKey}::${code}`;
+    skipPreviewKeyRef.current = appliedKey;
     setPreviewState({
-      key: `${productKey}::${code}`,
+      key: appliedKey,
       data: result.data,
       error: null,
     });
+    setAppliedCouponCode(code);
     showToast({
       title: `Coupon ${code} applied`,
       description: `You save an extra ${formatPaisa(
@@ -173,6 +181,7 @@ export function CheckoutView() {
   }
 
   function handleRemoveCoupon() {
+    skipPreviewKeyRef.current = null;
     setAppliedCouponCode(null);
     setCouponError(null);
     setCouponInput("");
