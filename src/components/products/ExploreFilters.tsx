@@ -71,7 +71,8 @@ export function ExploreFilters({
         </summary>
         <div className="flex flex-col gap-2 pt-3">
           {categories.map((cat, index) => {
-            const isSelected = selectedCategory === cat.slug;
+            const isSelected =
+              selectedCategory === cat.slug || selectedCategory === cat._id;
             const dotClass = DOT_COLORS[index % DOT_COLORS.length];
 
             return (

@@ -13,6 +13,7 @@ import { ExploreFilters } from "@/components/products/ExploreFilters";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductPagination } from "@/components/products/ProductPagination";
 import { Button } from "@/components/ui/button";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import type {
   CategoryItem,
   PaginationMeta,
@@ -51,6 +52,8 @@ export function ExploreCatalog({
 }: ExploreCatalogProps) {
   const router = useRouter();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  useEscapeKey(mobileFiltersOpen, () => setMobileFiltersOpen(false));
 
   function pushParams(
     patch: Record<string, string>,
@@ -95,8 +98,9 @@ export function ExploreCatalog({
   }
 
   const activeCategoryName =
-    categories.find((cat) => cat.slug === filters.category)?.name ??
-    filters.category;
+    categories.find(
+      (cat) => cat.slug === filters.category || cat._id === filters.category
+    )?.name ?? filters.category;
 
   const activeChips: { key: string; label: string; clear: Record<string, string> }[] =
     [];
@@ -325,6 +329,11 @@ export function ExploreCatalog({
           role="dialog"
           aria-modal="true"
           aria-label="Filter products"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setMobileFiltersOpen(false);
+            }
+          }}
           className="fixed inset-0 z-50 bg-midnight/50 flex justify-end lg:hidden"
         >
           <div className="w-full max-w-sm h-full bg-chalk p-4 overflow-y-auto flex flex-col gap-4">
