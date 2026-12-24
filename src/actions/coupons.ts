@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { ROUTES } from "@/constants/domain";
-import { authFetch, requireRole } from "@/lib/auth/session";
+import {
+  authFetch,
+  requireRole,
+  rethrowIfRedirect,
+} from "@/lib/auth/session";
 
 export interface PromoCouponItem {
   code: string;
@@ -59,7 +63,8 @@ export async function fetchAdminCouponsAction(): Promise<
     if (!json.success || !Array.isArray(json.data)) return null;
 
     return json.data;
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return null;
   }
 }
@@ -126,7 +131,8 @@ export async function createAdminCouponAction(formData: FormData): Promise<
       message: json.message ?? `Coupon ${json.data.code} created`,
       data: json.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
@@ -161,7 +167,8 @@ export async function toggleAdminCouponAction(code: string): Promise<
       message: json.message ?? "Coupon status updated",
       data: json.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
@@ -196,7 +203,8 @@ export async function deleteAdminCouponAction(code: string): Promise<
       message: json.message ?? "Coupon deleted",
       data: json.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",

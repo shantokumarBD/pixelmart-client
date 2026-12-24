@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { ROUTES } from "@/constants/domain";
-import { authFetch, requireRole } from "@/lib/auth/session";
+import {
+  authFetch,
+  requireRole,
+  rethrowIfRedirect,
+} from "@/lib/auth/session";
 import { clientEnv } from "@/lib/env";
 import { publicSellerProductSchema } from "@/validations/analytics";
 
@@ -56,7 +60,8 @@ export async function fetchMyWishlistAction(): Promise<
       products: parsed.data.products,
       wishlistIds: parsed.data.wishlistIds,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return { success: false, message: "Could not reach server" };
   }
 }
@@ -97,7 +102,8 @@ export async function toggleWishlistAction(
         (currentlySaved ? "Removed from wishlist" : "Added to wishlist"),
       wishlist: parsed.data.wishlist,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return { success: false, message: "Could not reach server" };
   }
 }
