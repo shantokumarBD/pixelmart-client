@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Eye, Search } from "lucide-react";
 import {
   archiveAdminProductAction,
+  deleteAdminProductAction,
   moderateAdminProductAction,
   type AdminProductItem,
 } from "@/actions/adminProducts";
@@ -39,16 +40,21 @@ export function AdminProductsView({
   const { showToast } = useToast();
   const { isSubmitting, runAction } = useAsyncAction();
 
-  const [overrides, setOverrides] = useState<Record<string, AdminProductItem>>(
-    {}
-  );
+  const [overrides, setOverrides] = useState<
+    Record<string, AdminProductItem | "DELETED">
+  >({});
   const [activeTab, setActiveTab] = useState<ProductTab>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const products = useMemo(
-    () => initialProducts.map((item) => overrides[item._id] ?? item),
+    () =>
+      initialProducts.flatMap((item) => {
+        const patch = overrides[item._id];
+        if (patch === "DELETED") return [];
+        return [patch ?? item];
+      }),
     [initialProducts, overrides]
   );
 
@@ -144,6 +150,27 @@ export function AdminProductsView({
     });
   }
 
+  async function handleDelete(): Promise<boolean> {
+    const target = selectedProduct;
+    if (!target) return false;
+
+    return runAction(() => deleteAdminProductAction(target._id), {
+      successTitle: "Catalog updated",
+      errorTitle: "Delete failed",
+      tone: "info",
+      onSuccess: (res) => {
+        setOverrides((prev) => ({
+          ...prev,
+          [res.productId]:
+            res.action === "DELETED"
+              ? "DELETED"
+              : { ...target, status: "ARCHIVED" },
+        }));
+        setSelectedId(null);
+      },
+    });
+  }
+
   const columns: DataTableColumn<AdminProductItem>[] = [
     {
       key: "product",
@@ -151,7 +178,6 @@ export function AdminProductsView({
       cell: (row) => (
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-11 h-11 rounded-input bg-lilac border border-fog overflow-hidden shrink-0">
-            { }
             <Image
               src={row.thumbnailUrl}
               alt={row.title}
@@ -305,7 +331,6 @@ export function AdminProductsView({
             <div className="flex items-start justify-between gap-2.5">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-12 h-12 rounded-input bg-lilac border border-fog overflow-hidden shrink-0">
-                  { }
                   <Image
                     src={row.thumbnailUrl}
                     alt={row.title}
@@ -355,6 +380,7 @@ export function AdminProductsView({
           onApprove={() => handleModerate("APPROVE")}
           onReject={(reason: string) => handleModerate("REJECT", reason)}
           onArchive={handleArchive}
+          onDelete={handleDelete}
         />
       ) : null}
     </div>

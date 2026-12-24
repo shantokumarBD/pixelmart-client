@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import { Archive, CheckCircle2, X, XCircle } from "lucide-react";
+import { Archive, CheckCircle2, Trash2, X, XCircle } from "lucide-react";
 import type { AdminProductItem } from "@/actions/adminProducts";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ interface AdminProductReviewDrawerProps {
   onApprove: () => Promise<boolean>;
   onReject: (reason: string) => Promise<boolean>;
   onArchive: () => Promise<boolean>;
+  onDelete: () => Promise<boolean>;
 }
 
 export function AdminProductReviewDrawer({
@@ -27,6 +28,7 @@ export function AdminProductReviewDrawer({
   onApprove,
   onReject,
   onArchive,
+  onDelete,
 }: AdminProductReviewDrawerProps) {
   const [activePreviewIdx, setActivePreviewIdx] = useState(0);
   const [showRejectBox, setShowRejectBox] = useState(false);
@@ -230,45 +232,55 @@ export function AdminProductReviewDrawer({
         </div>
 
         {/* Footer Actions */}
-        {canArchive ? (
-          <div className="p-6 border-t border-fog bg-chalk/60 flex flex-wrap items-center gap-2.5 shrink-0">
-            {isPending ? (
-              <>
-                <Button
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={onApprove}
-                  className="flex-1 min-w-[110px]"
-                >
-                  <CheckCircle2 size={17} strokeWidth={1.75} aria-hidden="true" />
-                  <span>Approve</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={isSubmitting}
-                  onClick={() => setShowRejectBox(true)}
-                  className="flex-1 min-w-[100px] border-error text-error hover:border-error hover:bg-error-tint"
-                >
-                  <XCircle size={17} strokeWidth={1.75} aria-hidden="true" />
-                  <span>Reject</span>
-                </Button>
-              </>
-            ) : null}
+        <div className="p-6 border-t border-fog bg-chalk/60 flex flex-wrap items-center gap-2.5 shrink-0">
+          {isPending ? (
+            <>
+              <Button
+                type="button"
+                disabled={isSubmitting}
+                onClick={onApprove}
+                className="flex-1 min-w-[110px]"
+              >
+                <CheckCircle2 size={17} strokeWidth={1.75} aria-hidden="true" />
+                <span>Approve</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSubmitting}
+                onClick={() => setShowRejectBox(true)}
+                className="flex-1 min-w-[100px] border-error text-error hover:border-error hover:bg-error-tint"
+              >
+                <XCircle size={17} strokeWidth={1.75} aria-hidden="true" />
+                <span>Reject</span>
+              </Button>
+            </>
+          ) : null}
 
+          {canArchive ? (
             <Button
               type="button"
               variant="outline"
               disabled={isSubmitting}
               onClick={onArchive}
-              className={!isPending ? "w-full" : ""}
               title="Archive product"
             >
               <Archive size={16} strokeWidth={1.75} aria-hidden="true" />
               <span>Archive</span>
             </Button>
-          </div>
-        ) : null}
+          ) : null}
+
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={isSubmitting}
+            onClick={onDelete}
+            className="ml-auto"
+          >
+            <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span>{isSubmitting ? "Removing..." : "Delete"}</span>
+          </Button>
+        </div>
       </Card>
     </div>
   );

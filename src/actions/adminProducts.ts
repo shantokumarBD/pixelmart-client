@@ -48,6 +48,14 @@ export type ProductMutationResult =
   | { success: true; message: string; data: AdminProductItem }
   | { success: false; message: string };
 
+export type AdminDeleteProductResult =
+  | {
+      success: true;
+      message: string;
+      data: { action: "DELETED" | "ARCHIVED"; productId: string };
+    }
+  | { success: false; message: string };
+
 const moderateSchema = z
   .object({
     action: z.enum(["APPROVE", "REJECT"]),
@@ -147,6 +155,45 @@ export async function archiveAdminProductAction(
     return {
       success: true,
       message: json.message ?? "Product archived",
+      data: json.data,
+    };
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
+    return {
+      success: false,
+      message: "Could not reach server. Please try again.",
+    };
+  }
+}
+
+export async function deleteAdminProductAction(
+  productId: string
+): Promise<AdminDeleteProductResult> {
+  await requireRole("ADMIN");
+
+  try {
+    const response = await authFetch(`/api/products/${productId}`, {
+      method: "DELETE",
+    });
+
+    const json = (await response.json()) as ApiResponse<{
+      action: "DELETED" | "ARCHIVED";
+      productId: string;
+    }>;
+
+    if (!response.ok || !json.success || !json.data) {
+      return {
+        success: false,
+        message: json.message ?? "Could not delete product",
+      };
+    }
+
+    revalidatePath(ROUTES.adminProducts);
+    revalidatePath("/explore-products");
+
+    return {
+      success: true,
+      message: json.message ?? "Product removed",
       data: json.data,
     };
   } catch (error: unknown) {
