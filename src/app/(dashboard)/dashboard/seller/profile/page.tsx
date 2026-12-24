@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { fetchPublicSellerAction } from "@/actions/analytics";
 import { fetchMyProfile } from "@/actions/profile";
 import { fetchMySellerApplication } from "@/actions/sellerApplication";
+import { SellerPublicPreviewCard } from "@/components/dashboard/seller-profile/SellerPublicPreviewCard";
 import { SellerVerificationCard } from "@/components/dashboard/seller-profile/SellerVerificationCard";
 import { ProfileView } from "@/components/profile/ProfileView";
 import { buttonVariants } from "@/components/ui/button";
@@ -10,10 +12,11 @@ import { ROUTES } from "@/constants/domain";
 import { requireRole } from "@/lib/auth/session";
 
 async function SellerProfileLoader() {
-  await requireRole("SELLER");
-  const [profile, applicationData] = await Promise.all([
+  const session = await requireRole("SELLER");
+  const [profile, applicationData, publicProfile] = await Promise.all([
     fetchMyProfile(),
     fetchMySellerApplication(),
+    fetchPublicSellerAction(session.user.id),
   ]);
 
   if (!profile) {
@@ -41,6 +44,9 @@ async function SellerProfileLoader() {
       <SellerVerificationCard
         initialVerification={applicationData?.sellerVerification ?? null}
       />
+      {publicProfile ? (
+        <SellerPublicPreviewCard publicProfile={publicProfile} />
+      ) : null}
     </div>
   );
 }
