@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { ROUTES } from "@/constants/domain";
-import { authFetch, requireRole } from "@/lib/auth/session";
+import {
+  authFetch,
+  requireRole,
+  rethrowIfRedirect,
+} from "@/lib/auth/session";
 import { clientEnv } from "@/lib/env";
 import {
   adminReviewSchema,
@@ -123,7 +127,8 @@ export async function fetchMyReviewsAction(
     }
 
     return { success: true, data: parsedData.data, meta: parsedMeta.data };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return { success: false, message: "Could not reach server" };
   }
 }
@@ -162,7 +167,8 @@ export async function fetchSellerReviewsAction(input?: {
     }
 
     return { success: true, data: parsedData.data, meta: parsedMeta.data };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return { success: false, message: "Could not reach server" };
   }
 }
@@ -201,7 +207,8 @@ export async function fetchAdminReviewsAction(input?: {
     }
 
     return { success: true, data: parsedData.data, meta: parsedMeta.data };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return { success: false, message: "Could not reach server" };
   }
 }
@@ -247,7 +254,8 @@ export async function createReviewAction(input: {
       message: json.message ?? "Review submitted",
       data: parsedReview.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return { success: false, message: "Could not reach server" };
   }
 }
@@ -295,7 +303,8 @@ export async function updateReviewAction(
       message: json.message ?? "Review updated",
       data: parsedReview.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return { success: false, message: "Could not reach server" };
   }
 }
@@ -326,7 +335,8 @@ export async function deleteReviewAction(
       message: json.message ?? "Review deleted",
       data: { deletedId: reviewId },
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return { success: false, message: "Could not reach server" };
   }
 }
@@ -374,7 +384,8 @@ export async function moderateReviewAction(
       message: json.message ?? "Review removed",
       data: parsedReview.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return { success: false, message: "Could not reach server" };
   }
 }

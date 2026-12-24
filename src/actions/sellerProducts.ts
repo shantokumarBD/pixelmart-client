@@ -10,7 +10,11 @@ import {
   type DigitalFileType,
   type ProductStatus,
 } from "@/constants/domain";
-import { authFetch, requireRole } from "@/lib/auth/session";
+import {
+  authFetch,
+  requireRole,
+  rethrowIfRedirect,
+} from "@/lib/auth/session";
 
 export type CloudinaryUploadKind = "image" | "product_file";
 
@@ -200,7 +204,8 @@ export async function getCloudinarySignAction(
     }
 
     return { success: true, data: json.data };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server for upload signature",
@@ -264,7 +269,8 @@ export async function createSellerProductAction(
       message: json.message ?? "Product submitted for approval",
       data: json.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
@@ -313,7 +319,8 @@ export async function updateSellerProductAction(
       message: json.message ?? "Product updated successfully",
       data: json.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
@@ -363,7 +370,8 @@ export async function updateSellerProductReleaseAction(
       message: json.message ?? "Release update published for buyers",
       data: json.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
@@ -400,7 +408,8 @@ export async function archiveSellerProductAction(
       message: json.message ?? "Product archived",
       data: json.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
@@ -443,7 +452,8 @@ export async function deleteSellerProductAction(productId: string): Promise<
       message: json.message ?? "Product removed",
       data: json.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
