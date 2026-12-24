@@ -26,7 +26,19 @@ export const recommendationItemSchema = z.object({
 });
 
 export const aiActionSchema = z.object({
-  type: z.enum(["NONE", "NAVIGATE_PRODUCT", "ADD_TO_CART", "GO_CHECKOUT"]),
+  type: z.enum([
+    "NONE",
+    "NAVIGATE_HOME",
+    "NAVIGATE_ABOUT",
+    "NAVIGATE_CONTACT",
+    "NAVIGATE_EXPLORE",
+    "NAVIGATE_PRODUCT",
+    "ADD_TO_CART",
+    "REMOVE_FROM_CART",
+    "ADD_TO_WISHLIST",
+    "REMOVE_FROM_WISHLIST",
+    "GO_CHECKOUT",
+  ]),
   productId: z.string().optional(),
   slug: z.string().optional(),
   title: z.string().optional(),

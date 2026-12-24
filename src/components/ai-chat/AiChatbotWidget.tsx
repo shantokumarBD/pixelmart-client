@@ -20,6 +20,7 @@ import {
 import { AiChatbotSpotlight } from "@/components/ai-chat/AiChatbotSpotlight";
 import { useCart } from "@/components/cart/CartProvider";
 import { useToast } from "@/components/shared/ToastProvider";
+import { useWishlist } from "@/components/wishlist/WishlistProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -96,6 +97,7 @@ function getServerChatSnapshot(): ChatDisplayMessage[] {
 
 function isHiddenRoute(pathname: string): boolean {
   return (
+    pathname.startsWith("/dashboard") ||
     pathname.startsWith("/checkout") ||
     pathname.startsWith("/payment") ||
     pathname.startsWith("/login") ||
@@ -127,7 +129,8 @@ function formatHistoryForApi(
 export function AiChatbotWidget() {
   const pathname = usePathname();
   const router = useRouter();
-  const { addItem, openCart, items } = useCart();
+  const { addItem, removeItem, openCart, items } = useCart();
+  const { isWishlisted, toggleWishlist } = useWishlist();
   const { showToast } = useToast();
   const { data: session } = authClient.useSession();
 
@@ -203,10 +206,39 @@ export function AiChatbotWidget() {
     router.push(ROUTES.productDetails(slug));
   }
 
+  function handleNavigatePage(href: string, label: string) {
+    setIsOpen(false);
+    showToast({
+      title: `Opening ${label}`,
+      tone: "info",
+    });
+    router.push(href);
+  }
+
   function handleWhitelistedAction(
     action: AiAction,
     products: AiProductSummary[]
   ) {
+    if (action.type === "NAVIGATE_HOME") {
+      handleNavigatePage(ROUTES.home, "Home");
+      return;
+    }
+
+    if (action.type === "NAVIGATE_ABOUT") {
+      handleNavigatePage("/about", "About");
+      return;
+    }
+
+    if (action.type === "NAVIGATE_CONTACT") {
+      handleNavigatePage("/contact", "Contact");
+      return;
+    }
+
+    if (action.type === "NAVIGATE_EXPLORE") {
+      handleNavigatePage(ROUTES.explore, "Explore Products");
+      return;
+    }
+
     if (action.type === "NAVIGATE_PRODUCT" && action.slug) {
       handleOpenProduct(action.slug, action.title);
       return;
@@ -217,6 +249,67 @@ export function AiChatbotWidget() {
       if (matched) {
         handleAddToCart(matched);
       }
+      return;
+    }
+
+    if (action.type === "REMOVE_FROM_CART" && action.productId) {
+      const inCart = items.find((item) => item.productId === action.productId);
+      if (!inCart) {
+        showToast({
+          title: "Not in cart",
+          description: action.title ?? "This product is not in your cart.",
+          tone: "info",
+        });
+        return;
+      }
+      removeItem(action.productId);
+      showToast({
+        title: "Removed from cart",
+        description: inCart.title,
+        tone: "info",
+      });
+      return;
+    }
+
+    if (
+      (action.type === "ADD_TO_WISHLIST" ||
+        action.type === "REMOVE_FROM_WISHLIST") &&
+      action.productId
+    ) {
+      if (!isAuthenticated || userRole !== "BUYER") {
+        showToast({
+          title: "Buyer account required",
+          description: "Please sign in as a Buyer to manage your wishlist.",
+          tone: "warning",
+        });
+        return;
+      }
+
+      const saved = isWishlisted(action.productId);
+      const label = action.title ?? "Product";
+
+      if (action.type === "ADD_TO_WISHLIST") {
+        if (saved) {
+          showToast({
+            title: "Already in wishlist",
+            description: label,
+            tone: "info",
+          });
+          return;
+        }
+        void toggleWishlist(action.productId, label);
+        return;
+      }
+
+      if (!saved) {
+        showToast({
+          title: "Not in wishlist",
+          description: label,
+          tone: "info",
+        });
+        return;
+      }
+      void toggleWishlist(action.productId, label);
     }
   }
 

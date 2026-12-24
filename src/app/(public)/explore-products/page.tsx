@@ -56,7 +56,7 @@ async function ExploreLoader({
       fileType: filters.fileType || undefined,
       sort: filters.sort,
       page: pageNumber,
-      limit: 12,
+      limit: 9,
     }),
   ]);
 
