@@ -3,7 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { PAYMENT_STATUSES, ROUTES, type PaymentStatus } from "@/constants/domain";
-import { authFetch, getApiToken, getSessionWithRetry, requireRole } from "@/lib/auth/session";
+import {
+  authFetch,
+  getApiToken,
+  getSessionWithRetry,
+  requireRole,
+  rethrowIfRedirect,
+} from "@/lib/auth/session";
 import { clientEnv } from "@/lib/env";
 import {
   myOrderSchema,
@@ -98,7 +104,8 @@ export async function fetchMyOrdersAction(input?: {
       data: parsedOrders.data,
       meta: parsedMeta.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
@@ -136,7 +143,8 @@ export async function fetchRecentDownloadsAction(
       success: true,
       data: parsed.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
@@ -161,7 +169,8 @@ export async function fetchBuyerProductUpdatesAction(): Promise<
       .safeParse(json.data);
 
     return parsed.success ? parsed.data : [];
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return [];
   }
 }
@@ -209,7 +218,8 @@ export async function requestSignedDownloadAction(
       success: true,
       data: parsed.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
@@ -225,7 +235,10 @@ export async function checkProductOwnedAction(
 
   try {
     const session = await getSessionWithRetry();
-    if (!session?.user || session.user.role !== "BUYER") {
+    if (
+      !session?.user ||
+      (session.user.role !== "BUYER" && session.user.role !== "SELLER")
+    ) {
       return null;
     }
 

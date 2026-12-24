@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { authFetch, requireRole } from "@/lib/auth/session";
+import { authFetch, requireRole, rethrowIfRedirect } from "@/lib/auth/session";
 import {
   checkoutStatusResponseSchema,
   createOrderResponseSchema,
@@ -96,7 +96,8 @@ export async function previewOrderAction(
     }
 
     return { success: true, data: parsedData.data };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
@@ -161,7 +162,8 @@ export async function createOrderCheckoutAction(
       message: json.message ?? "Checkout session created",
       data: parsedData.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
@@ -203,7 +205,8 @@ export async function getCheckoutStatusAction(
     }
 
     return { success: true, data: parsedData.data };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
@@ -232,7 +235,8 @@ export async function cancelPaymentAction(
       success: Boolean(response.ok && json.success),
       message: json.message ?? "Checkout session updated",
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server.",
