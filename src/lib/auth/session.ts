@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ROUTES, type UserRole } from "@/constants/domain";
 import { clientEnv } from "@/lib/env";
+import { ensureMongoConnection } from "@/lib/mongodb";
 import { serverEnv } from "@/lib/server-env";
 import { auth } from "./auth";
 
@@ -42,18 +43,42 @@ function getSafeCallbackRedirect(param?: string | null): string | null {
   return param;
 }
 
-export async function getSessionWithRetry(): Promise<AppSession | null> {
-  const reqHeaders = await headers();
+function hasSessionCookie(reqHeaders: Headers): boolean {
+  const cookieHeader = reqHeaders.get("cookie") ?? "";
+  return cookieHeader.includes("better-auth.session_token");
+}
 
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+async function resolveSession(
+  throwIfCookieFailsDb: boolean
+): Promise<AppSession | null> {
+  const reqHeaders = await headers();
+  let lastError: unknown = null;
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
+      await ensureMongoConnection();
       return await auth.api.getSession({ headers: reqHeaders });
-    } catch {
-      // Retry once for transient cold-start connection hiccups.
+    } catch (error: unknown) {
+      lastError = error;
+      if (attempt < 2) {
+        await new Promise((resolve) =>
+          setTimeout(resolve, 250 * (attempt + 1))
+        );
+      }
     }
   }
 
+  if (throwIfCookieFailsDb && lastError && hasSessionCookie(reqHeaders)) {
+    throw new Error(
+      "Unable to verify your session right now due to a temporary database wake-up. Please try again."
+    );
+  }
+
   return null;
+}
+
+export async function getSessionWithRetry(): Promise<AppSession | null> {
+  return resolveSession(false);
 }
 
 export async function redirectIfAuthenticated(
@@ -72,7 +97,7 @@ export async function redirectIfAuthenticated(
 }
 
 export async function requireAuth(callbackUrl?: string): Promise<AppSession> {
-  const session = await getSessionWithRetry();
+  const session = await resolveSession(true);
 
   if (!session) {
     const target = callbackUrl
@@ -137,7 +162,7 @@ export async function authFetch(
   path: string,
   options: RequestInit = {}
 ): Promise<Response> {
-  const session = await getSessionWithRetry();
+  const session = await resolveSession(true);
   if (!session) {
     redirect(ROUTES.login);
   }

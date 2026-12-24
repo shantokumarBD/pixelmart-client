@@ -10,11 +10,20 @@ export const mongoClient: MongoClient =
   new MongoClient(serverEnv.MONGODB_URI, {
     family: 4,
     autoSelectFamily: false,
-    maxPoolSize: 10,
+    minPoolSize: 0,
+    maxPoolSize: 5,
+    maxIdleTimeMS: 10000,
+    retryReads: true,
+    retryWrites: true,
     serverSelectionTimeoutMS: 15000,
     connectTimeoutMS: 15000,
+    socketTimeoutMS: 20000,
   });
 
 globalForMongo.__mongoClient = mongoClient;
 
 export const mongoDb = mongoClient.db(serverEnv.MONGODB_DB_NAME);
+
+export async function ensureMongoConnection(): Promise<void> {
+  await mongoClient.connect();
+}
