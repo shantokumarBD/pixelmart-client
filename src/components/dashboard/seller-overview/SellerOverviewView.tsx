@@ -11,29 +11,15 @@ import {
   Wallet,
   XCircle,
 } from "lucide-react";
-import { SimpleBarChart } from "@/components/dashboard/SimpleBarChart";
+import { SellerMonthlyChartCard } from "@/components/dashboard/seller-overview/SellerMonthlyChartCard";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ROUTES } from "@/constants/domain";
 import { formatDate, formatPaisa } from "@/lib/format";
 import type { SellerDashboardData } from "@/validations/analytics";
 
-function shortMonthLabel(yyyyMm: string): string {
-  const [year, month] = yyyyMm.split("-");
-  const date = new Date(Number(year), Number(month) - 1, 1);
-  return Number.isNaN(date.getTime())
-    ? yyyyMm
-    : date.toLocaleDateString("en-US", { month: "short" });
-}
-
 export function SellerOverviewView({ data }: { data: SellerDashboardData }) {
   const { stats, monthlyChart, bestSellers, recentSales } = data;
-
-  const chartItems = monthlyChart.map((point) => ({
-    label: shortMonthLabel(point.month),
-    value: point.netEarnings,
-    formattedValue: formatPaisa(point.netEarnings),
-  }));
 
   return (
     <div className="flex flex-col gap-6">
@@ -55,7 +41,7 @@ export function SellerOverviewView({ data }: { data: SellerDashboardData }) {
         </Link>
       </div>
 
-      {/* Bento Top Metrics (P21) */}
+      {/* Bento Top Metrics */}
       <section
         aria-label="Seller summary metrics"
         className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch"
@@ -204,30 +190,7 @@ export function SellerOverviewView({ data }: { data: SellerDashboardData }) {
 
       {/* Chart + Best Sellers */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <Card className="lg:col-span-7 p-5 sm:p-6 gap-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex flex-col gap-0.5">
-              <h3 className="font-heading text-h3 text-midnight">
-                Monthly Net Earnings
-              </h3>
-              <span className="text-xs text-slate">
-                Last 6 months (verified PAID orders)
-              </span>
-            </div>
-            <Link
-              href={ROUTES.sellerSales}
-              className="text-sm font-semibold text-iris hover:underline inline-flex items-center gap-1"
-            >
-              <span>All sales</span>
-              <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-            </Link>
-          </div>
-
-          <SimpleBarChart
-            items={chartItems}
-            emptyMessage="No completed sales in the last 6 months yet."
-          />
-        </Card>
+        <SellerMonthlyChartCard monthlyChart={monthlyChart} />
 
         <Card className="lg:col-span-5 p-5 sm:p-6 gap-4">
           <div className="flex flex-col gap-0.5">
