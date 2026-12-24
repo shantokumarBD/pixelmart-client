@@ -258,8 +258,8 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
               <Link
                 href="/explore-products"
                 className={cn(
-                  buttonVariants({ variant: "default" }),
-                  "rounded-pill h-11 px-6 bg-midnight text-snow hover:bg-midnight/90 font-label text-label-md inline-flex items-center gap-2"
+                  buttonVariants({ variant: "secondary" }),
+                  "rounded-pill h-11 px-6 bg-midnight text-snow hover:bg-midnight/90 font-semibold text-sm inline-flex items-center gap-2"
                 )}
               >
                 <span>Start exploring</span>

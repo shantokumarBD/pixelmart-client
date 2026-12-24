@@ -226,7 +226,7 @@ export function AiPortalSection({
                   <Button
                     type="button"
                     onClick={handleOpenFloatingAi}
-                    className="w-full sm:w-auto rounded-pill h-11 px-6 bg-volt text-on-volt hover:bg-volt/90 font-label text-label-md inline-flex items-center justify-center gap-2"
+                    className="w-full sm:w-auto rounded-pill h-11 px-6 bg-volt text-midnight hover:bg-volt/90 font-semibold text-sm inline-flex items-center justify-center gap-2"
                   >
                     <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     <span>Ask PixelMart AI</span>
