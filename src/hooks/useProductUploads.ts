@@ -6,12 +6,26 @@ import { DIGITAL_FILE_TYPES, type DigitalFileType } from "@/constants/domain";
 import { uploadToCloudinary } from "@/lib/cloudinaryUpload";
 import { formatFileSize } from "@/lib/format";
 
+const ALLOWED_IMAGE_MIME_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+]);
+
 function detectFileType(filename: string): DigitalFileType | null {
   const ext = filename.split(".").pop()?.toUpperCase();
   if (!ext) return null;
   return (DIGITAL_FILE_TYPES as readonly string[]).includes(ext)
     ? (ext as DigitalFileType)
     : null;
+}
+
+function isSupportedImageFile(file: File): boolean {
+  if (file.type && ALLOWED_IMAGE_MIME_TYPES.has(file.type.toLowerCase())) {
+    return true;
+  }
+  const ext = file.name.split(".").pop()?.toLowerCase();
+  return ext === "png" || ext === "jpg" || ext === "jpeg" || ext === "webp";
 }
 
 export function useProductUploads() {
@@ -31,6 +45,16 @@ export function useProductUploads() {
 
   async function handleThumbnailUpload(file?: File | null) {
     if (!file) return;
+
+    if (!isSupportedImageFile(file)) {
+      showToast({
+        title: "Unsupported image format",
+        description: "Please upload a PNG, JPG, or WEBP thumbnail image.",
+        tone: "error",
+      });
+      return;
+    }
+
     setIsUploadingThumb(true);
     const result = await uploadToCloudinary(file, "image");
     setIsUploadingThumb(false);
@@ -71,10 +95,22 @@ export function useProductUploads() {
     }
 
     const picked = Array.from(files).slice(0, remainingSlots);
+    const validImages = picked.filter(isSupportedImageFile);
+
+    if (validImages.length < picked.length) {
+      showToast({
+        title: "Unsupported preview image skipped",
+        description: "Only PNG, JPG, and WEBP images are allowed.",
+        tone: "error",
+      });
+    }
+
+    if (validImages.length === 0) return;
+
     setIsUploadingPreviews(true);
 
     const uploaded: string[] = [];
-    for (const file of picked) {
+    for (const file of validImages) {
       const result = await uploadToCloudinary(file, "image");
       if (result.success) {
         uploaded.push(result.secureUrl);
@@ -99,6 +135,17 @@ export function useProductUploads() {
 
   async function handleDeliverableUpload(file?: File | null) {
     if (!file) return;
+
+    const detected = detectFileType(file.name);
+    if (!detected) {
+      showToast({
+        title: "Unsupported file format",
+        description: `Allowed formats: ${DIGITAL_FILE_TYPES.join(", ")}`,
+        tone: "error",
+      });
+      return;
+    }
+
     setIsUploadingFile(true);
     const result = await uploadToCloudinary(file, "product_file");
     setIsUploadingFile(false);
@@ -115,8 +162,7 @@ export function useProductUploads() {
     setStorageKey(result.publicId);
     setFileName(file.name);
     setFileSizeBytes(result.bytes);
-    const detected = detectFileType(file.name);
-    if (detected) setFileType(detected);
+    setFileType(detected);
 
     showToast({
       title: "Private deliverable uploaded",
