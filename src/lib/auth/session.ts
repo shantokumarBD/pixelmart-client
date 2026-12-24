@@ -10,6 +10,21 @@ export type AppSession = typeof auth.$Infer.Session;
 
 const jwtSecretKey = new TextEncoder().encode(serverEnv.JWT_SECRET);
 
+/**
+ * Re-throws Next.js internal redirect errors when caught inside Server Action
+ * or data-fetcher try/catch blocks so navigation redirects are never swallowed.
+ */
+export function rethrowIfRedirect(error: unknown): void {
+  if (
+    error instanceof Error &&
+    "digest" in error &&
+    typeof error.digest === "string" &&
+    error.digest.startsWith("NEXT_REDIRECT")
+  ) {
+    throw error;
+  }
+}
+
 function getDashboardRoute(role?: string | null): string {
   if (role === "ADMIN") return ROUTES.adminDashboard;
   if (role === "SELLER") return ROUTES.sellerDashboard;
@@ -86,6 +101,15 @@ export async function requireRole(
   return session;
 }
 
+function signSessionJwt(userId: string): Promise<string> {
+  return new SignJWT({})
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(userId)
+    .setIssuedAt()
+    .setExpirationTime("10m")
+    .sign(jwtSecretKey);
+}
+
 export async function getApiToken(): Promise<string | null> {
   const session = await getSessionWithRetry();
 
@@ -93,12 +117,7 @@ export async function getApiToken(): Promise<string | null> {
     return null;
   }
 
-  return new SignJWT({})
-    .setProtectedHeader({ alg: "HS256" })
-    .setSubject(session.user.id)
-    .setIssuedAt()
-    .setExpirationTime("10m")
-    .sign(jwtSecretKey);
+  return signSessionJwt(session.user.id);
 }
 
 async function isBlockedAccount(response: Response): Promise<boolean> {
@@ -118,11 +137,16 @@ export async function authFetch(
   path: string,
   options: RequestInit = {}
 ): Promise<Response> {
-  const token = await getApiToken();
-  if (!token) {
+  const session = await getSessionWithRetry();
+  if (!session) {
     redirect(ROUTES.login);
   }
 
+  if (session.user.status === "BLOCKED") {
+    redirect(ROUTES.unauthorized);
+  }
+
+  const token = await signSessionJwt(session.user.id);
   const url = `${clientEnv.NEXT_PUBLIC_API_URL}${path}`;
   const method = (options.method ?? "GET").toUpperCase();
   const canRetry = method === "GET" || method === "HEAD";
@@ -159,8 +183,12 @@ export async function authFetch(
   }
 
   if (await isBlockedAccount(response)) {
-    await auth.api.signOut({ headers: await headers() });
-    redirect(ROUTES.login);
+    try {
+      await auth.api.signOut({ headers: await headers() });
+    } catch {
+      // Cookie mutation is disallowed during Server Component render; redirect still proceeds.
+    }
+    redirect(ROUTES.unauthorized);
   }
 
   return response;

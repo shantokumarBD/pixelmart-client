@@ -1,4 +1,4 @@
-import { authFetch } from "@/lib/auth/session";
+import { authFetch, rethrowIfRedirect } from "@/lib/auth/session";
 
 interface ApiEnvelope<T> {
   success?: boolean;
@@ -23,7 +23,8 @@ export async function fetchServerData<T>(path: string): Promise<T | null> {
     }
 
     return json.data;
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return null;
   }
 }
@@ -49,7 +50,8 @@ export async function mutateServerData<T>(
       message: json.message ?? "Action completed",
       data: json.data,
     };
-  } catch {
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
     return {
       success: false,
       message: "Could not reach server. Please try again.",
