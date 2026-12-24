@@ -101,7 +101,9 @@ function PromoCodeBox({
         </Button>
       </div>
       {couponError ? (
-        <p className="text-xs text-coral">{couponError}</p>
+        <p role="alert" className="text-xs font-medium text-error">
+          {couponError}
+        </p>
       ) : null}
     </div>
   );
