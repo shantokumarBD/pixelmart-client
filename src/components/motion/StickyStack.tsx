@@ -69,31 +69,19 @@ interface StickyStackProps {
   offsetStepPx?: number;
 }
 
-export function StickyStack({
+function DesktopStickyStack({
   items,
   className,
-  baseTopPx = 96,
-  offsetStepPx = 24,
-}: StickyStackProps) {
+  baseTopPx,
+  offsetStepPx,
+}: Required<Pick<StickyStackProps, "items" | "baseTopPx" | "offsetStepPx">> & {
+  className?: string;
+}) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const canUseDesktopMotion = useDesktopMotion();
-
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
   });
-
-  if (!canUseDesktopMotion) {
-    return (
-      <div className={cn("flex flex-col gap-5 items-center", className)}>
-        {items.map((item) => (
-          <div key={item.id} className="w-full max-w-[1000px]">
-            {item.content}
-          </div>
-        ))}
-      </div>
-    );
-  }
 
   return (
     <div
@@ -112,5 +100,35 @@ export function StickyStack({
         />
       ))}
     </div>
+  );
+}
+
+export function StickyStack({
+  items,
+  className,
+  baseTopPx = 96,
+  offsetStepPx = 24,
+}: StickyStackProps) {
+  const canUseDesktopMotion = useDesktopMotion();
+
+  if (!canUseDesktopMotion) {
+    return (
+      <div className={cn("flex flex-col gap-5 items-center", className)}>
+        {items.map((item) => (
+          <div key={item.id} className="w-full max-w-[1000px]">
+            {item.content}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <DesktopStickyStack
+      items={items}
+      className={className}
+      baseTopPx={baseTopPx}
+      offsetStepPx={offsetStepPx}
+    />
   );
 }

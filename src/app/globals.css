@@ -69,6 +69,9 @@
   --text-eyebrow--line-height: 16px;
   --text-eyebrow--letter-spacing: 0.96px;
   --text-eyebrow--font-weight: 600;
+  --text-body: 16px;
+  --text-body--line-height: 26px;
+  --text-body--font-weight: 400;
   --text-body-sm: 14px;
   --text-body-sm--line-height: 22px;
   --text-caption: 12px;
