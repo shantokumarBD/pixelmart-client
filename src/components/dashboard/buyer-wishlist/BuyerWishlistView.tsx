@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowUpRight, Heart, ShoppingBag, Star, Trash2 } from "lucide-react";
-import { toggleWishlistAction, type CompareProduct } from "@/actions/wishlist";
+import type { CompareProduct } from "@/actions/wishlist";
 import { useCart } from "@/components/cart/CartProvider";
 import { useToast } from "@/components/shared/ToastProvider";
+import { useWishlist } from "@/components/wishlist/WishlistProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ROUTES } from "@/constants/domain";
@@ -21,34 +22,15 @@ export function BuyerWishlistView({
   const router = useRouter();
   const { addItem, openCart } = useCart();
   const { showToast } = useToast();
+  const { isPending, toggleWishlist } = useWishlist();
 
   const [products, setProducts] = useState(initialProducts);
-  const [removingId, setRemovingId] = useState<string | null>(null);
 
-  async function handleRemove(productId: string) {
-    if (removingId) return;
-    setRemovingId(productId);
-
-    try {
-      const res = await toggleWishlistAction(productId, true);
-      if (!res.success) {
-        showToast({
-          title: "Could not remove item",
-          description: res.message,
-          tone: "error",
-        });
-        return;
-      }
-
-      setProducts((prev) => prev.filter((item) => item._id !== productId));
-      showToast({
-        title: "Removed from wishlist",
-        tone: "info",
-      });
-      router.refresh();
-    } finally {
-      setRemovingId(null);
-    }
+  async function handleRemove(product: CompareProduct) {
+    if (isPending(product._id)) return;
+    setProducts((prev) => prev.filter((item) => item._id !== product._id));
+    await toggleWishlist(product._id, product.title);
+    router.refresh();
   }
 
   function handleAddToCart(product: CompareProduct) {
@@ -192,9 +174,9 @@ export function BuyerWishlistView({
                     type="button"
                     variant="outline"
                     size="icon-sm"
-                    disabled={removingId === product._id}
+                    disabled={isPending(product._id)}
                     aria-label={`Remove ${product.title} from wishlist`}
-                    onClick={() => void handleRemove(product._id)}
+                    onClick={() => void handleRemove(product)}
                   >
                     <Trash2 className="size-4 text-error" />
                   </Button>

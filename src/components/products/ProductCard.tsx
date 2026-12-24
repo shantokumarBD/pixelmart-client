@@ -55,7 +55,7 @@ export function ProductCard({
   const prefersReducedMotion = useReducedMotion();
   const { showToast } = useToast();
   const { items, addItem } = useCart();
-  const { isWishlisted, isPending, toggleWishlist } = useWishlist();
+  const { isWishlisted, toggleWishlist } = useWishlist();
   const { data: session } = authClient.useSession();
 
   const [justAdded, setJustAdded] = useState(false);
@@ -65,7 +65,6 @@ export function ProductCard({
   const isOwnProduct = user?.id === product.sellerId;
   const isRestrictedRole = user?.role === "SELLER" || user?.role === "ADMIN";
   const wishlisted = isWishlisted(product._id) || initialWishlisted;
-  const wishlistBusy = isPending(product._id);
 
   const tintClass = FILE_TYPE_TINTS[product.fileType] ?? "bg-lilac";
   const hasDiscount =
@@ -246,9 +245,8 @@ export function ProductCard({
                       ? `Remove ${product.title} from wishlist`
                       : `Save ${product.title} to wishlist`
                   }
-                  disabled={wishlistBusy}
                   onClick={handleQuickWishlist}
-                  className={`w-7 h-7 rounded-full border inline-flex items-center justify-center transition-transform duration-micro hover:scale-110 active:scale-90 disabled:opacity-60 disabled:cursor-wait cursor-pointer ${
+                  className={`w-7 h-7 rounded-full border inline-flex items-center justify-center transition-transform duration-micro hover:scale-110 active:scale-90 cursor-pointer ${
                     wishlisted
                       ? "bg-rose border-rose text-midnight"
                       : "bg-snow border-fog text-midnight"
