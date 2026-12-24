@@ -18,6 +18,7 @@ export function AdminOrdersTabs({
   initialCoupons,
 }: AdminOrdersTabsProps) {
   const [tab, setTab] = useState<"orders" | "coupons">("orders");
+  const [coupons, setCoupons] = useState<PromoCouponItem[]>(initialCoupons);
 
   return (
     <div className="flex flex-col gap-5">
@@ -56,7 +57,7 @@ export function AdminOrdersTabs({
                 : "bg-snow border border-fog text-midnight"
             }`}
           >
-            {initialCoupons.length}
+            {coupons.length}
           </span>
         </Button>
       </div>
@@ -64,7 +65,7 @@ export function AdminOrdersTabs({
       {tab === "orders" ? (
         <AdminOrdersView orders={initialOrders} />
       ) : (
-        <AdminCouponsManager initialCoupons={initialCoupons} />
+        <AdminCouponsManager coupons={coupons} onCouponsChange={setCoupons} />
       )}
     </div>
   );

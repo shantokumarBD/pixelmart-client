@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
+import { useRouter } from "next/navigation";
 import { Pause, Play, Plus, Tag, Trash2 } from "lucide-react";
 import {
   createAdminCouponAction,
@@ -17,19 +18,23 @@ import { Label } from "@/components/ui/label";
 import { formatDate, formatPaisa } from "@/lib/format";
 
 interface AdminCouponsManagerProps {
-  initialCoupons: PromoCouponItem[];
+  coupons: PromoCouponItem[];
+  onCouponsChange: Dispatch<SetStateAction<PromoCouponItem[]>>;
 }
 
-function getCouponBadge(coupon: PromoCouponItem): {
+function getCouponBadge(
+  coupon: PromoCouponItem,
+  referenceNowMs: number
+): {
   label: string;
   classes: string;
 } {
   const isExpired = Boolean(
-    coupon.expiresAt && new Date(coupon.expiresAt).getTime() < Date.now()
+    coupon.expiresAt && new Date(coupon.expiresAt).getTime() < referenceNowMs
   );
 
   if (isExpired) {
-    return { label: "Expired", classes: "bg-coral/15 text-coral" };
+    return { label: "Expired", classes: "bg-error-tint text-error" };
   }
 
   if (!coupon.isActive) {
@@ -40,10 +45,12 @@ function getCouponBadge(coupon: PromoCouponItem): {
 }
 
 export function AdminCouponsManager({
-  initialCoupons,
+  coupons,
+  onCouponsChange,
 }: AdminCouponsManagerProps) {
+  const router = useRouter();
   const { showToast } = useToast();
-  const [coupons, setCoupons] = useState<PromoCouponItem[]>(initialCoupons);
+  const [referenceNowMs] = useState(() => Date.now());
   const [isCreating, setIsCreating] = useState(false);
   const [busyCode, setBusyCode] = useState<string | null>(null);
 
@@ -67,8 +74,9 @@ export function AdminCouponsManager({
       return;
     }
 
-    setCoupons((prev) => [result.data, ...prev]);
+    onCouponsChange((prev) => [result.data, ...prev]);
     form.reset();
+    router.refresh();
     showToast({
       title: "Coupon created",
       description: result.message,
@@ -90,9 +98,10 @@ export function AdminCouponsManager({
       return;
     }
 
-    setCoupons((prev) =>
+    onCouponsChange((prev) =>
       prev.map((item) => (item.code === code ? result.data : item))
     );
+    router.refresh();
     showToast({
       title: "Coupon updated",
       description: result.message,
@@ -114,7 +123,8 @@ export function AdminCouponsManager({
       return;
     }
 
-    setCoupons((prev) => prev.filter((item) => item.code !== code));
+    onCouponsChange((prev) => prev.filter((item) => item.code !== code));
+    router.refresh();
     showToast({
       title: "Coupon deleted",
       description: result.message,
@@ -177,7 +187,7 @@ export function AdminCouponsManager({
       key: "status",
       header: "Status",
       cell: (row) => {
-        const badge = getCouponBadge(row);
+        const badge = getCouponBadge(row, referenceNowMs);
         return (
           <span
             className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${badge.classes}`}
@@ -221,7 +231,7 @@ export function AdminCouponsManager({
               aria-label={`Delete coupon ${row.code}`}
               disabled={isBusy}
               onClick={() => handleDelete(row.code)}
-              className="text-coral border-coral/30 hover:bg-coral/10"
+              className="text-error border-error/30 hover:bg-error-tint"
             >
               <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
             </Button>
@@ -338,7 +348,7 @@ export function AdminCouponsManager({
         emptyTitle="No promo coupons yet"
         emptyDescription="Create your first promo code above to offer checkout discounts."
         renderMobileCard={(row) => {
-          const badge = getCouponBadge(row);
+          const badge = getCouponBadge(row, referenceNowMs);
           const isBusy = busyCode === row.code;
           return (
             <article className="bg-chalk/40 border border-fog rounded-thumb p-4 flex flex-col gap-3">
@@ -379,7 +389,7 @@ export function AdminCouponsManager({
                   size="sm"
                   disabled={isBusy}
                   onClick={() => handleDelete(row.code)}
-                  className="text-coral border-coral/30"
+                  className="text-error border-error/30"
                 >
                   Delete
                 </Button>
