@@ -10,6 +10,7 @@ import {
   Receipt,
   ShoppingBag,
   Sparkles,
+  Star,
   Wallet,
 } from "lucide-react";
 import { requestSignedDownloadAction } from "@/actions/buyer";
@@ -20,17 +21,17 @@ import { Card } from "@/components/ui/card";
 import { ROUTES } from "@/constants/domain";
 import { formatDate, formatPaisa } from "@/lib/format";
 import type { MyOrder, RecentDownload } from "@/validations/order";
+import {
+  BuyerRecentDownloadsCard,
+  type BuyerDownloadProgressState,
+} from "./BuyerRecentDownloadsCard";
 import { RecentDownloadsModal } from "./RecentDownloadsModal";
 
 interface BuyerOverviewViewProps {
   buyerName: string;
   orders: MyOrder[];
   recentDownloads: RecentDownload[];
-}
-
-interface DownloadProgressState {
-  downloadCount: number;
-  lastDownloadedAt: string;
+  totalReviews?: number;
 }
 
 function summarizeProducts(order: MyOrder): string {
@@ -43,12 +44,13 @@ export function BuyerOverviewView({
   buyerName,
   orders,
   recentDownloads,
+  totalReviews = 0,
 }: BuyerOverviewViewProps) {
   const { showToast } = useToast();
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [isDownloadsModalOpen, setIsDownloadsModalOpen] = useState(false);
   const [downloadUpdates, setDownloadUpdates] = useState<
-    Record<string, DownloadProgressState>
+    Record<string, BuyerDownloadProgressState>
   >({});
 
   const firstName = buyerName.trim().split(/\s+/)[0] || "Buyer";
@@ -74,25 +76,13 @@ export function BuyerOverviewView({
       0
     );
 
-    const totalDownloadHits = paidOrders.reduce(
-      (sum, order) =>
-        sum +
-        order.items.reduce((itemSum, entry) => {
-          const override =
-            downloadUpdates[`${order._id}:${entry.productId}`]?.downloadCount;
-          return itemSum + (override ?? entry.downloadCount);
-        }, 0),
-      0
-    );
-
     return {
       totalPurchases: paidOrders.length,
       thisMonthCount,
       totalSpent,
       downloadableProducts,
-      totalDownloadHits,
     };
-  }, [orders, downloadUpdates]);
+  }, [orders]);
 
   const recentOrders = useMemo(() => orders.slice(0, 5), [orders]);
 
@@ -148,7 +138,7 @@ export function BuyerOverviewView({
             Hi, {firstName}
           </h2>
           <p className="text-xs sm:text-sm text-slate">
-            Orders, downloads, and active licenses at a glance.
+            Orders, downloads, and reviews at a glance.
           </p>
         </div>
 
@@ -218,16 +208,21 @@ export function BuyerOverviewView({
         <Card className="p-3.5 sm:p-4 gap-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-slate truncate">
-              Total downloads
+              Total reviews
             </span>
             <span className="w-8 h-8 rounded-input bg-butter text-midnight inline-flex items-center justify-center shrink-0">
-              <Download size={16} strokeWidth={1.75} aria-hidden="true" />
+              <Star size={16} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
           <span className="font-heading text-xl sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
-            {metrics.totalDownloadHits}
+            {totalReviews}
           </span>
-          <span className="text-[11px] text-slate">Across active orders</span>
+          <Link
+            href={ROUTES.buyerReviews}
+            className="text-[11px] text-iris font-medium hover:underline w-fit"
+          >
+            View &amp; manage reviews
+          </Link>
         </Card>
       </section>
 
@@ -390,6 +385,14 @@ export function BuyerOverviewView({
           </>
         )}
       </Card>
+
+      {/* Recently Accessed Downloads Section */}
+      <BuyerRecentDownloadsCard
+        downloads={recentDownloads}
+        activeKey={activeKey}
+        downloadUpdates={downloadUpdates}
+        onDownload={handleDownload}
+      />
 
       {/* Compact Mint CTA Tile */}
       <section
