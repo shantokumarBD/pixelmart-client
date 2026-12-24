@@ -101,7 +101,7 @@ export function RecentlyAddedAndSellerBanner({
           <div className="lg:col-span-5 flex flex-col gap-5 sm:gap-6">
             <div className="inline-flex items-center gap-2.5">
               <span className="w-2 h-2 bg-volt shrink-0" aria-hidden="true" />
-              <span className="inline-flex items-center gap-1.5 font-eyebrow text-eyebrow uppercase text-volt">
+              <span className="inline-flex items-center gap-1.5 font-eyebrow text-eyebrow uppercase text-volt ">
                 <Store size={14} strokeWidth={1.75} aria-hidden="true" />
                 <span>Become a Seller</span>
               </span>
@@ -146,8 +146,8 @@ export function RecentlyAddedAndSellerBanner({
                     "rounded-pill h-12 px-7 bg-volt text-on-volt hover:bg-volt/90 font-label text-label-lg inline-flex items-center gap-2"
                   )}
                 >
-                  <span>Become a Seller</span>
-                  <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
+                  <span className="text-black/80">Become a Seller</span>
+                  <ArrowRight className="text-black/80" size={18} strokeWidth={2} aria-hidden="true" />
                 </Link>
               </MagneticButton>
             </div>

@@ -19,9 +19,9 @@ import {
   Zap,
 } from "lucide-react";
 import { checkProductOwnedAction } from "@/actions/buyer";
-import { fetchMyWishlistAction, toggleWishlistAction } from "@/actions/wishlist";
 import { useCart } from "@/components/cart/CartProvider";
 import { useToast } from "@/components/shared/ToastProvider";
+import { useWishlist } from "@/components/wishlist/WishlistProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/constants/domain";
 import { useCompareList } from "@/hooks/useCompareList";
@@ -38,6 +38,7 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
   const router = useRouter();
   const { showToast } = useToast();
   const { items, addItem, openCart } = useCart();
+  const { isWishlisted: checkWishlisted, toggleWishlist } = useWishlist();
   const { compareIds, toggleCompare } = useCompareList();
   const { data: session } = authClient.useSession();
 
@@ -56,32 +57,20 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
   const isRestrictedRole = user?.role === "SELLER" || user?.role === "ADMIN";
   const isInCart = items.some((item) => item.productId === product._id);
   const isCompared = compareIds.includes(product._id);
+  const isWishlisted = user?.role === "BUYER" && checkWishlisted(product._id);
 
   const ownershipKey =
     user?.id && user.role === "BUYER" && !isOwnProduct
       ? `${user.id}:${product._id}`
       : null;
 
-  const wishlistKey =
-    user?.id && user.role === "BUYER" ? `${user.id}:${product._id}` : null;
-
   const [ownership, setOwnership] = useState<{
     key: string;
     orderId: string | null;
   } | null>(null);
 
-  const [wishlistState, setWishlistState] = useState<{
-    key: string;
-    saved: boolean;
-  } | null>(null);
-  const [wishlistPending, setWishlistPending] = useState(false);
-
   const ownedOrderId =
     ownershipKey && ownership?.key === ownershipKey ? ownership.orderId : null;
-  const isWishlisted =
-    Boolean(wishlistKey) &&
-    wishlistState?.key === wishlistKey &&
-    wishlistState.saved;
 
   useEffect(() => {
     if (!ownershipKey) return;
@@ -97,24 +86,6 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
       active = false;
     };
   }, [ownershipKey, product._id]);
-
-  useEffect(() => {
-    if (!wishlistKey) return;
-    let active = true;
-
-    fetchMyWishlistAction().then((res) => {
-      if (active && res.success) {
-        setWishlistState({
-          key: wishlistKey,
-          saved: res.wishlistIds.includes(product._id),
-        });
-      }
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [wishlistKey, product._id]);
 
   function buildCartItem() {
     return {
@@ -183,7 +154,7 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
     router.push(ROUTES.checkout);
   }
 
-  async function handleToggleWishlist() {
+  function handleToggleWishlist() {
     if (!user) {
       router.push(
         `${ROUTES.login}?callbackUrl=${encodeURIComponent(
@@ -202,30 +173,7 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
       return;
     }
 
-    if (wishlistPending || !wishlistKey) return;
-    setWishlistPending(true);
-
-    try {
-      const res = await toggleWishlistAction(product._id, isWishlisted);
-      if (!res.success) {
-        showToast({
-          title: "Wishlist update failed",
-          description: res.message,
-          tone: "error",
-        });
-        return;
-      }
-
-      const nextSaved = res.wishlist.includes(product._id);
-      setWishlistState({ key: wishlistKey, saved: nextSaved });
-      showToast({
-        title: nextSaved ? "Saved to wishlist" : "Removed from wishlist",
-        description: product.title,
-        tone: nextSaved ? "success" : "info",
-      });
-    } finally {
-      setWishlistPending(false);
-    }
+    void toggleWishlist(product._id, product.title);
   }
 
   function handleToggleCompare() {
@@ -376,8 +324,7 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
               type="button"
               variant="outline"
               size="sm"
-              disabled={wishlistPending}
-              onClick={() => void handleToggleWishlist()}
+              onClick={handleToggleWishlist}
               className={isWishlisted ? "bg-rose/60 border-error/30" : ""}
             >
               <Heart
