@@ -54,12 +54,12 @@ export function SellerApplicationReviewDrawer({
         aria-modal="true"
         aria-labelledby="seller-review-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg p-0 gap-0 shadow-[0_24px_48px_-12px_rgba(11,18,32,0.28)] max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg max-h-[90dvh] p-0 gap-0 shadow-[0_24px_48px_-12px_rgba(11,18,32,0.28)] flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="p-6 border-b border-fog flex items-start justify-between gap-3">
+        <div className="p-4 sm:p-6 border-b border-fog flex items-start justify-between gap-3 shrink-0">
           <div className="flex items-start gap-3.5 min-w-0">
-            <span className="w-12 h-12 rounded-full bg-lilac border border-fog text-midnight text-sm font-semibold inline-flex items-center justify-center shrink-0">
+            <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-lilac border border-fog text-midnight text-sm font-semibold inline-flex items-center justify-center shrink-0">
               {getUserInitials(applicant.name)}
             </span>
             <div className="flex flex-col gap-1 min-w-0">
@@ -82,22 +82,22 @@ export function SellerApplicationReviewDrawer({
             size="icon-sm"
             aria-label="Close review modal"
             onClick={onClose}
-            className="bg-chalk hover:bg-fog"
+            className="bg-chalk hover:bg-fog shrink-0"
           >
             <X size={18} strokeWidth={1.75} aria-hidden="true" />
           </Button>
         </div>
 
         {/* Body */}
-        <div className="p-6 flex flex-col gap-5">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-chalk border border-fog rounded-input p-3.5 flex flex-col gap-1">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="bg-chalk border border-fog rounded-input p-3.5 flex flex-col gap-1 min-w-0">
               <span className="text-xs text-slate">Store Name</span>
-              <span className="text-sm font-semibold text-midnight">
+              <span className="text-sm font-semibold text-midnight break-words">
                 {applicant.sellerApplication.storeName ?? "—"}
               </span>
             </div>
-            <div className="bg-chalk border border-fog rounded-input p-3.5 flex flex-col gap-1">
+            <div className="bg-chalk border border-fog rounded-input p-3.5 flex flex-col gap-1 min-w-0">
               <span className="text-xs text-slate">Submitted Date</span>
               <span className="text-sm font-semibold text-midnight tabular-nums">
                 {applicant.sellerApplication.submittedAt
@@ -167,7 +167,7 @@ export function SellerApplicationReviewDrawer({
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowRejectBox(false)}
-                  className="h-7 px-2 text-xs text-slate"
+                  className="h-8 px-2.5 text-xs text-slate"
                 >
                   Cancel
                 </Button>
@@ -198,12 +198,12 @@ export function SellerApplicationReviewDrawer({
 
         {/* Footer Actions for Pending Applications */}
         {applicant.sellerApplication.status === "PENDING" ? (
-          <div className="p-6 border-t border-fog bg-chalk/60 flex items-center gap-3">
+          <div className="p-4 sm:p-6 border-t border-fog bg-chalk/60 flex flex-wrap items-center gap-3 shrink-0">
             <Button
               type="button"
               disabled={isSubmitting}
               onClick={onApprove}
-              className="flex-1"
+              className="flex-1 min-w-[120px]"
             >
               <CheckCircle2 size={18} strokeWidth={1.75} aria-hidden="true" />
               <span>{isSubmitting ? "Processing..." : "Approve"}</span>
@@ -213,7 +213,7 @@ export function SellerApplicationReviewDrawer({
               variant="outline"
               disabled={isSubmitting}
               onClick={() => setShowRejectBox(true)}
-              className="flex-1 border-error text-error hover:border-error hover:bg-error-tint"
+              className="flex-1 min-w-[120px] border-error text-error hover:border-error hover:bg-error-tint"
             >
               <XCircle size={18} strokeWidth={1.75} aria-hidden="true" />
               <span>Reject</span>

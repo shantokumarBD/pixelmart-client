@@ -152,7 +152,7 @@ export function AdminOrdersView({ orders }: { orders: AdminOrder[] }) {
         emptyTitle="No orders found"
         emptyDescription="No orders match your current filters."
         renderMobileCard={(row) => (
-          <div className="p-4 flex flex-col gap-2.5">
+          <article className="bg-chalk/40 border border-fog rounded-thumb p-4 flex flex-col gap-2.5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-col gap-0.5 min-w-0">
                 <span className="text-sm font-semibold text-midnight tabular-nums">
@@ -177,7 +177,7 @@ export function AdminOrdersView({ orders }: { orders: AdminOrder[] }) {
                 Inspect
               </Button>
             </div>
-          </div>
+          </article>
         )}
       />
 

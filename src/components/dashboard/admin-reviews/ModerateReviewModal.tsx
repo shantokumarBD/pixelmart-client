@@ -51,9 +51,9 @@ export function ModerateReviewModal({
         aria-modal="true"
         aria-labelledby="moderate-review-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md p-0 gap-0 shadow-[0_24px_48px_-12px_rgba(11,18,32,0.28)] overflow-hidden"
+        className="w-full max-w-md max-h-[90dvh] p-0 gap-0 shadow-[0_24px_48px_-12px_rgba(11,18,32,0.28)] flex flex-col overflow-hidden"
       >
-        <div className="p-5 border-b border-fog flex items-start justify-between gap-3">
+        <div className="p-4 sm:p-5 border-b border-fog flex items-start justify-between gap-3 shrink-0">
           <div className="flex flex-col gap-0.5 min-w-0">
             <h2
               id="moderate-review-modal-title"
@@ -78,7 +78,10 @@ export function ModerateReviewModal({
           </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 flex flex-col gap-4">
+        <form
+          onSubmit={handleSubmit}
+          className="flex-1 overflow-y-auto p-4 sm:p-5 flex flex-col gap-4"
+        >
           <div className="rounded-input bg-chalk border border-fog p-3.5 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-midnight">
@@ -89,7 +92,7 @@ export function ModerateReviewModal({
               </span>
             </div>
             <StarRating value={review.rating} size={14} />
-            <p className="text-sm text-midnight leading-relaxed">
+            <p className="text-sm text-midnight leading-relaxed break-words">
               {review.comment}
             </p>
           </div>

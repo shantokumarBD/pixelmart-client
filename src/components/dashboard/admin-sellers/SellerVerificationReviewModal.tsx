@@ -57,11 +57,11 @@ export function SellerVerificationReviewModal({
         aria-modal="true"
         aria-labelledby="verification-review-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg p-0 gap-0 shadow-[0_24px_48px_-12px_rgba(11,18,32,0.28)] max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg max-h-[90dvh] p-0 gap-0 shadow-[0_24px_48px_-12px_rgba(11,18,32,0.28)] flex flex-col overflow-hidden"
       >
-        <div className="p-6 border-b border-fog flex items-start justify-between gap-3">
+        <div className="p-4 sm:p-6 border-b border-fog flex items-start justify-between gap-3 shrink-0">
           <div className="flex items-start gap-3.5 min-w-0">
-            <span className="w-12 h-12 rounded-full bg-lilac border border-fog text-midnight text-sm font-semibold inline-flex items-center justify-center shrink-0">
+            <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-lilac border border-fog text-midnight text-sm font-semibold inline-flex items-center justify-center shrink-0">
               {getUserInitials(seller.name)}
             </span>
             <div className="flex flex-col gap-1 min-w-0">
@@ -84,21 +84,21 @@ export function SellerVerificationReviewModal({
             size="icon-sm"
             aria-label="Close verification review modal"
             onClick={onClose}
-            className="bg-chalk hover:bg-fog"
+            className="bg-chalk hover:bg-fog shrink-0"
           >
             <X size={18} strokeWidth={1.75} aria-hidden="true" />
           </Button>
         </div>
 
-        <div className="p-6 flex flex-col gap-5">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-chalk border border-fog rounded-input p-3.5 flex flex-col gap-1">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="bg-chalk border border-fog rounded-input p-3.5 flex flex-col gap-1 min-w-0">
               <span className="text-xs text-slate">Store Name</span>
-              <span className="text-sm font-semibold text-midnight">
+              <span className="text-sm font-semibold text-midnight break-words">
                 {seller.sellerApplication?.storeName ?? "—"}
               </span>
             </div>
-            <div className="bg-chalk border border-fog rounded-input p-3.5 flex flex-col gap-1">
+            <div className="bg-chalk border border-fog rounded-input p-3.5 flex flex-col gap-1 min-w-0">
               <span className="text-xs text-slate">Submitted On</span>
               <span className="text-sm font-semibold text-midnight tabular-nums">
                 {verification.submittedAt
@@ -144,8 +144,8 @@ export function SellerVerificationReviewModal({
           ) : null}
 
           {verification.status === "REJECTED" && verification.rejectionReason ? (
-            <div className="rounded-thumb bg-coral/10 border border-coral/30 p-3.5 text-sm text-midnight">
-              <span className="font-semibold">Rejection reason: </span>
+            <div className="rounded-thumb bg-error-tint/60 border border-error/30 p-3.5 text-sm text-midnight">
+              <span className="font-semibold text-error">Rejection reason: </span>
               <span className="text-slate">{verification.rejectionReason}</span>
             </div>
           ) : null}
@@ -197,7 +197,7 @@ export function SellerVerificationReviewModal({
                 variant="outline"
                 onClick={() => setShowRejectBox(true)}
                 disabled={isSubmitting}
-                className="text-coral border-coral/30 hover:bg-coral/10"
+                className="border-error/40 text-error hover:border-error hover:bg-error-tint"
               >
                 <XCircle size={16} strokeWidth={1.75} aria-hidden="true" />
                 <span>Reject</span>

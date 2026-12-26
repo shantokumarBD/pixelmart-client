@@ -195,7 +195,7 @@ export function AdminReviewsView({ initialReviews }: AdminReviewsViewProps) {
             aria-label="Filter by rating"
             value={ratingFilter}
             onChange={(e) => setRatingFilter(e.target.value)}
-            className="h-10 pl-3 pr-8 rounded-input bg-chalk border border-fog text-xs font-semibold text-midnight focus:outline-none focus:ring-2 focus:ring-iris"
+            className="w-full sm:w-auto max-w-full h-10 pl-3 pr-8 rounded-input bg-chalk border border-fog text-xs font-semibold text-midnight focus:outline-none focus:ring-2 focus:ring-iris"
           >
             <option value="ALL">All Ratings</option>
             <option value="5">5 Stars</option>
@@ -206,7 +206,7 @@ export function AdminReviewsView({ initialReviews }: AdminReviewsViewProps) {
           </select>
         }
         renderMobileCard={(row) => (
-          <div className="p-4 flex flex-col gap-2.5">
+          <article className="bg-chalk/40 border border-fog rounded-thumb p-4 flex flex-col gap-2.5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-col gap-0.5 min-w-0">
                 <span className="text-sm font-semibold text-midnight truncate">
@@ -234,12 +234,12 @@ export function AdminReviewsView({ initialReviews }: AdminReviewsViewProps) {
               </span>
             </div>
 
-            <p className="text-sm text-midnight leading-relaxed">
+            <p className="text-sm text-midnight leading-relaxed break-words">
               {row.comment}
             </p>
 
             {row.isRemoved && row.moderationReason ? (
-              <p className="text-xs text-error bg-error-tint/50 rounded-input p-2.5">
+              <p className="text-xs text-error bg-error-tint/50 rounded-input p-2.5 break-words">
                 Reason: {row.moderationReason}
               </p>
             ) : (
@@ -256,7 +256,7 @@ export function AdminReviewsView({ initialReviews }: AdminReviewsViewProps) {
                 </Button>
               </div>
             )}
-          </div>
+          </article>
         )}
       />
 
