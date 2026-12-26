@@ -175,34 +175,34 @@ export function TrendingProductsSection({
                   setHoveredProductId(product._id);
                 }
               }}
-              className={`group rounded-card border px-4 py-4 sm:px-6 sm:py-5 flex items-center gap-3.5 sm:gap-6 transition-all duration-micro ${
+              className={`group rounded-card border px-3.5 py-3.5 sm:px-6 sm:py-5 flex items-center gap-2.5 sm:gap-6 transition-all duration-micro ${
                 isHovered
                   ? "bg-volt/25 border-volt shadow-[0_8px_24px_-12px_rgba(11,18,32,0.14)]"
                   : "bg-snow border-fog shadow-[0_1px_2px_rgba(11,18,32,0.06)]"
               } ${isDimmed ? "opacity-50" : "opacity-100"}`}
             >
               {/* Outlined Rank Numeral */}
-              <span className="font-display font-bold text-3xl sm:text-[50px] leading-none tabular-nums w-10 sm:w-16 shrink-0 text-transparent [-webkit-text-stroke:1.5px_#0B1220]">
+              <span className="font-display font-bold text-xl sm:text-[50px] leading-none tabular-nums w-7 sm:w-16 shrink-0 text-transparent [-webkit-text-stroke:1.25px_#0B1220] sm:[-webkit-text-stroke:1.5px_#0B1220]">
                 0{index + 1}
               </span>
 
               {/* Thumbnail */}
               <div
-                className={`relative w-16 h-14 sm:w-24 sm:h-20 rounded-thumb ${tint} border border-fog shrink-0 overflow-hidden`}
+                className={`relative w-12 h-12 sm:w-24 sm:h-20 rounded-input sm:rounded-thumb ${tint} border border-fog shrink-0 overflow-hidden`}
               >
                 <Image
                   src={product.thumbnailUrl}
                   alt={product.title}
                   fill
-                  sizes="96px"
+                  sizes="(max-width: 640px) 48px, 96px"
                   className="object-cover"
                 />
               </div>
 
               {/* Meta */}
               <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <h3 className="font-heading text-base sm:text-h3 text-midnight truncate">
+                <div className="flex flex-wrap items-center gap-2 mb-0.5 sm:mb-1">
+                  <h3 className="font-heading text-sm sm:text-h3 text-midnight line-clamp-2 sm:line-clamp-none sm:truncate">
                     {product.title}
                   </h3>
                   <span
@@ -212,10 +212,10 @@ export function TrendingProductsSection({
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 font-body text-xs sm:text-body-sm text-slate">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-body text-xs sm:text-body-sm text-slate">
                   <span className="inline-flex items-center gap-1 text-midnight font-medium tabular-nums">
                     <Star
-                      size={14}
+                      size={13}
                       strokeWidth={1.75}
                       className="text-amber fill-amber"
                       aria-hidden="true"
@@ -231,13 +231,13 @@ export function TrendingProductsSection({
                 </div>
               </div>
 
-              {/* Price + Arrow */}
+              {/* Price + Desktop Arrow */}
               <div className="flex items-center gap-3 sm:gap-5 shrink-0">
-                <span className="font-price font-extrabold text-base sm:text-2xl text-midnight tabular-nums">
+                <span className="font-price font-extrabold text-sm sm:text-2xl text-midnight tabular-nums">
                   {formatPaisa(effectivePrice)}
                 </span>
                 <span
-                  className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full border inline-flex items-center justify-center transition-colors duration-micro ${
+                  className={`hidden sm:inline-flex w-11 h-11 rounded-full border items-center justify-center transition-colors duration-micro ${
                     isHovered
                       ? "bg-midnight border-midnight text-volt"
                       : "bg-chalk border-fog text-midnight"

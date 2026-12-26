@@ -61,7 +61,6 @@ export function FeaturedDeckCard({
   const wishlisted = isWishlisted(product._id);
   const canDrag = total > 1 && !prefersReducedMotion;
 
-  // Frame 2 physics: swiping left tilts card -4deg & previews Next; right previews Previous
   const cardRotate = useTransform(dragX, [-180, 0, 180], [-5, 0, 5]);
   const nextPillOpacity = useTransform(dragX, [-90, -24], [1, 0]);
   const prevPillOpacity = useTransform(dragX, [24, 90], [0, 1]);
@@ -123,7 +122,7 @@ export function FeaturedDeckCard({
         }
         dragX.set(0);
       }}
-      className={`group/deck relative z-30 w-full max-w-[760px] rounded-card border border-fog bg-snow p-4 sm:p-5 shadow-[0_24px_56px_-18px_rgba(11,18,32,0.16)] transition-all duration-standard select-none will-change-transform ${
+      className={`group/deck relative z-30 w-full max-w-[760px] rounded-card border border-fog bg-snow p-3.5 sm:p-5 shadow-[0_24px_56px_-18px_rgba(11,18,32,0.16)] transition-all duration-standard select-none will-change-transform ${
         canDrag ? "cursor-grab active:cursor-grabbing" : ""
       } ${
         prefersReducedMotion
@@ -131,7 +130,7 @@ export function FeaturedDeckCard({
           : "hover:-translate-y-1 hover:border-volt hover:shadow-[0_28px_64px_-16px_rgba(11,18,32,0.22),0_0_0_3px_rgba(200,242,61,0.45)]"
       }`}
     >
-      {/* Mid-drag Next / Previous indicators (Frame 2) */}
+      {/* Mid-drag Next / Previous indicators */}
       {canDrag ? (
         <>
           <motion.span
@@ -153,7 +152,7 @@ export function FeaturedDeckCard({
         </>
       ) : null}
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-stretch">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 md:gap-6 items-stretch">
         {/* Pastel Thumbnail Frame */}
         <div
           className={`md:col-span-5 rounded-thumb ${frameTint} border border-fog p-2 sm:p-2.5 flex items-center justify-center`}
@@ -180,8 +179,8 @@ export function FeaturedDeckCard({
         </div>
 
         {/* Rich Asset Metadata & Actions */}
-        <div className="md:col-span-7 flex flex-col justify-between gap-3 py-0.5">
-          <div className="flex flex-col gap-2.5">
+        <div className="md:col-span-7 flex flex-col justify-between gap-3 py-0.5 min-w-0">
+          <div className="flex flex-col gap-2 sm:gap-2.5 min-w-0">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-chalk border border-fog font-label text-label-sm text-midnight">
                 {product.fileType}
@@ -202,19 +201,19 @@ export function FeaturedDeckCard({
               </span>
             </div>
 
-            <h3 className="font-heading text-lg sm:text-h3 text-midnight leading-snug line-clamp-2">
+            <h3 className="font-heading text-base sm:text-h3 text-midnight leading-snug line-clamp-2">
               {product.title}
             </h3>
 
             <Link
               href={ROUTES.sellerProfile(product.sellerId)}
               onPointerDownCapture={(event) => event.stopPropagation()}
-              className="inline-flex items-center gap-2 w-fit group/seller"
+              className="inline-flex items-center gap-2 w-fit max-w-full group/seller"
             >
               <span className="w-5 h-5 rounded-full bg-lilac border border-fog inline-flex items-center justify-center font-label text-[10px] font-bold text-midnight shrink-0">
                 {sellerInitial}
               </span>
-              <span className="font-body text-body-sm text-slate group-hover/seller:text-midnight group-hover/seller:underline transition-colors">
+              <span className="font-body text-body-sm text-slate truncate group-hover/seller:text-midnight group-hover/seller:underline transition-colors">
                 by {product.sellerName}
               </span>
             </Link>
@@ -240,20 +239,20 @@ export function FeaturedDeckCard({
           </div>
 
           {/* Bottom Price + Wishlist + Inspect CTA Bar */}
-          <div className="flex items-center justify-between gap-3 pt-3 border-t border-fog">
-            <div className="flex items-baseline gap-2 tabular-nums">
-              <span className="font-price font-extrabold text-xl sm:text-price-lg text-midnight">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 pt-3 border-t border-fog">
+            <div className="flex flex-wrap items-baseline gap-2 tabular-nums min-w-0">
+              <span className="font-price font-extrabold text-lg sm:text-price-lg text-midnight">
                 {formatPaisa(effectivePrice)}
               </span>
               {hasDiscount ? (
-                <span className="font-body text-body-sm text-slate line-through">
+                <span className="font-body text-xs sm:text-body-sm text-slate line-through">
                   {formatPaisa(product.price)}
                 </span>
               ) : null}
             </div>
 
             <div
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 shrink-0"
               onPointerDownCapture={(event) => event.stopPropagation()}
             >
               <Button
@@ -262,7 +261,7 @@ export function FeaturedDeckCard({
                 size="icon"
                 aria-label={wishlisted ? "Remove from wishlist" : "Save to wishlist"}
                 onClick={handleQuickWishlist}
-                className={`size-10 rounded-full ${
+                className={`size-9 sm:size-10 rounded-full ${
                   wishlisted
                     ? "bg-error-tint border-error/30 text-error hover:bg-error-tint hover:border-error/50"
                     : "bg-chalk border-fog text-midnight"
@@ -281,7 +280,7 @@ export function FeaturedDeckCard({
                 className={buttonVariants({
                   variant: "secondary",
                   className:
-                    "h-10 px-4 sm:px-5 text-xs sm:text-sm group-hover/deck:bg-volt group-hover/deck:text-midnight group-hover/deck:shadow-[0_6px_16px_-6px_rgba(11,18,32,0.2)]",
+                    "h-9 sm:h-10 px-3.5 sm:px-5 text-xs sm:text-sm group-hover/deck:bg-volt group-hover/deck:text-midnight group-hover/deck:shadow-[0_6px_16px_-6px_rgba(11,18,32,0.2)]",
                 })}
               >
                 <span className="sm:hidden">Inspect</span>

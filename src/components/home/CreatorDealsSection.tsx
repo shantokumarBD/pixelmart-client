@@ -44,8 +44,8 @@ function DealCard({ product }: { product: PublicProduct }) {
           </h3>
         </div>
 
-        <div className="flex items-baseline justify-between gap-2 tabular-nums">
-          <div className="flex items-baseline gap-2.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 tabular-nums">
+          <div className="flex flex-wrap items-baseline gap-2">
             <span className="font-body text-body-sm text-slate line-through">
               {formatPaisa(product.price)}
             </span>
@@ -55,7 +55,7 @@ function DealCard({ product }: { product: PublicProduct }) {
           </div>
 
           {savings > 0 ? (
-            <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-mint text-midnight font-label text-label-sm">
+            <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-mint text-midnight font-label text-label-sm shrink-0 whitespace-nowrap">
               Save {formatPaisa(savings)}
             </span>
           ) : null}

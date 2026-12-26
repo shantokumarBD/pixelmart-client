@@ -7,6 +7,7 @@ import {
   AnimatePresence,
   motion,
   useMotionValueEvent,
+  useReducedMotion,
   useScroll,
 } from "motion/react";
 import {
@@ -64,15 +65,18 @@ export function HomeCompareSection({
 }) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const canUseDesktopMotion = useDesktopMotion();
+  const prefersReducedMotion = useReducedMotion();
   const [activeStep, setActiveStep] = useState<0 | 1 | 2>(0);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
-    offset: ["start start", "end end"],
+    offset: canUseDesktopMotion
+      ? ["start start", "end end"]
+      : ["start 75%", "end 35%"],
   });
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    if (!canUseDesktopMotion) return;
+    if (prefersReducedMotion) return;
     if (latest < 0.36) {
       setActiveStep(0);
     } else if (latest < 0.72) {
@@ -99,7 +103,7 @@ export function HomeCompareSection({
       className="relative w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-10 lg:min-h-[200vh]"
     >
       <div className="lg:sticky lg:top-20">
-        <div className="bg-snow border border-fog rounded-card p-6 sm:p-10 shadow-sm">
+        <div className="bg-snow border border-fog rounded-card p-4 sm:p-10 shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             {/* Left Scroll Progress Rail */}
             <div className="lg:col-span-5 flex flex-col gap-6">
@@ -124,7 +128,7 @@ export function HomeCompareSection({
                   aria-hidden="true"
                   className="absolute left-2 top-3 bottom-3 w-1 rounded-full bg-fog overflow-hidden"
                 >
-                  {canUseDesktopMotion ? (
+                  {!prefersReducedMotion ? (
                     <motion.div
                       style={{ scaleY: scrollYProgress, originY: 0 }}
                       className="w-full h-full rounded-full bg-volt"
@@ -172,7 +176,7 @@ export function HomeCompareSection({
                           <motion.span
                             layoutId="compare-step-pill"
                             transition={SPRING_SNAPPY}
-                            className={`inline-flex items-center h-6 px-2.5 rounded-full font-label text-label-sm ${
+                            className={`inline-flex items-center h-6 px-2.5 rounded-full font-label text-label-sm shrink-0 ${
                               isSpecHighlight
                                 ? "bg-lilac text-midnight border border-iris/30"
                                 : "bg-volt text-on-volt"
@@ -192,7 +196,7 @@ export function HomeCompareSection({
             </div>
 
             {/* Right Animated Comparison Matrix */}
-            <div className="lg:col-span-7 flex flex-col gap-5 bg-chalk border border-fog rounded-card p-4 sm:p-6">
+            <div className="lg:col-span-7 flex flex-col gap-5 bg-chalk border border-fog rounded-card p-3.5 sm:p-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {pair.map((product, index) => {
                   const isWinner = activeStep === 2 && index === winnerIndex;
@@ -269,7 +273,7 @@ export function HomeCompareSection({
                   }`}
                 >
                   <div className="sm:col-span-4 flex items-center gap-2">
-                    <CreditCard size={17} strokeWidth={1.75} className="text-midnight" aria-hidden="true" />
+                    <CreditCard size={17} strokeWidth={1.75} className="text-midnight shrink-0" aria-hidden="true" />
                     <span className="font-label text-label-sm text-midnight">
                       Price &amp; Savings
                     </span>
@@ -280,13 +284,13 @@ export function HomeCompareSection({
                     return (
                       <div
                         key={`price-${product._id}`}
-                        className="sm:col-span-4 flex items-center gap-2 tabular-nums"
+                        className="sm:col-span-4 flex flex-wrap items-center gap-2 tabular-nums"
                       >
                         <span className="font-price text-price-md text-midnight font-extrabold">
                           {formatPaisa(effective)}
                         </span>
                         {savings > 0 ? (
-                          <span className="inline-flex items-center h-5 px-2 rounded-full bg-mint text-midnight font-label text-[11px]">
+                          <span className="inline-flex items-center h-5 px-2 rounded-full bg-mint text-midnight font-label text-[11px] shrink-0 whitespace-nowrap">
                             Save {formatPaisa(savings)}
                           </span>
                         ) : null}
@@ -304,7 +308,7 @@ export function HomeCompareSection({
                   }`}
                 >
                   <div className="sm:col-span-4 flex items-center gap-2">
-                    <Layers size={17} strokeWidth={1.75} className="text-midnight" aria-hidden="true" />
+                    <Layers size={17} strokeWidth={1.75} className="text-midnight shrink-0" aria-hidden="true" />
                     <span className="font-label text-label-sm text-midnight">
                       Format &amp; Specs
                     </span>
@@ -333,7 +337,7 @@ export function HomeCompareSection({
                   }`}
                 >
                   <div className="sm:col-span-4 flex items-center gap-2">
-                    <ShieldCheck size={17} strokeWidth={1.75} className="text-midnight" aria-hidden="true" />
+                    <ShieldCheck size={17} strokeWidth={1.75} className="text-midnight shrink-0" aria-hidden="true" />
                     <span className="font-label text-label-sm text-midnight">
                       Verified Rating
                     </span>
@@ -341,7 +345,7 @@ export function HomeCompareSection({
                   {pair.map((product) => (
                     <div
                       key={`rating-${product._id}`}
-                      className="sm:col-span-4 flex items-center gap-2 tabular-nums"
+                      className="sm:col-span-4 flex flex-wrap items-center gap-2 tabular-nums"
                     >
                       <span className="inline-flex items-center gap-1 font-label text-label-md text-midnight">
                         <Star

@@ -282,11 +282,7 @@ export function SpotlightStackSection({
             />
           ) : null}
 
-          <div
-            className={`relative z-30 flex justify-center ${
-              nextProduct ? "w-[calc(100%-3.25rem)] sm:w-full" : "w-full"
-            }`}
-          >
+          <div className="relative z-30 flex justify-center flex-1 min-w-0 lg:flex-none lg:w-full">
             <FeaturedDeckCard
               product={activeProduct}
               total={total}
@@ -342,7 +338,7 @@ export function SpotlightStackSection({
             <div className="hidden lg:block w-[170px]" aria-hidden="true" />
 
             {/* Desktop & Tablet Capsule Thumbnail Progress Dock */}
-            <div className="hidden sm:inline-flex items-center gap-1.5 p-1.5 rounded-full bg-snow border border-fog shadow-[0_6px_18px_-10px_rgba(11,18,32,0.08)] mx-auto lg:mx-0">
+            <div className="hidden sm:inline-flex items-center gap-1.5 p-1.5 rounded-full bg-snow border border-fog shadow-[0_6px_18px_-10px_rgba(11,18,32,0.08)] mx-auto lg:mx-0 max-w-full overflow-x-auto">
               {stackItems.map((item, idx) => {
                 const isActive = idx === safeIndex;
                 return (
@@ -354,7 +350,7 @@ export function SpotlightStackSection({
                       dragX.set(0);
                       setActiveIndex(idx);
                     }}
-                    className={`relative h-8 rounded-full flex items-center gap-2 overflow-hidden cursor-pointer transition-all duration-micro ${
+                    className={`relative h-8 rounded-full flex items-center gap-2 overflow-hidden cursor-pointer shrink-0 transition-all duration-micro ${
                       isActive
                         ? "px-3.5 bg-midnight text-snow"
                         : "px-2 bg-chalk hover:bg-fog/70"
@@ -395,8 +391,8 @@ export function SpotlightStackSection({
             </div>
 
             {/* Mobile Compact Dot Progress Bar */}
-            <div className="flex sm:hidden items-center justify-between w-full pt-1">
-              <div className="flex items-center gap-1.5">
+            <div className="flex sm:hidden items-center justify-between w-full">
+              <div className="flex items-center">
                 {stackItems.map((item, idx) => {
                   const isActive = idx === safeIndex;
                   return (
@@ -408,15 +404,19 @@ export function SpotlightStackSection({
                         dragX.set(0);
                         setActiveIndex(idx);
                       }}
-                      className={`h-2 rounded-full transition-all duration-micro cursor-pointer ${
-                        isActive
-                          ? "w-7 bg-midnight relative overflow-hidden"
-                          : "w-2 bg-fog"
-                      }`}
+                      className="min-h-9 px-1 inline-flex items-center justify-center cursor-pointer"
                     >
-                      {isActive ? (
-                        <span className="absolute inset-y-0 left-0 w-1/2 bg-volt rounded-full" />
-                      ) : null}
+                      <span
+                        className={`block h-2 rounded-full transition-all duration-micro ${
+                          isActive
+                            ? "w-7 bg-midnight relative overflow-hidden"
+                            : "w-2 bg-fog"
+                        }`}
+                      >
+                        {isActive ? (
+                          <span className="absolute inset-y-0 left-0 w-1/2 bg-volt rounded-full" />
+                        ) : null}
+                      </span>
                     </button>
                   );
                 })}

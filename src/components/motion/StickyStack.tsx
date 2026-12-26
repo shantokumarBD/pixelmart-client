@@ -1,7 +1,13 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
 import { useDesktopMotion } from "@/hooks/useDesktopMotion";
 import { cn } from "@/lib/utils";
 
@@ -40,8 +46,8 @@ function StickyStackCard({
   return (
     <div
       className={cn(
-        "lg:sticky w-full flex justify-center",
-        !isLast && "lg:pb-[16vh]"
+        "sticky w-full flex justify-center",
+        !isLast && "pb-[10vh] lg:pb-[16vh]"
       )}
       style={{
         top: `${baseTopPx + index * offsetStepPx}px`,
@@ -69,7 +75,7 @@ interface StickyStackProps {
   offsetStepPx?: number;
 }
 
-function DesktopStickyStack({
+function AnimatedStickyStack({
   items,
   className,
   baseTopPx,
@@ -110,8 +116,9 @@ export function StickyStack({
   offsetStepPx = 24,
 }: StickyStackProps) {
   const canUseDesktopMotion = useDesktopMotion();
+  const prefersReducedMotion = useReducedMotion();
 
-  if (!canUseDesktopMotion) {
+  if (prefersReducedMotion) {
     return (
       <div className={cn("flex flex-col gap-5 items-center", className)}>
         {items.map((item) => (
@@ -123,12 +130,15 @@ export function StickyStack({
     );
   }
 
+  const effectiveBaseTopPx = canUseDesktopMotion ? baseTopPx : 72;
+  const effectiveOffsetStepPx = canUseDesktopMotion ? offsetStepPx : 14;
+
   return (
-    <DesktopStickyStack
+    <AnimatedStickyStack
       items={items}
       className={className}
-      baseTopPx={baseTopPx}
-      offsetStepPx={offsetStepPx}
+      baseTopPx={effectiveBaseTopPx}
+      offsetStepPx={effectiveOffsetStepPx}
     />
   );
 }

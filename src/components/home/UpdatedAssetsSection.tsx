@@ -61,8 +61,8 @@ function ReleaseCard({
         compact
           ? "p-4 gap-2.5 shadow-sm"
           : isFeaturedCenter
-            ? "w-[330px] xl:w-[348px] p-6 xl:p-7 gap-3.5 shadow-[0_16px_36px_-12px_rgba(11,18,32,0.18)]"
-            : "w-[296px] xl:w-[310px] p-6 gap-3 shadow-[0_12px_28px_-10px_rgba(11,18,32,0.14)]"
+            ? "w-[280px] xl:w-[348px] p-5 xl:p-7 gap-3.5 shadow-[0_16px_36px_-12px_rgba(11,18,32,0.18)]"
+            : "w-[252px] xl:w-[310px] p-5 xl:p-6 gap-3 shadow-[0_12px_28px_-10px_rgba(11,18,32,0.14)]"
       }`}
     >
       <div className="flex items-center justify-between gap-2">
@@ -230,7 +230,7 @@ export function UpdatedAssetsSection({ products }: UpdatedAssetsSectionProps) {
             </VelocityMarquee>
           </div>
 
-          <div className="relative z-10 -mt-10 px-10 flex items-center justify-center gap-4">
+          <div className="relative z-10 -mt-10 px-6 xl:px-10 flex items-center justify-center gap-3 xl:gap-4">
             {leftProduct ? (
               <motion.div
                 style={
@@ -273,8 +273,8 @@ export function UpdatedAssetsSection({ products }: UpdatedAssetsSectionProps) {
           </div>
         </div>
 
-        {/* Mobile (Frame 4: clean vertical changelog list without angled strips) */}
-        <div className="lg:hidden px-5 sm:px-10 flex flex-col gap-3">
+        {/* Mobile (clean vertical changelog list without angled strips) */}
+        <div className="lg:hidden px-4 sm:px-10 flex flex-col gap-3">
           {topThree.map((item, index) => (
             <ReleaseCard
               key={item._id}

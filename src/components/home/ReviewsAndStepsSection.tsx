@@ -170,7 +170,7 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
     {
       id: "step-search",
       content: (
-        <div className="bg-lilac border border-midnight/10 rounded-card p-6 sm:p-10 min-h-[300px] sm:min-h-[340px] shadow-[0_18px_40px_-16px_rgba(11,18,32,0.16)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="bg-lilac border border-midnight/10 rounded-card p-5 sm:p-10 min-h-[280px] sm:min-h-[340px] shadow-[0_18px_40px_-16px_rgba(11,18,32,0.16)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-7 flex flex-col gap-3">
             <span className="font-display font-bold text-5xl sm:text-6xl text-midnight/25 leading-none tabular-nums">
               01
@@ -183,10 +183,10 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
               AI narrow down starter kits and UI packs in seconds.
             </p>
           </div>
-          <div className="lg:col-span-5 bg-snow/90 border border-fog rounded-card p-5 flex flex-col gap-3 shadow-sm">
+          <div className="lg:col-span-5 bg-snow/90 border border-fog rounded-card p-4 sm:p-5 flex flex-col gap-3 shadow-sm">
             <div className="flex items-center gap-2.5 px-3.5 h-10 rounded-input bg-chalk border border-fog">
               <Search className="h-4 w-4 text-slate shrink-0" strokeWidth={1.75} />
-              <span className="font-body-sm text-body-sm text-slate">
+              <span className="font-body-sm text-body-sm text-slate truncate">
                 Filter by FIG, ZIP, PSD, HTML...
               </span>
             </div>
@@ -207,7 +207,7 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
     {
       id: "step-checkout",
       content: (
-        <div className="bg-mint border border-midnight/10 rounded-card p-6 sm:p-10 min-h-[300px] sm:min-h-[340px] shadow-[0_18px_40px_-16px_rgba(11,18,32,0.16)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="bg-mint border border-midnight/10 rounded-card p-5 sm:p-10 min-h-[280px] sm:min-h-[340px] shadow-[0_18px_40px_-16px_rgba(11,18,32,0.16)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-7 flex flex-col gap-3">
             <span className="font-display font-bold text-5xl sm:text-6xl text-midnight/25 leading-none tabular-nums">
               02
@@ -220,13 +220,13 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
               printable payment receipt with zero currency surprises.
             </p>
           </div>
-          <div className="lg:col-span-5 bg-snow/90 border border-fog rounded-card p-5 flex flex-col gap-3 shadow-sm">
-            <div className="flex items-center justify-between">
+          <div className="lg:col-span-5 bg-snow/90 border border-fog rounded-card p-4 sm:p-5 flex flex-col gap-3 shadow-sm">
+            <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 font-label text-label-sm text-midnight">
-                <CreditCard className="h-4 w-4 text-success" strokeWidth={1.75} />
+                <CreditCard className="h-4 w-4 text-success shrink-0" strokeWidth={1.75} />
                 Verified Checkout
               </span>
-              <span className="inline-flex items-center h-6 px-2.5 rounded-pill bg-success-tint text-success font-label text-label-sm">
+              <span className="inline-flex items-center h-6 px-2.5 rounded-pill bg-success-tint text-success font-label text-label-sm shrink-0">
                 BDT Native
               </span>
             </div>
@@ -242,7 +242,7 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
     {
       id: "step-download",
       content: (
-        <div className="bg-volt border border-midnight/15 rounded-card p-6 sm:p-10 min-h-[300px] sm:min-h-[340px] shadow-[0_18px_40px_-16px_rgba(11,18,32,0.16)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="bg-volt border border-midnight/15 rounded-card p-5 sm:p-10 min-h-[280px] sm:min-h-[340px] shadow-[0_18px_40px_-16px_rgba(11,18,32,0.16)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-7 flex flex-col gap-4">
             <span className="font-display font-bold text-5xl sm:text-6xl text-midnight/25 leading-none tabular-nums">
               03
@@ -267,13 +267,13 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
               </Link>
             </div>
           </div>
-          <div className="lg:col-span-5 bg-snow/95 border border-midnight/10 rounded-card p-5 flex flex-col gap-3 shadow-sm">
-            <div className="flex items-center justify-between">
+          <div className="lg:col-span-5 bg-snow/95 border border-midnight/10 rounded-card p-4 sm:p-5 flex flex-col gap-3 shadow-sm">
+            <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 font-label text-label-sm text-midnight">
-                <Download className="h-4 w-4 text-midnight" strokeWidth={1.75} />
+                <Download className="h-4 w-4 text-midnight shrink-0" strokeWidth={1.75} />
                 Instant Library Access
               </span>
-              <span className="inline-flex items-center h-6 px-2.5 rounded-pill bg-lilac text-midnight font-label text-label-sm">
+              <span className="inline-flex items-center h-6 px-2.5 rounded-pill bg-lilac text-midnight font-label text-label-sm shrink-0">
                 v1.0+ Updates
               </span>
             </div>
@@ -296,7 +296,7 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
         className="py-12 md:py-16 px-4 sm:px-6 lg:px-8"
       >
         <div className="mx-auto max-w-[1280px] bg-chalk border border-fog rounded-card py-10 md:py-12 flex flex-col gap-8">
-          <div className="px-5 sm:px-10 flex flex-wrap items-end justify-between gap-6">
+          <div className="px-4 sm:px-10 flex flex-wrap items-end justify-between gap-6">
             <div className="flex flex-col gap-2 max-w-md">
               <div className="inline-flex items-center gap-2.5">
                 <span className="w-2 h-2 bg-volt shrink-0" aria-hidden="true" />
@@ -313,7 +313,7 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
             </div>
 
             {totalReviews > 0 ? (
-              <div className="w-full sm:w-auto bg-snow border border-fog rounded-card px-5 py-4 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex items-center justify-between sm:justify-start gap-5 sm:gap-6">
+              <div className="w-full sm:w-auto bg-snow border border-fog rounded-card px-4 sm:px-5 py-4 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-start gap-4 sm:gap-6">
                 <div className="flex items-center gap-3.5 sm:pr-6 sm:border-r sm:border-fog">
                   <span className="font-display font-bold text-[32px] sm:text-[36px] leading-none tabular-nums text-midnight">
                     {averageRating}
@@ -330,7 +330,7 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-1.5 w-28 sm:w-44">
+                <div className="flex flex-col gap-1.5 w-full sm:w-44">
                   {[
                     { label: "5★", pct: fiveStarPct, barClass: "bg-volt" },
                     { label: "4★", pct: fourStarPct, barClass: "bg-midnight" },
@@ -340,7 +340,7 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
                       key={row.label}
                       className="flex items-center gap-2 font-caption text-caption tabular-nums"
                     >
-                      <span className="hidden sm:inline w-7 text-midnight font-medium">
+                      <span className="w-7 text-midnight font-medium shrink-0">
                         {row.label}
                       </span>
                       <div className="flex-1 h-1.5 rounded-pill bg-chalk overflow-hidden">
@@ -349,7 +349,7 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
                           style={{ width: `${row.pct}%` }}
                         />
                       </div>
-                      <span className="hidden sm:inline w-8 text-right text-slate">
+                      <span className="w-8 text-right text-slate shrink-0">
                         {row.pct}%
                       </span>
                     </div>
@@ -360,7 +360,7 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
           </div>
 
           {totalReviews === 0 ? (
-            <div className="px-5 sm:px-10">
+            <div className="px-4 sm:px-10">
               <div className="bg-snow border border-fog rounded-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <h3 className="font-h4 text-h4 text-midnight">
@@ -384,7 +384,7 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
             </div>
           ) : totalReviews < 6 ? (
             /* Frame 3: Fallback (< 6 reviews static grid) */
-            <div className="px-5 sm:px-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="px-4 sm:px-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {reviews.map((review, index) => (
                 <ReviewCard
                   key={review._id}
@@ -445,7 +445,7 @@ export function ReviewsAndStepsSection({ reviews }: ReviewsAndStepsSectionProps)
               </div>
 
               {/* Mobile: Frame 4 stacked cards */}
-              <div className="lg:hidden px-5 flex flex-col gap-3">
+              <div className="lg:hidden px-4 sm:px-10 flex flex-col gap-3">
                 {reviews.slice(0, 4).map((review, index) => (
                   <ReviewCard
                     key={`mob-${review._id}`}

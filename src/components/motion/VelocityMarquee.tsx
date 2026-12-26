@@ -55,14 +55,15 @@ export function VelocityMarquee({
     [-4, 0, 4]
   );
 
-  const shouldAnimate = canUseDesktopMotion && !prefersReducedMotion;
+  const shouldAnimate = !prefersReducedMotion;
+  const allowVelocitySkew = enableVelocitySkew && canUseDesktopMotion;
 
   useAnimationFrame((_time, delta) => {
     if (!shouldAnimate) return;
     if (pauseOnHover && isHoveredRef.current) return;
 
     const clampedDelta = Math.min(delta, 50);
-    const velocityBoost = enableVelocitySkew
+    const velocityBoost = allowVelocitySkew
       ? 1 + Math.min(Math.abs(smoothVelocity.get()) / 900, 2.2)
       : 1;
     const step =
@@ -84,7 +85,7 @@ export function VelocityMarquee({
     return (
       <div
         className={cn(
-          "flex w-full items-stretch gap-4 overflow-x-auto snap-x snap-mandatory pb-2",
+          "flex w-full items-stretch gap-4 overflow-x-auto snap-x snap-mandatory px-2 py-2.5",
           className
         )}
       >
@@ -102,7 +103,7 @@ export function VelocityMarquee({
         isHoveredRef.current = false;
       }}
       className={cn(
-        "relative w-full overflow-hidden",
+        "relative w-full overflow-hidden py-2.5",
         edgeFade &&
           "[mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]",
         className
@@ -111,16 +112,24 @@ export function VelocityMarquee({
       <motion.div
         style={{
           x: translateX,
-          skewX: enableVelocitySkew ? skewX : 0,
+          skewX: allowVelocitySkew ? skewX : 0,
         }}
         className="flex w-max will-change-transform"
       >
-        <div className={cn("flex shrink-0 items-stretch gap-4 pr-4", trackClassName)}>
+        <div
+          className={cn(
+            "flex shrink-0 items-stretch gap-4 pr-4",
+            trackClassName
+          )}
+        >
           {children}
         </div>
         <div
           aria-hidden="true"
-          className={cn("flex shrink-0 items-stretch gap-4 pr-4", trackClassName)}
+          className={cn(
+            "flex shrink-0 items-stretch gap-4 pr-4",
+            trackClassName
+          )}
         >
           {children}
         </div>

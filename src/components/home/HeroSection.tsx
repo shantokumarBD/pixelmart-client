@@ -183,7 +183,7 @@ export function HeroSection({
         <div className="relative w-full max-w-[820px] mb-5">
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute -inset-3 rounded-full blur-2xl transition-opacity duration-standard ${
+            className={`pointer-events-none absolute -inset-3 rounded-[28px] sm:rounded-full blur-2xl transition-opacity duration-standard ${
               isSearchFocused ? "bg-volt/40 opacity-100" : "bg-volt/20 opacity-70"
             }`}
           />
@@ -191,7 +191,7 @@ export function HeroSection({
           <form
             action={ROUTES.explore}
             method="GET"
-            className={`relative z-10 w-full bg-snow rounded-full p-2 pl-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 transition-all duration-standard ${
+            className={`relative z-10 w-full bg-snow rounded-[24px] sm:rounded-full p-2.5 sm:p-2 sm:pl-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 transition-all duration-standard ${
               isSearchFocused
                 ? "border-2 border-volt shadow-[0_16px_40px_-12px_rgba(200,242,61,0.45)]"
                 : "border border-fog shadow-[0_12px_32px_-12px_rgba(11,18,32,0.14)]"
@@ -203,7 +203,7 @@ export function HeroSection({
             <select
               id="hero-category"
               name="category"
-              className="h-11 sm:h-13 pl-3.5 pr-8 rounded-full bg-chalk border border-fog text-sm font-semibold text-midnight focus:outline-none focus:ring-2 focus:ring-iris shrink-0 cursor-pointer"
+              className="h-11 sm:h-13 pl-3.5 pr-8 rounded-2xl sm:rounded-full bg-chalk border border-fog text-sm font-semibold text-midnight focus:outline-none focus:ring-2 focus:ring-iris w-full sm:w-auto shrink-0 cursor-pointer"
             >
               <option value="">All assets</option>
               {categories.map((cat) => (
@@ -225,13 +225,13 @@ export function HeroSection({
               onFocus={() => setIsSearchFocused(true)}
               onBlur={() => setIsSearchFocused(false)}
               placeholder="Search UI kits, templates, source code..."
-              className="flex-1 h-11 sm:h-13 bg-transparent border-0 text-sm sm:text-base text-midnight placeholder:text-slate focus:outline-none px-2.5"
+              className="flex-1 min-w-0 h-11 sm:h-13 bg-transparent border-0 text-sm sm:text-base text-midnight placeholder:text-slate focus:outline-none px-2.5"
             />
 
             <button
               type="submit"
               aria-label="Search PixelMart"
-              className="h-11 sm:h-13 sm:w-13 px-5 sm:px-0 rounded-full bg-volt text-midnight inline-flex items-center justify-center gap-1.5 font-semibold text-sm shrink-0 hover:brightness-95 transition-all cursor-pointer"
+              className="h-11 sm:h-13 sm:w-13 px-5 sm:px-0 rounded-2xl sm:rounded-full bg-volt text-midnight inline-flex items-center justify-center gap-1.5 font-semibold text-sm shrink-0 hover:brightness-95 transition-all cursor-pointer"
             >
               <span className="sm:hidden">Search</span>
               <ArrowRight size={20} strokeWidth={2} aria-hidden="true" />
@@ -292,7 +292,7 @@ export function HeroSection({
               <Link
                 key={cat._id}
                 href={`${ROUTES.explore}?category=${encodeURIComponent(cat._id)}`}
-                className={`inline-flex items-center h-8 px-3.5 rounded-full ${CHIP_TINTS[idx % CHIP_TINTS.length]} border border-fog text-xs font-semibold text-midnight hover:-translate-y-0.5 transition-transform`}
+                className={`inline-flex items-center min-h-9 px-3.5 rounded-full ${CHIP_TINTS[idx % CHIP_TINTS.length]} border border-fog text-xs font-semibold text-midnight hover:-translate-y-0.5 transition-transform`}
               >
                 {cat.name}
               </Link>

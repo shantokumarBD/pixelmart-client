@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   motion,
   useMotionValueEvent,
+  useReducedMotion,
   useScroll,
   useTransform,
 } from "motion/react";
@@ -12,6 +13,7 @@ import { ArrowRight } from "lucide-react";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { ROUTES, type DigitalFileType } from "@/constants/domain";
 import { useDesktopMotion } from "@/hooks/useDesktopMotion";
+import { cn } from "@/lib/utils";
 
 interface FormatSpec {
   fileType: DigitalFileType;
@@ -180,6 +182,7 @@ export function FileFormatSliderSection({
 }: FileFormatSliderSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const canUseDesktopMotion = useDesktopMotion();
+  const prefersReducedMotion = useReducedMotion();
   const [scrollPct, setScrollPct] = useState(0);
 
   const { scrollYProgress } = useScroll({
@@ -187,12 +190,18 @@ export function FileFormatSliderSection({
     offset: ["start start", "end end"],
   });
 
-  const trackX = useTransform(scrollYProgress, [0, 1], ["0%", "-64%"]);
+  const trackX = useTransform(
+    scrollYProgress,
+    [0, 1],
+    ["0%", canUseDesktopMotion ? "-64%" : "-88%"]
+  );
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    if (!canUseDesktopMotion) return;
+    if (prefersReducedMotion) return;
     setScrollPct(Math.round(latest * 100));
   });
+
+  const shouldAnimate = !prefersReducedMotion;
 
   const cards = (
     <>
@@ -275,13 +284,21 @@ export function FileFormatSliderSection({
     <section
       ref={sectionRef}
       aria-label="Browse by file format"
-      className="relative w-full border-y border-fog bg-chalk lg:min-h-[210vh]"
+      className={cn(
+        "relative w-full border-y border-fog bg-chalk",
+        shouldAnimate && "min-h-[190vh] lg:min-h-[210vh]"
+      )}
     >
-      <div className="lg:sticky lg:top-20 py-14 lg:py-20">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:pl-10 lg:pr-0 flex flex-col lg:flex-row lg:items-stretch gap-8 lg:gap-10">
+      <div
+        className={cn(
+          "py-10 lg:py-20",
+          shouldAnimate && "sticky top-16 lg:top-20"
+        )}
+      >
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:pl-10 lg:pr-0 flex flex-col lg:flex-row lg:items-stretch gap-6 lg:gap-10">
           {/* Fixed Left Heading Column */}
-          <div className="lg:w-[320px] shrink-0 flex flex-col justify-between py-1 lg:pr-4 gap-5">
-            <div className="flex flex-col gap-3">
+          <div className="lg:w-[320px] shrink-0 flex flex-col justify-between py-1 lg:pr-4 gap-4 lg:gap-5">
+            <div className="flex flex-col gap-2.5 lg:gap-3">
               <div className="inline-flex items-center gap-2.5">
                 <span className="w-2 h-2 bg-volt shrink-0" aria-hidden="true" />
                 <span className="font-heading text-eyebrow uppercase text-midnight">
@@ -296,8 +313,8 @@ export function FileFormatSliderSection({
               </p>
             </div>
 
-            <div className="flex flex-col gap-3">
-              {canUseDesktopMotion ? (
+            <div className="flex flex-col gap-2.5 lg:gap-3">
+              {shouldAnimate ? (
                 <div className="flex items-center justify-between font-caption text-caption text-slate tabular-nums">
                   <span>Scroll to explore</span>
                   <span className="font-label text-label-sm text-midnight">
@@ -315,14 +332,14 @@ export function FileFormatSliderSection({
             </div>
           </div>
 
-          {/* Right Scroll-Driven Row (Desktop) or Snap Rail (Mobile) */}
-          <div className="flex-1 min-w-0 flex flex-col gap-5">
-            {canUseDesktopMotion ? (
+          {/* Right Scroll-Driven Row */}
+          <div className="flex-1 min-w-0 flex flex-col gap-4 lg:gap-5">
+            {shouldAnimate ? (
               <>
                 <div className="overflow-x-clip py-2">
                   <motion.div
                     style={{ x: trackX }}
-                    className="flex gap-5 w-max pr-10 will-change-transform"
+                    className="flex gap-4 lg:gap-5 w-max pr-4 lg:pr-10 will-change-transform"
                   >
                     {cards}
                   </motion.div>
