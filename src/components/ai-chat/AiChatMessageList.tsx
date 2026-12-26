@@ -70,32 +70,49 @@ const LOCKED_FEATURE_TITLES: Record<LockedFeatureType, string> = {
 
 function getStarterPrompts(
   isAuthenticated: boolean,
+  canBuy: boolean,
   hasProductSlug: boolean
 ): readonly string[] {
   if (hasProductSlug) {
-    return isAuthenticated
+    if (!isAuthenticated) {
+      return [
+        "Summarize this product's key features",
+        "Show similar templates under ৳1500",
+        "Who is this asset best suited for?",
+      ];
+    }
+
+    return canBuy
       ? [
           "Summarize this product & latest version",
           "Compare this with similar alternatives",
           "Any active coupon for this purchase?",
         ]
       : [
-          "Summarize this product's key features",
-          "Show similar templates under ৳1500",
-          "Who is this asset best suited for?",
+          "Summarize this product & latest version",
+          "Compare this with similar alternatives",
+          "Show similar assets under ৳1500",
         ];
   }
 
-  return isAuthenticated
+  if (!isAuthenticated) {
+    return [
+      "SaaS landing page template under ৳1500",
+      "Best rated UI kits on PixelMart",
+      "Show Figma assets on Explore page",
+    ];
+  }
+
+  return canBuy
     ? [
         "Compare top 2 UI kits by rating & price",
         "Any active discount coupon codes right now?",
         "Minimal Next.js starter under ৳1500",
       ]
     : [
-        "SaaS landing page template under ৳1500",
-        "Best rated UI kits on PixelMart",
-        "Show Figma assets on Explore page",
+        "Compare top 2 UI kits by rating & price",
+        "Show top selling assets across categories",
+        "Minimal Next.js starter under ৳1500",
       ];
 }
 
@@ -183,6 +200,7 @@ export function AiChatMessageList({
 
   const starterPrompts = getStarterPrompts(
     isAuthenticated,
+    canBuy,
     Boolean(currentProductSlug)
   );
 
@@ -196,12 +214,14 @@ export function AiChatMessageList({
           <p className="text-sm font-bold text-midnight">
             {currentProductSlug
               ? "Ask about this digital asset"
-              : "How can I help you shop today?"}
+              : "How can I help you today?"}
           </p>
           <p className="mt-1 text-xs text-slate">
-            {isAuthenticated
-              ? "Compare bundles, check coupons, manage cart & wishlist, or explore products."
-              : "Discover approved products by stack or budget in ৳ BDT. Sign in to unlock Cart, Wishlist & Compare."}
+            {!isAuthenticated
+              ? "Discover approved products by stack or budget in ৳ BDT. Sign in to unlock Cart, Wishlist & Compare."
+              : canBuy
+                ? "Compare bundles, check coupons, manage cart & wishlist, or explore products."
+                : "Inspect catalog specs and compare approved products. Cart & Wishlist are Buyer-only."}
           </p>
         </div>
 

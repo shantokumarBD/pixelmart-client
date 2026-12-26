@@ -230,7 +230,7 @@ export function AiChatbotWidget() {
   const isAuthenticated = Boolean(session?.user);
   const userRole = session?.user?.role;
   const canBuy = isAuthenticated && userRole === "BUYER";
-  const cartProductIds = items.map((item) => item.productId);
+  const cartProductIds = canBuy ? items.map((item) => item.productId) : [];
   const currentProductSlug = pathname.startsWith("/products/")
     ? pathname.slice("/products/".length).split("/")[0]
     : undefined;
@@ -284,7 +284,7 @@ export function AiChatbotWidget() {
     if (!canBuy) {
       showToast({
         title: "Buyer account required",
-        description: `Signed in as ${userRole ?? "staff"}. Switch to a Buyer account to purchase.`,
+        description: `Signed in as ${userRole ?? "staff"}. Only Buyer accounts can add products to Cart.`,
         tone: "warning",
       });
       return;
@@ -307,7 +307,7 @@ export function AiChatbotWidget() {
     if (!canBuy) {
       showToast({
         title: "Buyer account required",
-        description: "Switch to a Buyer account to save wishlist items.",
+        description: `Signed in as ${userRole ?? "staff"}. Only Buyer accounts can save to Wishlist.`,
         tone: "warning",
       });
       return;
@@ -386,6 +386,14 @@ export function AiChatbotWidget() {
         handleLockedAction("CART", action.title);
         return;
       }
+      if (!canBuy) {
+        showToast({
+          title: "Buyer account required",
+          description: `Signed in as ${userRole ?? "staff"}. Only Buyer accounts can add to Cart.`,
+          tone: "warning",
+        });
+        return;
+      }
       const matched = products.find((p) => p._id === action.productId);
       if (matched) {
         handleAddToCart(matched);
@@ -396,6 +404,14 @@ export function AiChatbotWidget() {
     if (action.type === "REMOVE_FROM_CART" && action.productId) {
       if (!isAuthenticated) {
         handleLockedAction("CART", action.title);
+        return;
+      }
+      if (!canBuy) {
+        showToast({
+          title: "Buyer account required",
+          description: "Only Buyer accounts can modify Cart items.",
+          tone: "warning",
+        });
         return;
       }
       const inCart = items.find((item) => item.productId === action.productId);
@@ -425,7 +441,7 @@ export function AiChatbotWidget() {
         handleLockedAction("WISHLIST", action.title);
         return;
       }
-      if (userRole !== "BUYER") {
+      if (!canBuy) {
         showToast({
           title: "Buyer account required",
           description: "Only Buyer accounts can manage a wishlist.",
@@ -620,8 +636,9 @@ export function AiChatbotWidget() {
           role: "assistant",
           text: replyText,
           products: comparedProducts,
-          recommendedCoupon: recommendedCoupon ?? null,
-          pendingCheckout: action.type === "GO_CHECKOUT" ? action : null,
+          recommendedCoupon: canBuy ? (recommendedCoupon ?? null) : null,
+          pendingCheckout:
+            canBuy && action.type === "GO_CHECKOUT" ? action : null,
         },
       ]);
     } finally {
@@ -649,9 +666,11 @@ export function AiChatbotWidget() {
                   PixelMart AI Assistant
                 </p>
                 <p className="text-[11px] text-chalk/75 truncate">
-                  {isAuthenticated
-                    ? "Compare, coupons & smart actions active"
-                    : "Guest finder • Sign in for Cart & Compare"}
+                  {!isAuthenticated
+                    ? "Guest finder • Sign in for Cart & Compare"
+                    : canBuy
+                      ? "Compare, coupons & smart actions active"
+                      : `${userRole === "ADMIN" ? "Admin" : "Seller"} mode • Discovery & compare only`}
                 </p>
               </div>
             </div>
@@ -717,6 +736,16 @@ export function AiChatbotWidget() {
                 Sign in
               </Link>
             </div>
+          ) : !canBuy ? (
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-fog bg-chalk px-3.5 py-2 text-[11px] text-slate">
+              <span>
+                Signed in as{" "}
+                <strong className="text-midnight">
+                  {userRole === "ADMIN" ? "Admin" : "Seller"}
+                </strong>{" "}
+                — Cart, Wishlist &amp; Checkout are Buyer-only.
+              </span>
+            </div>
           ) : null}
 
           <AiChatMessageList
@@ -775,9 +804,11 @@ export function AiChatbotWidget() {
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder={
-                isAuthenticated
-                  ? "Ask, compare, check coupons, or add to cart..."
-                  : "Ask about PixelMart products or navigate pages..."
+                !isAuthenticated
+                  ? "Ask about PixelMart products or navigate pages..."
+                  : canBuy
+                    ? "Ask, compare, check coupons, or add to cart..."
+                    : "Ask about specs, trends, or compare products..."
               }
               maxLength={400}
               disabled={isSending}
