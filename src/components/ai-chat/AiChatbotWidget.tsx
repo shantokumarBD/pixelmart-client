@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import {
+  ChevronDown,
   HelpCircle,
   LogIn,
   Send,
@@ -32,15 +33,20 @@ import {
   toCartItemFromAiProduct,
   type AiAction,
   type AiProductSummary,
+  type ExploreParams,
+  type LockedFeatureType,
 } from "@/validations/ai";
 
 const CHAT_STORAGE_KEY = "pixelmart_ai_chat_v1";
+const CHAT_OPEN_STORAGE_KEY = "pixelmart_ai_open_v1";
 const TOUR_STORAGE_KEY = "pixelmart_ai_tour_v1";
 const EMPTY_MESSAGES: ChatDisplayMessage[] = [];
 
 const chatListeners = new Set<() => void>();
 let cachedChatRaw: string | null = null;
 let cachedMessages: ChatDisplayMessage[] = EMPTY_MESSAGES;
+
+const openListeners = new Set<() => void>();
 
 function readChatFromSession(): ChatDisplayMessage[] {
   if (typeof window === "undefined") {
@@ -95,6 +101,34 @@ function getServerChatSnapshot(): ChatDisplayMessage[] {
   return EMPTY_MESSAGES;
 }
 
+function readOpenFromSession(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage.getItem(CHAT_OPEN_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeOpenToSession(nextOpen: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(CHAT_OPEN_STORAGE_KEY, nextOpen ? "1" : "0");
+  } catch {
+    // Ignore sessionStorage errors
+  }
+  openListeners.forEach((listener) => listener());
+}
+
+function subscribeOpenStorage(callback: () => void): () => void {
+  openListeners.add(callback);
+  return () => openListeners.delete(callback);
+}
+
+function getServerOpenSnapshot(): boolean {
+  return false;
+}
+
 function isHiddenRoute(pathname: string): boolean {
   return (
     pathname.startsWith("/dashboard") ||
@@ -114,7 +148,7 @@ function formatHistoryForApi(
   limit: number
 ): Array<{ role: "user" | "assistant"; text: string }> {
   return messages
-    .filter((m) => !m.isWarning)
+    .filter((m) => !m.isWarning && !m.lockedFeature)
     .slice(-limit)
     .map((m) => {
       const shownTitles = m.products.map((p) => p.title).join(", ");
@@ -126,10 +160,47 @@ function formatHistoryForApi(
     });
 }
 
+function buildExploreHref(params?: ExploreParams): string {
+  if (!params) return ROUTES.explore;
+
+  const qs = new URLSearchParams();
+  if (params.search) qs.set("search", params.search);
+  if (params.category) qs.set("category", params.category);
+  if (params.minPrice) qs.set("minPrice", params.minPrice);
+  if (params.maxPrice) qs.set("maxPrice", params.maxPrice);
+  if (params.rating) qs.set("rating", params.rating);
+  if (params.fileType) qs.set("fileType", params.fileType);
+  if (params.sort && params.sort !== "recent") qs.set("sort", params.sort);
+
+  const query = qs.toString();
+  return query ? `${ROUTES.explore}?${query}` : ROUTES.explore;
+}
+
+function buildLockedPromptText(
+  feature: LockedFeatureType,
+  productTitle?: string
+): string {
+  const names: Record<LockedFeatureType, string> = {
+    CART: "Cart",
+    WISHLIST: "Wishlist",
+    COMPARE: "Side-by-Side Compare",
+    CHECKOUT: "Checkout",
+    ORDERS: "Orders & Downloads",
+    COUPONS: "Promo Coupons",
+  };
+  const label = names[feature];
+
+  if (productTitle) {
+    return `"${productTitle}" আপনার ${label}-এ ব্যবহার করতে হলে অনুগ্রহ করে Sign in করুন। Sign in করলেই এই ফিচারটি সাথে সাথে unlock হয়ে যাবে!`;
+  }
+
+  return `${label} ফিচারটি শুধুমাত্র Sign-in করা Buyer অ্যাকাউন্টের জন্য। Sign in করলেই এই ফিচারটি সাথে সাথে unlock হয়ে যাবে!`;
+}
+
 export function AiChatbotWidget() {
   const pathname = usePathname();
   const router = useRouter();
-  const { addItem, removeItem, openCart, items } = useCart();
+  const { addItem, removeItem, items } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const { showToast } = useToast();
   const { data: session } = authClient.useSession();
@@ -140,12 +211,17 @@ export function AiChatbotWidget() {
     getServerChatSnapshot
   );
 
-  const [isOpen, setIsOpen] = useState(false);
+  const isOpen = useSyncExternalStore(
+    subscribeOpenStorage,
+    readOpenFromSession,
+    getServerOpenSnapshot
+  );
+
   const [showTour, setShowTour] = useState(false);
   const [inputText, setInputText] = useState("");
   const [isSending, setIsSending] = useState(false);
 
-  useEscapeKey(isOpen && !showTour, () => setIsOpen(false));
+  useEscapeKey(isOpen && !showTour, () => writeOpenToSession(false));
 
   if (isHiddenRoute(pathname)) {
     return null;
@@ -153,10 +229,14 @@ export function AiChatbotWidget() {
 
   const isAuthenticated = Boolean(session?.user);
   const userRole = session?.user?.role;
-  const canBuy = !isAuthenticated || userRole === "BUYER";
+  const canBuy = isAuthenticated && userRole === "BUYER";
+  const cartProductIds = items.map((item) => item.productId);
   const currentProductSlug = pathname.startsWith("/products/")
     ? pathname.slice("/products/".length).split("/")[0]
     : undefined;
+  const loginHref = `${ROUTES.login}?redirect=${encodeURIComponent(
+    pathname || ROUTES.home
+  )}`;
 
   function handleOpenWidget() {
     if (typeof window !== "undefined") {
@@ -166,7 +246,7 @@ export function AiChatbotWidget() {
         return;
       }
     }
-    setIsOpen(true);
+    writeOpenToSession(true);
   }
 
   function handleDismissTour() {
@@ -176,7 +256,31 @@ export function AiChatbotWidget() {
     setShowTour(false);
   }
 
+  function handleLockedAction(
+    feature: LockedFeatureType,
+    productTitle?: string
+  ) {
+    const lockMsg: ChatDisplayMessage = {
+      id: createMessageId(),
+      role: "assistant",
+      text: buildLockedPromptText(feature, productTitle),
+      products: [],
+      lockedFeature: feature,
+    };
+    writeChatToSession([...messages, lockMsg]);
+    showToast({
+      title: "Sign in required",
+      description: "Sign in as a Buyer to unlock this feature.",
+      tone: "info",
+    });
+  }
+
   function handleAddToCart(product: AiProductSummary) {
+    if (!isAuthenticated) {
+      handleLockedAction("CART", product.title);
+      return;
+    }
+
     if (!canBuy) {
       showToast({
         title: "Buyer account required",
@@ -187,8 +291,6 @@ export function AiChatbotWidget() {
     }
 
     const status = addItem(toCartItemFromAiProduct(product));
-    setIsOpen(false);
-    openCart();
     showToast({
       title: status === "added" ? "Added to cart" : "Already in cart",
       description: product.title,
@@ -196,8 +298,25 @@ export function AiChatbotWidget() {
     });
   }
 
+  function handleToggleWishlist(product: AiProductSummary) {
+    if (!isAuthenticated) {
+      handleLockedAction("WISHLIST", product.title);
+      return;
+    }
+
+    if (!canBuy) {
+      showToast({
+        title: "Buyer account required",
+        description: "Switch to a Buyer account to save wishlist items.",
+        tone: "warning",
+      });
+      return;
+    }
+
+    void toggleWishlist(product._id, product.title);
+  }
+
   function handleOpenProduct(slug: string, title?: string) {
-    setIsOpen(false);
     showToast({
       title: "Opening product page",
       description: title ?? slug,
@@ -207,7 +326,6 @@ export function AiChatbotWidget() {
   }
 
   function handleNavigatePage(href: string, label: string) {
-    setIsOpen(false);
     showToast({
       title: `Opening ${label}`,
       tone: "info",
@@ -235,7 +353,26 @@ export function AiChatbotWidget() {
     }
 
     if (action.type === "NAVIGATE_EXPLORE") {
-      handleNavigatePage(ROUTES.explore, "Explore Products");
+      handleNavigatePage(
+        buildExploreHref(action.exploreParams),
+        "Explore Products"
+      );
+      return;
+    }
+
+    if (action.type === "NAVIGATE_COMPARE") {
+      if (!isAuthenticated) {
+        handleLockedAction("COMPARE");
+        return;
+      }
+      if (action.productIds && action.productIds.length >= 2) {
+        handleNavigatePage(
+          `${ROUTES.compare}?ids=${encodeURIComponent(
+            action.productIds.join(",")
+          )}`,
+          "Compare Products"
+        );
+      }
       return;
     }
 
@@ -245,6 +382,10 @@ export function AiChatbotWidget() {
     }
 
     if (action.type === "ADD_TO_CART" && action.productId) {
+      if (!isAuthenticated) {
+        handleLockedAction("CART", action.title);
+        return;
+      }
       const matched = products.find((p) => p._id === action.productId);
       if (matched) {
         handleAddToCart(matched);
@@ -253,6 +394,10 @@ export function AiChatbotWidget() {
     }
 
     if (action.type === "REMOVE_FROM_CART" && action.productId) {
+      if (!isAuthenticated) {
+        handleLockedAction("CART", action.title);
+        return;
+      }
       const inCart = items.find((item) => item.productId === action.productId);
       if (!inCart) {
         showToast({
@@ -276,10 +421,14 @@ export function AiChatbotWidget() {
         action.type === "REMOVE_FROM_WISHLIST") &&
       action.productId
     ) {
-      if (!isAuthenticated || userRole !== "BUYER") {
+      if (!isAuthenticated) {
+        handleLockedAction("WISHLIST", action.title);
+        return;
+      }
+      if (userRole !== "BUYER") {
         showToast({
           title: "Buyer account required",
-          description: "Please sign in as a Buyer to manage your wishlist.",
+          description: "Only Buyer accounts can manage a wishlist.",
           tone: "warning",
         });
         return;
@@ -314,6 +463,11 @@ export function AiChatbotWidget() {
   }
 
   function handleConfirmCheckout(messageId: string, action: AiAction) {
+    if (!isAuthenticated) {
+      handleLockedAction("CHECKOUT", action.title);
+      return;
+    }
+
     if (!canBuy) {
       showToast({
         title: "Buyer account required",
@@ -338,7 +492,7 @@ export function AiChatbotWidget() {
       msg.id === messageId ? { ...msg, pendingCheckout: null } : msg
     );
     writeChatToSession(updated);
-    setIsOpen(false);
+    writeOpenToSession(false);
     router.push(ROUTES.checkout);
   }
 
@@ -380,7 +534,11 @@ export function AiChatbotWidget() {
     try {
       if (!isAuthenticated) {
         const guestHistory = formatHistoryForApi(messages, 6);
-        const res = await recommendProductsAction(trimmed, guestHistory);
+        const res = await recommendProductsAction(
+          trimmed,
+          guestHistory,
+          currentProductSlug
+        );
         if (!res.success) {
           writeChatToSession([
             ...nextWithUser,
@@ -401,7 +559,10 @@ export function AiChatbotWidget() {
           return rec.product;
         });
 
-        handleWhitelistedAction(res.data.action, products);
+        const isAuthLock = res.data.action.type === "REQUIRE_AUTH";
+        if (!isAuthLock) {
+          handleWhitelistedAction(res.data.action, products);
+        }
 
         const replyText =
           res.data.replyText ??
@@ -417,6 +578,9 @@ export function AiChatbotWidget() {
             text: replyText,
             products,
             reasonsByProductId: reasonsMap,
+            lockedFeature: isAuthLock
+              ? (res.data.action.lockedFeature ?? "CART")
+              : null,
           },
         ]);
         return;
@@ -428,6 +592,7 @@ export function AiChatbotWidget() {
         message: trimmed,
         history: historyPayload,
         currentProductSlug,
+        cartProductIds,
       });
 
       if (!res.success) {
@@ -444,7 +609,7 @@ export function AiChatbotWidget() {
         return;
       }
 
-      const { replyText, comparedProducts, action } = res.data;
+      const { replyText, comparedProducts, recommendedCoupon, action } = res.data;
 
       handleWhitelistedAction(action, comparedProducts);
 
@@ -455,6 +620,7 @@ export function AiChatbotWidget() {
           role: "assistant",
           text: replyText,
           products: comparedProducts,
+          recommendedCoupon: recommendedCoupon ?? null,
           pendingCheckout: action.type === "GO_CHECKOUT" ? action : null,
         },
       ]);
@@ -468,7 +634,7 @@ export function AiChatbotWidget() {
       <AiChatbotSpotlight
         open={showTour}
         onDismiss={handleDismissTour}
-        onOpenChat={() => setIsOpen(true)}
+        onOpenChat={() => writeOpenToSession(true)}
       />
 
       {isOpen ? (
@@ -484,8 +650,8 @@ export function AiChatbotWidget() {
                 </p>
                 <p className="text-[11px] text-chalk/75 truncate">
                   {isAuthenticated
-                    ? "Compare & smart shopping active"
-                    : "Guest finder active"}
+                    ? "Compare, coupons & smart actions active"
+                    : "Guest finder • Sign in for Cart & Compare"}
                 </p>
               </div>
             </div>
@@ -518,8 +684,18 @@ export function AiChatbotWidget() {
                 variant="ghost"
                 size="icon-sm"
                 className="text-chalk hover:bg-white/10 hover:text-white"
+                aria-label="Minimize AI assistant"
+                onClick={() => writeOpenToSession(false)}
+              >
+                <ChevronDown className="size-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="text-chalk hover:bg-white/10 hover:text-white"
                 aria-label="Close AI assistant"
-                onClick={() => setIsOpen(false)}
+                onClick={() => writeOpenToSession(false)}
               >
                 <X className="size-4" />
               </Button>
@@ -528,15 +704,14 @@ export function AiChatbotWidget() {
 
           {!isAuthenticated ? (
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-fog bg-chalk px-3.5 py-2 text-xs text-slate">
-              <span>Sign in for multi-turn compare &amp; actions</span>
+              <span>Sign in to unlock Cart, Wishlist &amp; Compare</span>
               <Link
-                href={ROUTES.login}
+                href={loginHref}
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
                   className: "h-9 sm:h-7 px-3 text-xs sm:text-[11px]",
                 })}
-                onClick={() => setIsOpen(false)}
               >
                 <LogIn className="size-3.5" />
                 Sign in
@@ -547,13 +722,47 @@ export function AiChatbotWidget() {
           <AiChatMessageList
             messages={messages}
             isSending={isSending}
+            isAuthenticated={isAuthenticated}
             canBuy={canBuy}
+            currentProductSlug={currentProductSlug}
+            loginHref={loginHref}
+            cartProductIds={cartProductIds}
+            isWishlisted={isWishlisted}
             onSelectPrompt={(prompt) => void sendMessage(prompt)}
-            onOpenProduct={(slug) => handleOpenProduct(slug)}
+            onOpenProduct={handleOpenProduct}
             onAddToCart={handleAddToCart}
+            onToggleWishlist={handleToggleWishlist}
+            onLockedAction={handleLockedAction}
             onConfirmCheckout={handleConfirmCheckout}
             onCancelCheckout={handleCancelCheckout}
           />
+
+          {messages.length > 0 && currentProductSlug ? (
+            <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-t border-fog bg-chalk/70 px-3 py-1.5">
+              <button
+                type="button"
+                disabled={isSending}
+                onClick={() => void sendMessage("Summarize this product")}
+                className="shrink-0 rounded-full border border-fog bg-snow px-2.5 py-1 text-[11px] font-medium text-midnight hover:border-midnight cursor-pointer disabled:opacity-50"
+              >
+                Summarize this
+              </button>
+              <button
+                type="button"
+                disabled={isSending}
+                onClick={() =>
+                  void sendMessage(
+                    isAuthenticated
+                      ? "Compare this with similar products"
+                      : "Show similar products"
+                  )
+                }
+                className="shrink-0 rounded-full border border-fog bg-snow px-2.5 py-1 text-[11px] font-medium text-midnight hover:border-midnight cursor-pointer disabled:opacity-50"
+              >
+                {isAuthenticated ? "Compare similar" : "Similar assets"}
+              </button>
+            </div>
+          ) : null}
 
           <form
             onSubmit={(e) => {
@@ -567,8 +776,8 @@ export function AiChatbotWidget() {
               onChange={(e) => setInputText(e.target.value)}
               placeholder={
                 isAuthenticated
-                  ? "Ask, compare, or say add to cart..."
-                  : "Ask anything about PixelMart products..."
+                  ? "Ask, compare, check coupons, or add to cart..."
+                  : "Ask about PixelMart products or navigate pages..."
               }
               maxLength={400}
               disabled={isSending}
@@ -592,7 +801,9 @@ export function AiChatbotWidget() {
         <Button
           type="button"
           size="default"
-          onClick={isOpen ? () => setIsOpen(false) : handleOpenWidget}
+          onClick={
+            isOpen ? () => writeOpenToSession(false) : handleOpenWidget
+          }
           className="shadow-lg"
           aria-expanded={isOpen}
           aria-label="Toggle PixelMart AI Assistant"

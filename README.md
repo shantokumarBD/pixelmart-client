@@ -12,19 +12,21 @@ Frontend web application for **PixelMart**, a curated digital product marketplac
 
 - **Public Storefront & Chalk & Volt v2 Home Motion (`/`):**
   - Hero search bar with live category matching and opposite-direction `VelocityMarquee` preview rails (`H1`).
-  - Pinned horizontal File Format Showcase across 9 asset formats (`.PSD`, `.AI`, `.SKETCH`, `.FIG`, `.HTML`, `.MP4`, `.ZIP`, `.EPUB`, `.PDF`) with live MongoDB counts (`H2`).
-  - Draggable featured card deck (`H4`), 3D perspective Creator Deals stage (`H10`), 3D tilt & frosted quick-action `ProductCard` grid (`H5`), ranked Trending Assets with floating cursor preview (`H6`), Sticky Spec Compare Matrix (`H11`), Featured Creators strip (`H7`), velocity-reactive Changelog Fan (`H12`), Dual-Marquee Reviews + `StickyStack` How-It-Works (`H8`/`H3`), `CRAFT / FASTER` AI Curtain Portal (`H13`), and interactive 90/10 Seller Earnings Calculator (`H9`).
-  - Built on `motion/react` with `useReducedMotion()` and mobile fallbacks (`useDesktopMotion`).
+  - Live discount & category ticker (`LiveTickerSection`) tuned for consistent smooth scrolling across mobile and desktop.
+  - Pinned horizontal File Format Showcase across 9 asset formats (`.PSD`, `.AI`, `.SKETCH`, `.FIG`, `.HTML`, `.MP4`, `.ZIP`, `.EPUB`, `.PDF`) with live MongoDB counts and mobile scroll animation (`H2`).
+  - Draggable featured card deck (`H4`), 3D perspective Creator Deals stage (`H10`), 3D tilt & frosted quick-action `ProductCard` grid (`H5`), ranked Trending Assets with floating cursor preview (`H6`), scroll-animated Spec Compare Matrix on both desktop and mobile (`H11`), Featured Creators strip (`H7`), velocity-reactive Changelog Fan (`H12`), Dual-Marquee Reviews + responsive `StickyStack` How-It-Works (`H8`/`H3`), `CRAFT / FASTER` AI Curtain Portal (`H13`), and interactive 90/10 Seller Earnings Calculator (`H9`).
+  - Built on `motion/react` with full `useReducedMotion()` accessibility support.
 - **Marketplace Catalog, Wishlist & 3-Product Compare:**
   - Server-backed filtering by keyword, category (`slug` or `_id`), price range (`BDT`), star rating, file format, sorting (`recent`, `popular`, `price-low`, `price-high`), and pagination (`/explore-products`).
   - Persistent Wishlist (`/dashboard/buyer/wishlist`) and Side-by-Side Compare up to 3 products (`/compare`).
 - **Cart, Promo Coupons & Stripe Checkout:**
-  - Persistent shopping cart drawer (`CartProvider`) with guest-to-login `?callbackUrl` redirect support.
+  - Persistent shopping cart drawer (`CartProvider`) with guest-to-login `?callbackUrl` / `?redirect` support.
   - Real-time server order preview, promo coupon validation, Stripe Checkout redirect (`/checkout`), polling verification (`/payment/success`), and printable payment receipt (`window.print()` + `@media print`).
-- **Text-Only AI Shopping Assistant:**
-  - Floating chatbot (`AiChatbotWidget`) using `sessionStorage` conversation memory and a 3-step `localStorage` spotlight tour.
-  - Blocks 13–19 digit card-like inputs client-side, compares catalog items, adds to cart, and requires explicit on-screen **Confirm** before checkout.
-- **Role-Based Dashboards (`BUYER`, `SELLER`, `ADMIN`):**
+- **Text-Only AI Shopping Assistant (`AiChatbotWidget`):**
+  - Floating chatbot powered by Google Gemini + MongoDB live catalog with `sessionStorage` conversation and open-state persistence (stays open across AI-triggered product/page navigation with a header minimize toggle) plus a 3-step `localStorage` onboarding tour.
+  - **Strict Guest vs Signed-In Access:** Guests can search products, inspect details, and navigate public or filter-targeted Explore pages; Cart, Wishlist, Side-by-Side Compare, Checkout, Orders, and Promo Coupons require signing in and display inline **`Sign in to Unlock`** prompts inside chat.
+  - **Signed-In Buyer Intelligence:** Context-aware product page quick chips, mini-card `In Cart` & Wishlist (`♥`) toggles, live `promoCoupons` suggestions with one-click copy, product `version` badges, filter-aware `/explore-products` links, one-command `/compare?ids=...` launches, client/server 13–19 digit card blocking, and explicit **Confirm** before `/checkout`.
+- **Responsive Role-Based Dashboards (`BUYER`, `SELLER`, `ADMIN`):**
   - **Buyer:** Overview, Purchases & signed downloads, Update Notifications, Wishlist, Verified Reviews, Profile.
   - **Seller:** Revenue analytics, Add Product (Cloudinary raw upload `<= 10 MB`), Manage/Edit/Release Update modals, Sales ledger, Earnings, Verified Badge request.
   - **Admin:** KPI & 6-month revenue charts, User role/block controls, Seller & Verification approval queues, Product moderation, Orders ledger, Promo Coupon manager, Payments audit, Review moderation.
