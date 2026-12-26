@@ -17,9 +17,9 @@ export function SellerPublicPreviewCard({
   const { seller, products } = publicProfile;
 
   return (
-    <Card className="p-6 gap-6">
+    <Card className="p-4 sm:p-6 gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-fog pb-5">
-        <div className="flex flex-col gap-1.5 max-w-2xl">
+        <div className="flex flex-col gap-1.5 max-w-2xl min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-mint border border-fog text-xs font-semibold text-midnight">
               <Store size={13} strokeWidth={1.75} aria-hidden="true" />
@@ -35,7 +35,7 @@ export function SellerPublicPreviewCard({
           </h2>
 
           {seller.storeDescription || seller.bio ? (
-            <p className="text-sm text-slate leading-relaxed">
+            <p className="text-sm text-slate leading-relaxed break-words">
               {seller.storeDescription || seller.bio}
             </p>
           ) : null}
@@ -71,7 +71,7 @@ export function SellerPublicPreviewCard({
       </div>
 
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-heading text-h4 text-midnight">
             Approved Product Listings ({products.length})
           </h3>
@@ -88,7 +88,7 @@ export function SellerPublicPreviewCard({
             No approved products live yet. Submit an asset from Add Product to display it here.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
             {products.map((product) => (
               <ProductCard
                 key={product._id}

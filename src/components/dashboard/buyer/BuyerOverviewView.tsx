@@ -165,7 +165,7 @@ export function BuyerOverviewView({
               <Receipt size={16} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
-          <span className="font-heading text-xl sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
+          <span className="font-heading text-lg sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
             {metrics.totalPurchases}
           </span>
           <span className="text-[11px] text-volt-deep font-medium">
@@ -182,7 +182,7 @@ export function BuyerOverviewView({
               <Wallet size={16} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
-          <span className="font-heading text-xl sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
+          <span className="font-heading text-lg sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
             {formatPaisa(metrics.totalSpent)}
           </span>
           <span className="text-[11px] text-slate">Paid via Stripe BDT</span>
@@ -197,7 +197,7 @@ export function BuyerOverviewView({
               <ShoppingBag size={16} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
-          <span className="font-heading text-xl sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
+          <span className="font-heading text-lg sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
             {metrics.downloadableProducts}
           </span>
           <span className="text-[11px] text-iris font-medium">
@@ -214,7 +214,7 @@ export function BuyerOverviewView({
               <Star size={16} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
-          <span className="font-heading text-xl sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
+          <span className="font-heading text-lg sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
             {totalReviews}
           </span>
           <Link
@@ -227,7 +227,7 @@ export function BuyerOverviewView({
       </section>
 
       {/* Full-Width Recent Purchases Table */}
-      <Card className="p-5 sm:p-6 gap-4">
+      <Card className="p-4 sm:p-6 gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
             <h3 className="font-heading text-h4 sm:text-h3 text-midnight">
@@ -238,7 +238,7 @@ export function BuyerOverviewView({
             </span>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 w-full sm:w-auto shrink-0">
             <Button
               type="button"
               variant="default"
@@ -397,7 +397,7 @@ export function BuyerOverviewView({
       {/* Compact Mint CTA Tile */}
       <section
         aria-label="Explore Marketplace"
-        className="bg-mint text-midnight rounded-card px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-fog"
+        className="bg-mint text-midnight rounded-card px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-fog"
       >
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-10 h-10 rounded-input bg-snow text-midnight inline-flex items-center justify-center shrink-0">
@@ -407,7 +407,7 @@ export function BuyerOverviewView({
             <h3 className="font-heading text-base font-bold text-midnight">
               Looking for your next asset?
             </h3>
-            <p className="text-xs sm:text-sm text-midnight/80 truncate">
+            <p className="text-xs sm:text-sm text-midnight/80 sm:truncate">
               Browse verified UI kits, templates, source code, and e-books priced in ৳ BDT.
             </p>
           </div>

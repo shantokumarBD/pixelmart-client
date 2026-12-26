@@ -72,7 +72,7 @@ export function ProductPreviewSidebar({
   return (
     <aside
       aria-label="Live preview and submission checklist"
-      className="w-full lg:w-[360px] shrink-0 lg:sticky lg:top-24 flex flex-col gap-5"
+      className="w-full xl:w-[360px] shrink-0 xl:sticky xl:top-24 flex flex-col gap-5"
     >
       {/* Live ProductCard Preview */}
       <Card className="p-5 gap-4 shadow-[0_4px_20px_-8px_rgba(11,18,32,0.06)]">
@@ -89,12 +89,11 @@ export function ProductPreviewSidebar({
             className={`relative w-full aspect-[4/3] rounded-thumb ${tintClass} border border-fog overflow-hidden flex items-center justify-center`}
           >
             {thumbnailUrl ? (
-               
               <Image
                 src={thumbnailUrl}
                 alt="Product card preview"
                 fill
-                sizes="(max-width: 1023px) 100vw, 360px"
+                sizes="(max-width: 1279px) 100vw, 360px"
                 className="object-cover"
               />
             ) : (

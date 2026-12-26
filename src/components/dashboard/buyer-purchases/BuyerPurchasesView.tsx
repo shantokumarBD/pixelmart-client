@@ -304,7 +304,7 @@ export function BuyerPurchasesView({
             : undefined
         }
         renderMobileCard={(row) => (
-          <div className="p-4 flex flex-col gap-3">
+          <article className="bg-chalk/40 border border-fog rounded-thumb p-4 flex flex-col gap-3">
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-col gap-0.5">
                 <span className="text-sm font-semibold text-midnight tabular-nums">
@@ -346,7 +346,7 @@ export function BuyerPurchasesView({
                 <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
               </Button>
             </div>
-          </div>
+          </article>
         )}
       />
 

@@ -151,7 +151,7 @@ export function BuyerReviewsView({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-semibold text-midnight">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-midnight">
           <span className="rounded-full border border-fog bg-snow px-3 py-1.5">
             Published: {reviews.length}
           </span>
@@ -171,7 +171,7 @@ export function BuyerReviewsView({
             {unreviewedPurchases.map((item) => (
               <Card
                 key={item.productId}
-                className="p-4 flex-row items-center justify-between gap-4"
+                className="p-4 flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-fog bg-chalk">
@@ -199,6 +199,7 @@ export function BuyerReviewsView({
                 <Button
                   type="button"
                   size="sm"
+                  className="w-full sm:w-auto shrink-0"
                   onClick={() => setModalState({ mode: "create", item })}
                 >
                   <MessageSquarePlus className="size-3.5" />
@@ -234,13 +235,13 @@ export function BuyerReviewsView({
         ) : (
           <div className="grid grid-cols-1 gap-4">
             {reviews.map((review) => (
-              <Card key={review._id} className="p-5 flex flex-col gap-3">
+              <Card key={review._id} className="p-4 sm:p-5 flex flex-col gap-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex flex-col gap-1 min-w-0">
                     <h3 className="font-heading text-base font-bold text-midnight truncate">
                       {review.productTitle}
                     </h3>
-                    <div className="flex items-center gap-2.5 text-xs text-slate">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate">
                       <StarRating value={review.rating} size={14} />
                       <span>· {formatDate(review.createdAt)}</span>
                     </div>
@@ -252,7 +253,7 @@ export function BuyerReviewsView({
                       Removed by Admin
                     </span>
                   ) : (
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Button
                         type="button"
                         variant="outline"
@@ -301,7 +302,7 @@ export function BuyerReviewsView({
                   )}
                 </div>
 
-                <p className="text-sm text-midnight leading-relaxed">
+                <p className="text-sm text-midnight leading-relaxed break-words">
                   {review.comment}
                 </p>
 

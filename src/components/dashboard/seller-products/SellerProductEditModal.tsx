@@ -153,10 +153,10 @@ export function SellerProductEditModal({
         aria-modal="true"
         aria-labelledby="edit-product-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl p-0 gap-0 shadow-[0_24px_48px_-12px_rgba(11,18,32,0.28)] max-h-[90vh] flex flex-col overflow-hidden"
+        className="w-full max-w-2xl p-0 gap-0 shadow-[0_24px_48px_-12px_rgba(11,18,32,0.28)] max-h-[90dvh] flex flex-col overflow-hidden"
       >
-        <div className="p-5 sm:p-6 border-b border-fog flex items-center justify-between gap-3 shrink-0">
-          <div>
+        <div className="p-4 sm:p-6 border-b border-fog flex items-center justify-between gap-3 shrink-0">
+          <div className="min-w-0">
             <h2
               id="edit-product-modal-title"
               className="font-heading text-h3 text-midnight"
@@ -173,7 +173,7 @@ export function SellerProductEditModal({
             size="icon-sm"
             aria-label="Close edit modal"
             onClick={onClose}
-            className="bg-chalk hover:bg-fog"
+            className="bg-chalk hover:bg-fog shrink-0"
           >
             <X size={18} strokeWidth={1.75} aria-hidden="true" />
           </Button>
@@ -183,7 +183,7 @@ export function SellerProductEditModal({
           onSubmit={handleSubmit}
           className="flex flex-col flex-1 overflow-hidden"
         >
-          <div className="p-5 sm:p-6 flex flex-col gap-4 overflow-y-auto flex-1">
+          <div className="p-4 sm:p-6 flex flex-col gap-4 overflow-y-auto flex-1">
             <div className="rounded-input bg-butter/40 border border-amber/40 px-3.5 py-2.5 flex items-start gap-2 text-xs text-midnight">
               <Info
                 size={15}
@@ -278,7 +278,7 @@ export function SellerProductEditModal({
 
             <div className="flex flex-col gap-2">
               <Label htmlFor="edit-thumb">Thumbnail Image URL</Label>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3">
                 {thumbnailUrl && !previewFailed ? (
                   <div className="w-14 h-10 rounded-thumb border border-fog overflow-hidden shrink-0 bg-chalk">
                     <Image
@@ -301,9 +301,9 @@ export function SellerProductEditModal({
                     setPreviewFailed(false);
                     setThumbnailUrl(e.target.value);
                   }}
-                  className="flex-1 bg-chalk"
+                  className="flex-1 min-w-[170px] bg-chalk"
                 />
-                <label className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-pill border border-fog bg-snow hover:bg-chalk text-xs font-semibold text-midnight cursor-pointer shrink-0">
+                <label className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-pill border border-fog bg-snow hover:bg-chalk text-xs font-semibold text-midnight cursor-pointer shrink-0">
                   {isUploadingThumb ? (
                     <Loader2 size={14} className="animate-spin" aria-hidden="true" />
                   ) : (
@@ -361,7 +361,7 @@ export function SellerProductEditModal({
             </div>
           </div>
 
-          <div className="p-5 sm:p-6 border-t border-fog bg-chalk/60 flex items-center justify-end gap-2.5 shrink-0">
+          <div className="p-4 sm:p-6 border-t border-fog bg-chalk/60 flex items-center justify-end gap-2.5 shrink-0">
             <Button
               type="button"
               variant="outline"

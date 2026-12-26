@@ -90,7 +90,7 @@ export function BuyerWishlistView({
           </Link>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
           {products.map((product) => {
             const effectivePrice = product.discountPrice ?? product.price;
             const hasDiscount =
@@ -148,11 +148,11 @@ export function BuyerWishlistView({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 pt-3 border-t border-fog">
+                <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-fog">
                   <Button
                     type="button"
                     size="sm"
-                    className="flex-1"
+                    className="flex-1 min-w-[120px]"
                     onClick={() => handleAddToCart(product)}
                   >
                     <ShoppingBag className="size-3.5" />

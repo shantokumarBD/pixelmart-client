@@ -167,11 +167,11 @@ export function SellerSalesView({ sales }: SellerSalesViewProps) {
       </div>
 
       {/* Summary Tiles */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-3 gap-4">
         <Card className="p-4 sm:p-5 flex-row items-center justify-between gap-3">
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-0.5 min-w-0">
             <span className="text-xs text-slate">Gross sales</span>
-            <span className="font-heading text-2xl font-bold text-midnight tabular-nums">
+            <span className="font-heading text-xl xl:text-2xl font-bold text-midnight tabular-nums">
               {formatPaisa(summary.gross)}
             </span>
             <span className="text-xs text-slate tabular-nums">
@@ -184,9 +184,9 @@ export function SellerSalesView({ sales }: SellerSalesViewProps) {
         </Card>
 
         <Card className="p-4 sm:p-5 flex-row items-center justify-between gap-3">
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-0.5 min-w-0">
             <span className="text-xs text-slate">Platform commission (10%)</span>
-            <span className="font-heading text-2xl font-bold text-midnight tabular-nums">
+            <span className="font-heading text-xl xl:text-2xl font-bold text-midnight tabular-nums">
               {formatPaisa(summary.commission)}
             </span>
             <span className="text-xs text-slate">Flat 10% PixelMart fee</span>
@@ -196,12 +196,12 @@ export function SellerSalesView({ sales }: SellerSalesViewProps) {
           </span>
         </Card>
 
-        <Card className="p-4 sm:p-5 flex-row items-center justify-between gap-3 bg-volt/35">
-          <div className="flex flex-col gap-0.5">
+        <Card className="p-4 sm:p-5 flex-row items-center justify-between gap-3 bg-volt/35 sm:col-span-2 md:col-span-1 lg:col-span-1">
+          <div className="flex flex-col gap-0.5 min-w-0">
             <span className="text-xs text-midnight font-medium">
               Net earnings (90%)
             </span>
-            <span className="font-heading text-2xl font-bold text-midnight tabular-nums">
+            <span className="font-heading text-xl xl:text-2xl font-bold text-midnight tabular-nums">
               {formatPaisa(summary.net)}
             </span>
             <span className="text-xs text-midnight/75">Creator share</span>
@@ -227,7 +227,7 @@ export function SellerSalesView({ sales }: SellerSalesViewProps) {
             aria-label="Filter by product"
             value={selectedProduct}
             onChange={(e) => setSelectedProduct(e.target.value)}
-            className="h-10 pl-3 pr-8 rounded-input bg-chalk border border-fog text-xs font-semibold text-midnight focus:outline-none focus:ring-2 focus:ring-iris"
+            className="w-full sm:w-auto max-w-full h-10 pl-3 pr-8 rounded-input bg-chalk border border-fog text-xs font-semibold text-midnight focus:outline-none focus:ring-2 focus:ring-iris"
           >
             <option value="ALL">All Products</option>
             {products.map((product) => (
@@ -238,7 +238,7 @@ export function SellerSalesView({ sales }: SellerSalesViewProps) {
           </select>
         }
         renderMobileCard={(row) => (
-          <div className="p-4 flex flex-col gap-2.5">
+          <article className="bg-chalk/40 border border-fog rounded-thumb p-4 flex flex-col gap-2.5">
             <div className="flex items-start justify-between gap-2">
               <span className="text-sm font-semibold text-midnight tabular-nums">
                 #{row.orderCode}
@@ -273,7 +273,7 @@ export function SellerSalesView({ sales }: SellerSalesViewProps) {
                 +{formatPaisa(row.sellerNetAmount)}
               </span>
             </div>
-          </div>
+          </article>
         )}
       />
     </div>

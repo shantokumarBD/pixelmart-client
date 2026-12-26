@@ -172,12 +172,12 @@ export function SellerReviewsView({ reviews }: SellerReviewsViewProps) {
         emptyTitle="No reviews found"
         emptyDescription="Customer reviews will appear here after buyers review your products."
         toolbarActions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0">
             <select
               aria-label="Filter by product"
               value={selectedProduct}
               onChange={(e) => setSelectedProduct(e.target.value)}
-              className="h-10 pl-3 pr-8 rounded-input bg-chalk border border-fog text-xs font-semibold text-midnight focus:outline-none focus:ring-2 focus:ring-iris"
+              className="w-full sm:w-auto max-w-full h-10 pl-3 pr-8 rounded-input bg-chalk border border-fog text-xs font-semibold text-midnight focus:outline-none focus:ring-2 focus:ring-iris"
             >
               <option value="ALL">All Products</option>
               {products.map((product) => (
@@ -191,7 +191,7 @@ export function SellerReviewsView({ reviews }: SellerReviewsViewProps) {
               aria-label="Filter by rating"
               value={selectedRating}
               onChange={(e) => setSelectedRating(e.target.value)}
-              className="h-10 pl-3 pr-8 rounded-input bg-chalk border border-fog text-xs font-semibold text-midnight focus:outline-none focus:ring-2 focus:ring-iris"
+              className="w-full sm:w-auto max-w-full h-10 pl-3 pr-8 rounded-input bg-chalk border border-fog text-xs font-semibold text-midnight focus:outline-none focus:ring-2 focus:ring-iris"
             >
               <option value="ALL">All Ratings</option>
               <option value="5">5 Stars</option>
@@ -203,7 +203,7 @@ export function SellerReviewsView({ reviews }: SellerReviewsViewProps) {
           </div>
         }
         renderMobileCard={(row) => (
-          <div className="p-4 flex flex-col gap-2">
+          <article className="bg-chalk/40 border border-fog rounded-thumb p-4 flex flex-col gap-2">
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-col gap-0.5 min-w-0">
                 <span className="text-sm font-semibold text-midnight truncate">
@@ -218,10 +218,10 @@ export function SellerReviewsView({ reviews }: SellerReviewsViewProps) {
               </span>
             </div>
             <StarRating value={row.rating} size={15} />
-            <p className="text-sm text-midnight leading-relaxed">
+            <p className="text-sm text-midnight leading-relaxed break-words">
               {row.comment}
             </p>
-          </div>
+          </article>
         )}
       />
     </div>

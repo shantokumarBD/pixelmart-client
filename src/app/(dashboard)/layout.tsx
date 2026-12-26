@@ -20,9 +20,9 @@ function DashboardShellFallback() {
   return (
     <div className="min-h-screen w-full flex bg-chalk">
       <div className="hidden md:block w-[264px] shrink-0 bg-midnight" />
-      <div className="flex-1 flex flex-col">
-        <div className="h-[72px] bg-chalk border-b border-fog" />
-        <div className="p-8 flex flex-col gap-6">
+      <div className="flex-1 min-w-0 flex flex-col">
+        <div className="h-14 md:h-[72px] bg-chalk border-b border-fog" />
+        <div className="p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
           <div className="h-28 rounded-card bg-snow border border-fog animate-pulse" />
           <div className="h-72 rounded-card bg-snow border border-fog animate-pulse" />
         </div>

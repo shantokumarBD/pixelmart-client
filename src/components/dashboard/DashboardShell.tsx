@@ -401,7 +401,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           </div>
 
           <Link
-            href={ROUTES.home}
+            href={ROUTES.explore}
             className="min-h-[38px] px-3 rounded-full bg-snow border border-fog text-xs font-semibold text-midnight inline-flex items-center gap-1.5 shrink-0"
           >
             <Store size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -426,7 +426,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
 
           <div className="flex items-center gap-3">
             <Link
-              href={ROUTES.home}
+              href={ROUTES.explore}
               className="h-10 px-4 rounded-full text-midnight hover:bg-snow border border-transparent hover:border-fog text-sm font-semibold inline-flex items-center gap-1.5 transition-all duration-micro"
             >
               <Store size={17} strokeWidth={1.75} aria-hidden="true" />

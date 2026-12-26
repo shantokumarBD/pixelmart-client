@@ -170,7 +170,7 @@ export function SellerAddProductForm({
 
       <form
         onSubmit={handleSubmit}
-        className="w-full flex flex-col lg:flex-row gap-6 items-start"
+        className="w-full flex flex-col xl:flex-row gap-6 items-start"
       >
         <div className="w-full flex-1 min-w-0 flex flex-col gap-6">
           <ProductBasicsSection
@@ -220,12 +220,12 @@ export function SellerAddProductForm({
             }
           />
 
-          <Card className="p-0 px-6 py-4 flex-row flex-wrap items-center justify-between gap-4">
+          <Card className="p-0 px-4 sm:px-6 py-4 flex-row flex-wrap items-center justify-between gap-4">
             <span className="text-xs text-slate">
               Admin approval is required before public listing
             </span>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <Link
                 href={ROUTES.sellerProducts}
                 className={buttonVariants({ variant: "outline" })}

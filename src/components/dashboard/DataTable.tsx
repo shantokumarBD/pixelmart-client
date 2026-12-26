@@ -98,8 +98,8 @@ export function DataTable<T>({
     <Card className="p-0 gap-0">
       {/* Toolbar */}
       {hasToolbar ? (
-        <div className="p-4 sm:p-6 border-b border-fog flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[240px]">
+        <div className="p-4 sm:p-6 border-b border-fog flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0 w-full sm:w-auto">
             {onSearchChange ? (
               <div className="relative flex items-center w-full sm:w-72">
                 <Search
@@ -145,7 +145,9 @@ export function DataTable<T>({
           </div>
 
           {toolbarActions ? (
-            <div className="flex items-center gap-2.5">{toolbarActions}</div>
+            <div className="flex flex-wrap items-center gap-2.5 min-w-0 max-w-full w-full sm:w-auto">
+              {toolbarActions}
+            </div>
           ) : null}
         </div>
       ) : null}

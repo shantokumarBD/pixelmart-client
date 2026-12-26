@@ -101,7 +101,7 @@ export function SellerVerificationCard({
   }
 
   return (
-    <Card className="p-6 flex flex-col gap-5">
+    <Card className="p-4 sm:p-6 flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-fog pb-4">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -171,11 +171,11 @@ export function SellerVerificationCard({
       ) : null}
 
       {status === "REJECTED" && verification?.rejectionReason ? (
-        <div className="rounded-thumb bg-coral/10 border border-coral/30 p-4 flex items-start gap-3">
+        <div className="rounded-thumb bg-error-tint/60 border border-error/30 p-4 flex items-start gap-3">
           <ShieldAlert
             size={18}
             strokeWidth={1.75}
-            className="text-coral shrink-0 mt-0.5"
+            className="text-error shrink-0 mt-0.5"
             aria-hidden="true"
           />
           <div className="flex flex-col gap-1 text-sm">

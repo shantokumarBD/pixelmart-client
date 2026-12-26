@@ -385,7 +385,7 @@ export function SellerProductsView({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-fog">
-          <div className="flex flex-wrap items-center gap-2.5 flex-1">
+          <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0 w-full sm:w-auto">
             <div className="relative flex items-center w-full sm:w-72">
               <Search
                 size={18}
@@ -407,7 +407,7 @@ export function SellerProductsView({
               aria-label="Filter by category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="h-10 pl-3.5 pr-8 rounded-input bg-chalk border border-fog text-xs font-semibold text-midnight focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris"
+              className="w-full sm:w-auto max-w-full h-10 pl-3.5 pr-8 rounded-input bg-chalk border border-fog text-xs font-semibold text-midnight focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris"
             >
               <option value="ALL">All Categories</option>
               {categoryNames.map((cat) => (
