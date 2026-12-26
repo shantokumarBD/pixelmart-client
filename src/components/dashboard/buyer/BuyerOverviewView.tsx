@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -20,7 +20,11 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ROUTES } from "@/constants/domain";
 import { formatDate, formatPaisa } from "@/lib/format";
-import type { MyOrder, RecentDownload } from "@/validations/order";
+import type {
+  BuyerDashboardData,
+  BuyerDashboardOrder,
+} from "@/validations/analytics";
+import type { RecentDownload } from "@/validations/order";
 import {
   BuyerRecentDownloadsCard,
   type BuyerDownloadProgressState,
@@ -29,12 +33,12 @@ import { RecentDownloadsModal } from "./RecentDownloadsModal";
 
 interface BuyerOverviewViewProps {
   buyerName: string;
-  orders: MyOrder[];
+  stats: BuyerDashboardData["stats"];
+  recentOrders: BuyerDashboardOrder[];
   recentDownloads: RecentDownload[];
-  totalReviews?: number;
 }
 
-function summarizeProducts(order: MyOrder): string {
+function summarizeProducts(order: BuyerDashboardOrder): string {
   const first = order.items[0]?.titleSnapshot ?? "Digital product";
   if (order.items.length <= 1) return first;
   return `${first} + ${order.items.length - 1}`;
@@ -42,9 +46,9 @@ function summarizeProducts(order: MyOrder): string {
 
 export function BuyerOverviewView({
   buyerName,
-  orders,
+  stats,
+  recentOrders,
   recentDownloads,
-  totalReviews = 0,
 }: BuyerOverviewViewProps) {
   const { showToast } = useToast();
   const [activeKey, setActiveKey] = useState<string | null>(null);
@@ -54,37 +58,6 @@ export function BuyerOverviewView({
   >({});
 
   const firstName = buyerName.trim().split(/\s+/)[0] || "Buyer";
-
-  const metrics = useMemo(() => {
-    const paidOrders = orders.filter((item) => item.paymentStatus === "PAID");
-    const now = new Date();
-    const thisMonthCount = paidOrders.filter((item) => {
-      const date = new Date(item.paidAt ?? item.createdAt);
-      return (
-        date.getUTCFullYear() === now.getUTCFullYear() &&
-        date.getUTCMonth() === now.getUTCMonth()
-      );
-    }).length;
-
-    const totalSpent = paidOrders.reduce(
-      (sum, order) => sum + order.finalAmount,
-      0
-    );
-
-    const downloadableProducts = paidOrders.reduce(
-      (sum, order) => sum + order.items.length,
-      0
-    );
-
-    return {
-      totalPurchases: paidOrders.length,
-      thisMonthCount,
-      totalSpent,
-      downloadableProducts,
-    };
-  }, [orders]);
-
-  const recentOrders = useMemo(() => orders.slice(0, 5), [orders]);
 
   async function handleDownload(orderId: string, productId: string) {
     const key = `${orderId}:${productId}`;
@@ -151,7 +124,7 @@ export function BuyerOverviewView({
         </Link>
       </div>
 
-      {/* Compact Four StatTiles */}
+      {/* Compact Four StatTiles (MongoDB Aggregation) */}
       <section
         aria-label="Buyer summary metrics"
         className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
@@ -166,10 +139,12 @@ export function BuyerOverviewView({
             </span>
           </div>
           <span className="font-heading text-lg sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
-            {metrics.totalPurchases}
+            {stats.totalPurchases}
           </span>
           <span className="text-[11px] text-volt-deep font-medium">
-            {metrics.thisMonthCount} order{metrics.thisMonthCount === 1 ? "" : "s"} this month
+            {stats.totalPurchases > 0
+              ? "Verified paid orders"
+              : "No purchases yet"}
           </span>
         </Card>
 
@@ -183,7 +158,7 @@ export function BuyerOverviewView({
             </span>
           </div>
           <span className="font-heading text-lg sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
-            {formatPaisa(metrics.totalSpent)}
+            {formatPaisa(stats.totalSpent)}
           </span>
           <span className="text-[11px] text-slate">Paid via Stripe BDT</span>
         </Card>
@@ -198,7 +173,7 @@ export function BuyerOverviewView({
             </span>
           </div>
           <span className="font-heading text-lg sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
-            {metrics.downloadableProducts}
+            {stats.downloadableCount}
           </span>
           <span className="text-[11px] text-iris font-medium">
             Instant signed access
@@ -215,7 +190,7 @@ export function BuyerOverviewView({
             </span>
           </div>
           <span className="font-heading text-lg sm:text-2xl font-bold text-midnight tabular-nums leading-tight">
-            {totalReviews}
+            {stats.totalReviews}
           </span>
           <Link
             href={ROUTES.buyerReviews}
@@ -234,7 +209,8 @@ export function BuyerOverviewView({
               Recent purchases
             </h3>
             <span className="text-xs text-slate">
-              Your latest {recentOrders.length} order{recentOrders.length === 1 ? "" : "s"}
+              Your latest {recentOrders.length} order
+              {recentOrders.length === 1 ? "" : "s"}
             </span>
           </div>
 

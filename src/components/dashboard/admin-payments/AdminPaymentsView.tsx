@@ -30,6 +30,10 @@ function getBuyerEmail(payment: AdminPayment): string {
   return payment.buyerId;
 }
 
+function getTransactionId(payment: AdminPayment): string {
+  return payment.paymentIntentId || payment.stripeSessionId;
+}
+
 export function AdminPaymentsView({ payments }: { payments: AdminPayment[] }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
@@ -71,6 +75,7 @@ export function AdminPaymentsView({ payments }: { payments: AdminPayment[] }) {
       if (!q) return true;
       return (
         payment.stripeSessionId.toLowerCase().includes(q) ||
+        (payment.paymentIntentId?.toLowerCase().includes(q) ?? false) ||
         getOrderCode(payment).toLowerCase().includes(q) ||
         getBuyerEmail(payment).toLowerCase().includes(q)
       );
@@ -79,8 +84,20 @@ export function AdminPaymentsView({ payments }: { payments: AdminPayment[] }) {
 
   const columns: DataTableColumn<AdminPayment>[] = [
     {
+      key: "transaction",
+      header: "Transaction ID",
+      cell: (row) => (
+        <span
+          title={getTransactionId(row)}
+          className="font-mono text-xs text-slate truncate block max-w-[160px]"
+        >
+          {getTransactionId(row)}
+        </span>
+      ),
+    },
+    {
       key: "orderCode",
-      header: "Order",
+      header: "Order ID",
       cell: (row) => (
         <span className="text-sm font-semibold text-midnight tabular-nums whitespace-nowrap">
           #{getOrderCode(row)}
@@ -88,20 +105,20 @@ export function AdminPaymentsView({ payments }: { payments: AdminPayment[] }) {
       ),
     },
     {
-      key: "session",
-      header: "Stripe Session",
+      key: "buyer",
+      header: "Buyer",
       cell: (row) => (
-        <span className="font-mono text-xs text-slate truncate block max-w-[180px]">
-          {row.stripeSessionId}
+        <span className="text-sm text-midnight truncate block max-w-[170px]">
+          {getBuyerEmail(row)}
         </span>
       ),
     },
     {
-      key: "buyer",
-      header: "Buyer",
+      key: "gateway",
+      header: "Gateway",
       cell: (row) => (
-        <span className="text-sm text-midnight truncate block max-w-[180px]">
-          {getBuyerEmail(row)}
+        <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-lilac border border-fog font-label text-label-sm text-midnight">
+          {row.gateway}
         </span>
       ),
     },
@@ -122,10 +139,10 @@ export function AdminPaymentsView({ payments }: { payments: AdminPayment[] }) {
     },
     {
       key: "date",
-      header: "Date",
+      header: "Validation Date",
       cell: (row) => (
         <span className="text-xs text-slate tabular-nums whitespace-nowrap">
-          {formatDate(row.validatedAt ?? row.createdAt)}
+          {row.validatedAt ? formatDate(row.validatedAt) : "—"}
         </span>
       ),
     },
@@ -164,7 +181,7 @@ export function AdminPaymentsView({ payments }: { payments: AdminPayment[] }) {
         getRowId={(row) => row._id}
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
-        searchPlaceholder="Search session ID, order ID, or buyer..."
+        searchPlaceholder="Search transaction ID, order ID, or buyer..."
         filterChips={filterChips}
         activeFilter={statusFilter}
         onFilterChange={(val) => setStatusFilter(val as StatusFilter)}
@@ -175,18 +192,26 @@ export function AdminPaymentsView({ payments }: { payments: AdminPayment[] }) {
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-col gap-0.5 min-w-0">
                 <span className="text-sm font-semibold text-midnight tabular-nums">
-                  #{getOrderCode(row)}
+                  #{getOrderCode(row)} · {row.gateway}
                 </span>
                 <span className="text-xs text-slate truncate">
                   {getBuyerEmail(row)}
+                </span>
+                <span className="font-mono text-[11px] text-slate truncate">
+                  {getTransactionId(row)}
                 </span>
               </div>
               <StatusBadge status={row.status} />
             </div>
             <div className="flex items-center justify-between pt-2 border-t border-fog">
-              <span className="text-sm font-bold text-midnight tabular-nums">
-                {formatPaisa(row.amount)}
-              </span>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm font-bold text-midnight tabular-nums">
+                  {formatPaisa(row.amount)}
+                </span>
+                <span className="text-[11px] text-slate tabular-nums">
+                  {row.validatedAt ? formatDate(row.validatedAt) : "Not validated"}
+                </span>
+              </div>
               <Button
                 type="button"
                 variant="outline"

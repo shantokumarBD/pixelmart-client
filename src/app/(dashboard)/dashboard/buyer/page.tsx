@@ -1,36 +1,44 @@
 import { Suspense } from "react";
+import { fetchBuyerDashboardAction } from "@/actions/analytics";
 import {
   fetchBuyerProductUpdatesAction,
-  fetchMyOrdersAction,
   fetchRecentDownloadsAction,
 } from "@/actions/buyer";
-import { fetchMyReviewsAction } from "@/actions/reviews";
 import { BuyerOverviewView } from "@/components/dashboard/buyer/BuyerOverviewView";
 import { BuyerProductUpdatesCard } from "@/components/dashboard/buyer/BuyerProductUpdatesCard";
 import { requireRole } from "@/lib/auth/session";
 
+const EMPTY_BUYER_STATS = {
+  totalPurchases: 0,
+  totalSpent: 0,
+  downloadableCount: 0,
+  totalReviews: 0,
+};
+
 async function BuyerOverviewLoader() {
   const session = await requireRole("BUYER");
 
-  const [ordersResult, downloadsResult, productUpdates, reviewsResult] =
-    await Promise.all([
-      fetchMyOrdersAction({ page: 1, limit: 50 }),
-      fetchRecentDownloadsAction(6),
-      fetchBuyerProductUpdatesAction(),
-      fetchMyReviewsAction(1, 1),
-    ]);
+  const [dashboardResult, downloadsResult, productUpdates] = await Promise.all([
+    fetchBuyerDashboardAction(),
+    fetchRecentDownloadsAction(6),
+    fetchBuyerProductUpdatesAction(),
+  ]);
 
-  const orders = ordersResult.success ? ordersResult.data : [];
+  const stats = dashboardResult.success
+    ? dashboardResult.data.stats
+    : EMPTY_BUYER_STATS;
+  const recentOrders = dashboardResult.success
+    ? dashboardResult.data.recentOrders
+    : [];
   const recentDownloads = downloadsResult.success ? downloadsResult.data : [];
-  const totalReviews = reviewsResult.success ? reviewsResult.meta.total : 0;
 
   return (
     <div className="flex flex-col gap-6">
       <BuyerOverviewView
         buyerName={session.user.name || "Buyer"}
-        orders={orders}
+        stats={stats}
+        recentOrders={recentOrders}
         recentDownloads={recentDownloads}
-        totalReviews={totalReviews}
       />
       <BuyerProductUpdatesCard updates={productUpdates} />
     </div>

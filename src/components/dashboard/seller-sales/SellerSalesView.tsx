@@ -15,6 +15,10 @@ interface SellerSalesViewProps {
   sales: SellerSaleItem[];
 }
 
+function getNetGrossAmount(item: SellerSaleItem): number {
+  return item.commissionAmount + item.sellerNetAmount;
+}
+
 export function SellerSalesView({ sales }: SellerSalesViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedProduct, setSelectedProduct] = useState("ALL");
@@ -51,7 +55,7 @@ export function SellerSalesView({ sales }: SellerSalesViewProps) {
     let net = 0;
 
     for (const item of filteredSales) {
-      gross += item.unitPrice;
+      gross += getNetGrossAmount(item);
       commission += item.commissionAmount;
       net += item.sellerNetAmount;
     }
@@ -115,11 +119,21 @@ export function SellerSalesView({ sales }: SellerSalesViewProps) {
       key: "gross",
       header: "Gross Sale",
       align: "right",
-      cell: (row) => (
-        <span className="text-sm text-midnight tabular-nums whitespace-nowrap">
-          {formatPaisa(row.unitPrice)}
-        </span>
-      ),
+      cell: (row) => {
+        const netGross = getNetGrossAmount(row);
+        return (
+          <div className="flex flex-col items-end tabular-nums whitespace-nowrap">
+            <span className="text-sm text-midnight">
+              {formatPaisa(netGross)}
+            </span>
+            {netGross < row.unitPrice ? (
+              <span className="text-[10px] text-slate line-through">
+                {formatPaisa(row.unitPrice)}
+              </span>
+            ) : null}
+          </div>
+        );
+      },
     },
     {
       key: "commission",
@@ -237,44 +251,47 @@ export function SellerSalesView({ sales }: SellerSalesViewProps) {
             ))}
           </select>
         }
-        renderMobileCard={(row) => (
-          <article className="bg-chalk/40 border border-fog rounded-thumb p-4 flex flex-col gap-2.5">
-            <div className="flex items-start justify-between gap-2">
-              <span className="text-sm font-semibold text-midnight tabular-nums">
-                #{row.orderCode}
-              </span>
-              <span className="text-xs text-slate tabular-nums">
-                {row.paidAt ? formatDate(row.paidAt) : "—"}
-              </span>
-            </div>
-            <div className="flex items-center gap-3 min-w-0">
-              <Image
-                src={row.thumbnailSnapshot}
-                alt={row.titleSnapshot}
-                width={40}
-                height={40}
-                className="w-10 h-10 rounded-thumb object-cover border border-fog bg-chalk shrink-0"
-              />
-              <div className="flex flex-col min-w-0">
-                <span className="text-sm font-semibold text-midnight truncate">
-                  {row.titleSnapshot}
+        renderMobileCard={(row) => {
+          const netGross = getNetGrossAmount(row);
+          return (
+            <article className="bg-chalk/40 border border-fog rounded-thumb p-4 flex flex-col gap-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-sm font-semibold text-midnight tabular-nums">
+                  #{row.orderCode}
                 </span>
-                <span className="text-xs text-slate truncate">
-                  {row.buyerEmail} · Qty {row.quantity}
+                <span className="text-xs text-slate tabular-nums">
+                  {row.paidAt ? formatDate(row.paidAt) : "—"}
                 </span>
               </div>
-            </div>
-            <div className="flex items-center justify-between pt-2 border-t border-fog text-xs tabular-nums">
-              <span className="text-slate">
-                Gross {formatPaisa(row.unitPrice)} · Fee{" "}
-                {formatPaisa(row.commissionAmount)}
-              </span>
-              <span className="text-sm font-bold text-midnight">
-                +{formatPaisa(row.sellerNetAmount)}
-              </span>
-            </div>
-          </article>
-        )}
+              <div className="flex items-center gap-3 min-w-0">
+                <Image
+                  src={row.thumbnailSnapshot}
+                  alt={row.titleSnapshot}
+                  width={40}
+                  height={40}
+                  className="w-10 h-10 rounded-thumb object-cover border border-fog bg-chalk shrink-0"
+                />
+                <div className="flex flex-col min-w-0">
+                  <span className="text-sm font-semibold text-midnight truncate">
+                    {row.titleSnapshot}
+                  </span>
+                  <span className="text-xs text-slate truncate">
+                    {row.buyerEmail} · Qty {row.quantity}
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center justify-between pt-2 border-t border-fog text-xs tabular-nums">
+                <span className="text-slate">
+                  Gross {formatPaisa(netGross)} · Fee{" "}
+                  {formatPaisa(row.commissionAmount)}
+                </span>
+                <span className="text-sm font-bold text-midnight">
+                  +{formatPaisa(row.sellerNetAmount)}
+                </span>
+              </div>
+            </article>
+          );
+        }}
       />
     </div>
   );

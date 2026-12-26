@@ -12,6 +12,38 @@ export const paginationMetaSchema = z.object({
   totalPages: z.number().int().min(1),
 });
 
+export const buyerDashboardOrderItemSchema = z.object({
+  productId: z.string().min(1),
+  titleSnapshot: z.string().min(1),
+  thumbnailSnapshot: z.string().url(),
+  fileTypeSnapshot: z.enum(DIGITAL_FILE_TYPES),
+  unitPrice: z.number().int().nonnegative(),
+});
+
+export const buyerDashboardRecentOrderSchema = z.object({
+  _id: z.string().min(1),
+  orderCode: z.string().min(1),
+  subtotal: z.number().int().nonnegative(),
+  discountAmount: z.number().int().nonnegative(),
+  finalAmount: z.number().int().nonnegative(),
+  currency: z.string().min(1),
+  paymentStatus: z.enum(PAYMENT_STATUSES),
+  orderStatus: z.enum(ORDER_STATUSES),
+  paidAt: z.string().nullable(),
+  createdAt: z.string().min(1),
+  items: z.array(buyerDashboardOrderItemSchema),
+});
+
+export const buyerDashboardSchema = z.object({
+  stats: z.object({
+    totalPurchases: z.number().int().nonnegative(),
+    totalSpent: z.number().int().nonnegative(),
+    downloadableCount: z.number().int().nonnegative(),
+    totalReviews: z.number().int().nonnegative(),
+  }),
+  recentOrders: z.array(buyerDashboardRecentOrderSchema),
+});
+
 export const sellerMonthlyPointSchema = z.object({
   month: z.string().min(1),
   sales: z.number().int().nonnegative(),
@@ -221,6 +253,10 @@ export const adminPaymentSchema = z.object({
 
 export type AdminPayment = z.infer<typeof adminPaymentSchema>;
 export type PaginationMeta = z.infer<typeof paginationMetaSchema>;
+export type BuyerDashboardOrder = z.infer<
+  typeof buyerDashboardRecentOrderSchema
+>;
+export type BuyerDashboardData = z.infer<typeof buyerDashboardSchema>;
 export type SellerDashboardData = z.infer<typeof sellerDashboardSchema>;
 export type AdminDashboardData = z.infer<typeof adminDashboardSchema>;
 export type SellerSaleItem = z.infer<typeof sellerSaleItemSchema>;

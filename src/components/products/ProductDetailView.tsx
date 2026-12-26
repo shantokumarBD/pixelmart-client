@@ -13,6 +13,7 @@ type DetailTab = "description" | "details" | "reviews";
 
 export function ProductDetailView({ product }: { product: ProductDetail }) {
   const [activeTab, setActiveTab] = useState<DetailTab>("description");
+  const lastUpdatedValue = product.lastUpdatedAt ?? product.updatedAt;
 
   return (
     <main className="w-full px-4 sm:px-6 pt-5 pb-16">
@@ -172,6 +173,17 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
                       <span>Instant access from Buyer Dashboard</span>
                     </li>
                   </ul>
+
+                  {product.updateNote ? (
+                    <div className="mt-2 pt-3 border-t border-fog flex flex-col gap-1">
+                      <span className="font-label text-label-sm text-midnight">
+                        Release v{product.version ?? "1.0.0"} update note
+                      </span>
+                      <p className="font-body text-body-sm text-slate break-words">
+                        {product.updateNote}
+                      </p>
+                    </div>
+                  ) : null}
                 </div>
               </div>
             </div>
@@ -197,6 +209,14 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
               </div>
               <div className="flex flex-col gap-1">
                 <span className="font-caption text-caption text-slate">
+                  Version
+                </span>
+                <span className="font-label text-label-md text-midnight tabular-nums">
+                  v{product.version ?? "1.0.0"}
+                </span>
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="font-caption text-caption text-slate">
                   Total sales
                 </span>
                 <span className="font-label text-label-md text-midnight tabular-nums">
@@ -216,7 +236,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
                   Last updated
                 </span>
                 <span className="font-label text-label-md text-midnight tabular-nums">
-                  {formatDate(product.updatedAt)}
+                  {formatDate(lastUpdatedValue)}
                 </span>
               </div>
             </div>

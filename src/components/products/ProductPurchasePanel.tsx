@@ -200,9 +200,16 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
       {/* Main Purchase Snow Card */}
       <div className="bg-snow border border-fog rounded-card p-4 sm:p-6 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex flex-col gap-5">
         <div className="flex flex-col gap-2.5">
-          <span className="self-start inline-flex items-center h-7 px-3 rounded-full bg-lilac border border-fog font-label text-label-sm text-midnight">
-            {product.categoryName}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center h-7 px-3 rounded-full bg-lilac border border-fog font-label text-label-sm text-midnight">
+              {product.categoryName}
+            </span>
+            {product.version ? (
+              <span className="inline-flex items-center h-7 px-2.5 rounded-full bg-chalk border border-fog font-label text-label-sm text-slate tabular-nums">
+                v{product.version}
+              </span>
+            ) : null}
+          </div>
           <h1 className="font-h2 text-2xl sm:text-h2 text-midnight">
             {product.title}
           </h1>
@@ -413,7 +420,7 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
               Updated
             </span>
             <span className="font-label text-xs sm:text-label-md text-midnight tabular-nums truncate">
-              {formatDate(product.updatedAt)}
+              {formatDate(product.lastUpdatedAt ?? product.updatedAt)}
             </span>
           </div>
         </div>

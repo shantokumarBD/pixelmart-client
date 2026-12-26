@@ -32,18 +32,21 @@ async function HomeContentLoader() {
   const [
     categories,
     catalogResult,
+    featuredResult,
     trendingResult,
     creators,
     homeReviews,
   ] = await Promise.all([
     fetchActiveCategories(),
     fetchPublicProducts({ sort: "recent", limit: 24 }),
+    fetchPublicProducts({ sort: "recent", limit: 6 }),
     fetchPublicProducts({ sort: "popular", limit: 5 }),
     fetchPublicCreatorsAction(6),
     fetchHomeReviewsAction(6),
   ]);
 
   const recentProducts = catalogResult.products;
+  const featuredProducts = featuredResult.products;
   const totalProducts = catalogResult.meta.total || recentProducts.length;
   const trendingProducts = trendingResult.products;
 
@@ -89,7 +92,7 @@ async function HomeContentLoader() {
       <CreatorDealsSection products={recentProducts} />
 
       {/* H5: Featured Products with Staggered Tilt Cards */}
-      <FeaturedProductsSection products={recentProducts} />
+      <FeaturedProductsSection products={featuredProducts} />
 
       {/* H6: Trending Ranked List with Cursor Floating Preview */}
       <TrendingProductsSection products={trendingProducts} />

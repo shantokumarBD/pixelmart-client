@@ -12,6 +12,7 @@ import {
   adminDashboardSchema,
   adminOrderSchema,
   adminPaymentSchema,
+  buyerDashboardSchema,
   paginationMetaSchema,
   publicCreatorSchema,
   publicSellerProfileResponseSchema,
@@ -20,6 +21,7 @@ import {
   type AdminDashboardData,
   type AdminOrder,
   type AdminPayment,
+  type BuyerDashboardData,
   type PaginationMeta,
   type PublicCreator,
   type PublicSellerProfileData,
@@ -41,6 +43,34 @@ type Result<T> =
 type PagedResult<T> =
   | { success: true; data: T[]; meta: PaginationMeta }
   | { success: false; message: string };
+
+export async function fetchBuyerDashboardAction(): Promise<
+  Result<BuyerDashboardData>
+> {
+  await requireRole("BUYER");
+
+  try {
+    const response = await authFetch("/api/dashboards/buyer");
+    const json = (await response.json()) as ApiEnvelope;
+
+    if (!response.ok || !json.success) {
+      return {
+        success: false,
+        message: json.message ?? "Could not load buyer analytics",
+      };
+    }
+
+    const parsed = buyerDashboardSchema.safeParse(json.data);
+    if (!parsed.success) {
+      return { success: false, message: "Invalid buyer dashboard data" };
+    }
+
+    return { success: true, data: parsed.data };
+  } catch (error: unknown) {
+    rethrowIfRedirect(error);
+    return { success: false, message: "Could not reach server" };
+  }
+}
 
 export async function fetchSellerDashboardAction(): Promise<
   Result<SellerDashboardData>
