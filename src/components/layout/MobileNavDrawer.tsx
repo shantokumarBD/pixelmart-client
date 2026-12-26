@@ -28,8 +28,8 @@ interface MobileNavDrawerProps {
 
 const NAV_LINKS = [
   { label: "Home", href: ROUTES.home },
-  { label: "Explore Products", href: "/explore-products" },
-  { label: "Become a Seller", href: "/become-seller" },
+  { label: "Explore Products", href: ROUTES.explore },
+  { label: "Become a Seller", href: ROUTES.becomeSeller },
 ] as const;
 
 export function MobileNavDrawer({
@@ -49,10 +49,10 @@ export function MobileNavDrawer({
       role="dialog"
       aria-modal="true"
       aria-label="Mobile navigation menu"
-      className="fixed inset-0 z-[60] pointer-events-auto bg-midnight text-snow p-5 pb-7 flex flex-col justify-between md:hidden overflow-y-auto"
+      className="fixed inset-0 z-[60] pointer-events-auto bg-midnight text-snow p-5 sm:p-8 pb-7 flex flex-col justify-between lg:hidden overflow-y-auto"
     >
       {/* Top logo & close button */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between w-full max-w-lg mx-auto">
         <Link
           href={ROUTES.home}
           onClick={onClose}
@@ -87,14 +87,17 @@ export function MobileNavDrawer({
           type="button"
           aria-label="Close menu"
           onClick={onClose}
-          className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-slate text-snow hover:bg-slate/40 transition-colors duration-micro"
+          className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-slate text-snow hover:bg-slate/40 transition-colors duration-micro cursor-pointer"
         >
           <X size={20} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
 
       {/* Primary links */}
-      <nav aria-label="Mobile links" className="flex flex-col gap-2 my-6">
+      <nav
+        aria-label="Mobile links"
+        className="flex flex-col gap-2 my-6 w-full max-w-lg mx-auto"
+      >
         {NAV_LINKS.map((item) => {
           const isActive = pathname === item.href;
 
@@ -124,7 +127,7 @@ export function MobileNavDrawer({
 
       {/* Bottom auth or user actions */}
       {user ? (
-        <div className="flex flex-col gap-2 pt-4 border-t border-slate">
+        <div className="flex flex-col gap-2 pt-4 border-t border-slate w-full max-w-lg mx-auto">
           <div className="px-2 pb-2">
             <p className="font-label text-label-md text-snow truncate">
               {user.name || "PixelMart User"}
@@ -137,7 +140,7 @@ export function MobileNavDrawer({
           <Link
             href={dashboardHref}
             onClick={onClose}
-            className="flex items-center gap-2.5 h-11 px-4 rounded-full bg-snow/10 text-snow font-label text-label-md"
+            className="flex items-center gap-2.5 h-11 px-4 rounded-full bg-snow/10 text-snow font-label text-label-md hover:bg-snow/15 transition-colors duration-micro"
           >
             <LayoutDashboard size={18} strokeWidth={1.75} aria-hidden="true" />
             <span>Dashboard</span>
@@ -146,7 +149,7 @@ export function MobileNavDrawer({
           <Link
             href={ROUTES.profile}
             onClick={onClose}
-            className="flex items-center gap-2.5 h-11 px-4 rounded-full bg-snow/10 text-snow font-label text-label-md"
+            className="flex items-center gap-2.5 h-11 px-4 rounded-full bg-snow/10 text-snow font-label text-label-md hover:bg-snow/15 transition-colors duration-micro"
           >
             <User size={18} strokeWidth={1.75} aria-hidden="true" />
             <span>Profile</span>
@@ -158,14 +161,14 @@ export function MobileNavDrawer({
               onClose();
               onLogout();
             }}
-            className="flex items-center gap-2.5 h-11 px-4 rounded-full border border-error/50 text-rose font-label text-label-md mt-1"
+            className="flex items-center gap-2.5 h-11 px-4 rounded-full border border-error/50 text-rose font-label text-label-md mt-1 hover:bg-error/10 transition-colors duration-micro cursor-pointer"
           >
             <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
             <span>Logout</span>
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate">
+        <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate w-full max-w-lg mx-auto">
           <Link
             href={ROUTES.login}
             onClick={onClose}

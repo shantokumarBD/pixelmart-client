@@ -55,7 +55,7 @@ function FormattedReplyText({
     .filter((line) => line.length > 0);
 
   if (lines.length <= 1) {
-    return <p className="whitespace-pre-line">{text}</p>;
+    return <p className="whitespace-pre-line break-words">{text}</p>;
   }
 
   return (
@@ -75,12 +75,16 @@ function FormattedReplyText({
                     : "mt-1.5 size-1.5 shrink-0 rounded-full bg-iris"
                 }
               />
-              <span>{bulletMatch[1]}</span>
+              <span className="break-words">{bulletMatch[1]}</span>
             </div>
           );
         }
 
-        return <p key={`${index}-${line.slice(0, 12)}`}>{line}</p>;
+        return (
+          <p key={`${index}-${line.slice(0, 12)}`} className="break-words">
+            {line}
+          </p>
+        );
       })}
     </div>
   );
@@ -104,8 +108,8 @@ export function AiChatMessageList({
 
   if (messages.length === 0 && !isSending) {
     return (
-      <div className="flex flex-1 flex-col justify-center space-y-3 p-4 text-center">
-        <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-volt text-midnight">
+      <div className="flex flex-1 flex-col justify-center space-y-3 overflow-y-auto p-4 text-center">
+        <div className="mx-auto flex size-10 shrink-0 items-center justify-center rounded-full bg-volt text-midnight">
           <Sparkles className="size-5" />
         </div>
         <div>
@@ -118,13 +122,13 @@ export function AiChatMessageList({
           </p>
         </div>
 
-        <div className="space-y-1.5 pt-2 text-left">
+        <div className="space-y-2 pt-2 text-left">
           {STARTER_PROMPTS.map((prompt) => (
             <button
               key={prompt}
               type="button"
               onClick={() => onSelectPrompt(prompt)}
-              className="w-full rounded-xl border border-fog bg-snow px-3 py-2 text-left text-xs font-medium text-midnight transition-colors hover:border-midnight hover:bg-chalk"
+              className="w-full min-h-10 rounded-xl border border-fog bg-snow px-3.5 py-2.5 text-left text-xs font-medium text-midnight transition-colors hover:border-midnight hover:bg-chalk cursor-pointer"
             >
               {prompt}
             </button>
@@ -177,23 +181,23 @@ export function AiChatMessageList({
                     Ready to review your order on Checkout? Payment runs safely
                     on Stripe.
                   </p>
-                  <div className="mt-2 flex items-center gap-2">
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
                     <Button
                       type="button"
                       size="sm"
-                      className="h-7 px-3 text-[11px]"
+                      className="h-9 sm:h-7 px-3.5 text-xs sm:text-[11px]"
                       onClick={() =>
                         onConfirmCheckout(msg.id, msg.pendingCheckout!)
                       }
                     >
                       <CheckCircle2 className="size-3.5" />
-                      Confirm & Checkout
+                      Confirm &amp; Checkout
                     </Button>
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-7 px-2.5 text-[11px]"
+                      className="h-9 sm:h-7 px-3 text-xs sm:text-[11px]"
                       onClick={() => onCancelCheckout(msg.id)}
                     >
                       Not now

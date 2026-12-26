@@ -117,11 +117,11 @@ export function Navbar() {
           prefersReducedMotion ? { y: 0 } : { y: isHidden ? -96 : 0 }
         }
         transition={{ duration: DURATION.standard, ease: EASE_PIXEL }}
-        className="sticky top-0 z-40 pt-4 px-4 sm:px-6 pointer-events-none"
+        className="sticky top-0 z-40 pt-3 sm:pt-4 px-3 sm:px-6 pointer-events-none"
       >
         <nav
           aria-label="Main navigation"
-          className={`pointer-events-auto max-w-[1120px] mx-auto bg-snow border border-fog rounded-full px-4 sm:px-5 flex items-center justify-between transition-all duration-micro ${
+          className={`pointer-events-auto max-w-[1120px] mx-auto bg-snow border border-fog rounded-full px-3.5 sm:px-5 flex items-center justify-between gap-2 transition-all duration-micro ${
             isScrolled
               ? "h-14 shadow-[0_12px_32px_-12px_rgba(11,18,32,0.14)]"
               : "h-16 shadow-[0_1px_2px_rgba(11,18,32,0.06)]"
@@ -130,7 +130,7 @@ export function Navbar() {
           {/* Left: Logo */}
           <Link
             href={ROUTES.home}
-            className="inline-flex items-center gap-2.5 rounded-full pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iris"
+            className="inline-flex items-center gap-2.5 rounded-full pr-2 shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iris"
           >
             <svg
               width="24"
@@ -157,8 +157,8 @@ export function Navbar() {
             </span>
           </Link>
 
-          {/* Center: Desktop links with shared layoutId active pill */}
-          <div className="hidden md:flex items-center gap-1.5">
+          {/* Center: Desktop links (1024px+ so 768px tablet uses clean drawer) */}
+          <div className="hidden lg:flex items-center gap-1.5">
             {NAV_LINKS.map((item) => {
               const isActive = pathname === item.href;
 
@@ -167,7 +167,7 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative inline-flex items-center h-9 px-4 rounded-full font-label text-label-md transition-colors duration-micro ${
+                  className={`relative inline-flex items-center h-9 px-4 rounded-full font-label text-label-md whitespace-nowrap shrink-0 transition-colors duration-micro ${
                     isActive
                       ? "text-on-volt"
                       : "text-midnight hover:bg-fog"
@@ -187,8 +187,8 @@ export function Navbar() {
             })}
           </div>
 
-          {/* Right: Auth / Role / Cart / Mobile Menu */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Right: Auth / Role / Cart / Mobile & Tablet Menu */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
               type="button"
               data-cart-badge="true"
@@ -216,20 +216,20 @@ export function Navbar() {
 
             {isPending ? (
               <span
-                className="hidden md:inline-block h-9 w-24 rounded-full bg-chalk animate-pulse"
+                className="hidden lg:inline-block h-9 w-24 rounded-full bg-chalk animate-pulse"
                 aria-hidden="true"
               />
             ) : user ? (
               <>
                 {user.role === "SELLER" ? (
-                  <span className="hidden md:inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-volt text-on-volt font-label text-label-sm">
+                  <span className="hidden lg:inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-volt text-on-volt font-label text-label-sm shrink-0 whitespace-nowrap">
                     <Store size={14} strokeWidth={1.75} aria-hidden="true" />
                     Seller
                   </span>
                 ) : null}
 
                 {user.role === "ADMIN" ? (
-                  <span className="hidden md:inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-midnight text-snow font-label text-label-sm">
+                  <span className="hidden lg:inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-midnight text-snow font-label text-label-sm shrink-0 whitespace-nowrap">
                     <ShieldCheck
                       size={14}
                       strokeWidth={1.75}
@@ -240,7 +240,7 @@ export function Navbar() {
                 ) : null}
 
                 {/* Desktop Avatar + Dropdown */}
-                <div ref={dropdownRef} className="relative hidden md:block">
+                <div ref={dropdownRef} className="relative hidden lg:block">
                   <button
                     type="button"
                     aria-expanded={menuOpen}
@@ -273,7 +273,7 @@ export function Navbar() {
                   {menuOpen ? (
                     <div
                       role="menu"
-                      className="absolute right-0 top-13 w-64 bg-snow border border-fog rounded-card p-2 shadow-[0_12px_32px_-12px_rgba(11,18,32,0.14)] z-30"
+                      className="absolute right-0 top-13 w-64 max-w-[calc(100vw-2rem)] bg-snow border border-fog rounded-card p-2 shadow-[0_12px_32px_-12px_rgba(11,18,32,0.14)] z-30"
                     >
                       <div className="px-3.5 py-2.5 border-b border-fog mb-1.5">
                         <p className="font-label text-label-md text-midnight truncate">
@@ -335,28 +335,28 @@ export function Navbar() {
                 </div>
               </>
             ) : (
-              <div className="hidden md:flex items-center gap-2">
+              <div className="hidden lg:flex items-center gap-2">
                 <Link
                   href={ROUTES.login}
-                  className="inline-flex items-center justify-center h-9 px-4 rounded-full text-midnight hover:bg-fog font-label text-label-md transition-colors duration-micro"
+                  className="inline-flex items-center justify-center h-9 px-4 rounded-full text-midnight hover:bg-fog font-label text-label-md whitespace-nowrap transition-colors duration-micro"
                 >
                   Login
                 </Link>
                 <Link
                   href={ROUTES.register}
-                  className="inline-flex items-center justify-center h-9 px-5 rounded-full bg-volt text-on-volt font-label text-label-md hover:-translate-y-0.5 transition-transform duration-micro"
+                  className="inline-flex items-center justify-center h-9 px-5 rounded-full bg-volt text-on-volt font-label text-label-md whitespace-nowrap hover:-translate-y-0.5 transition-transform duration-micro"
                 >
                   Register
                 </Link>
               </div>
             )}
 
-            {/* Mobile Menu Button */}
+            {/* Mobile & Tablet Menu Button */}
             <button
               type="button"
               aria-label="Open menu"
               onClick={() => setMobileOpen(true)}
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-chalk border border-fog text-midnight hover:bg-fog transition-colors duration-micro cursor-pointer"
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-chalk border border-fog text-midnight hover:bg-fog transition-colors duration-micro cursor-pointer"
             >
               <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
             </button>

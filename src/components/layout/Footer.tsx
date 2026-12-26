@@ -9,10 +9,10 @@ import { ROUTES } from "@/constants/domain";
 
 const QUICK_LINKS = [
   { label: "Home", href: ROUTES.home },
-  { label: "Explore Products", href: "/explore-products" },
-  { label: "Become a Seller", href: "/become-seller" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
+  { label: "Explore Products", href: ROUTES.explore },
+  { label: "Become a Seller", href: ROUTES.becomeSeller },
+  { label: "About", href: ROUTES.about },
+  { label: "Contact", href: ROUTES.contact },
 ] as const;
 
 const CATEGORY_LINKS = [
@@ -40,12 +40,12 @@ export function Footer() {
   return (
     <footer
       ref={footerRef}
-      className="relative bg-midnight text-snow pt-14 px-6 sm:px-12 rounded-t-[32px] overflow-hidden mt-auto"
+      className="relative bg-midnight text-snow pt-12 sm:pt-14 px-5 sm:px-8 lg:px-12 rounded-t-[28px] sm:rounded-t-[32px] overflow-hidden mt-auto"
     >
       <div className="max-w-[1120px] mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-slate">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 sm:pb-12 border-b border-slate">
           {/* Column 1: Brand + Social */}
-          <div className="md:col-span-4 flex flex-col gap-5">
+          <div className="sm:col-span-1 lg:col-span-4 flex flex-col gap-5">
             <Link
               href={ROUTES.home}
               className="inline-flex items-center gap-3 self-start"
@@ -119,7 +119,7 @@ export function Footer() {
           </div>
 
           {/* Column 2: Quick Links */}
-          <div className="md:col-span-2 flex flex-col gap-3.5">
+          <div className="sm:col-span-1 lg:col-span-2 flex flex-col gap-3.5">
             <h3 className="font-eyebrow text-eyebrow uppercase text-volt">
               Quick Links
             </h3>
@@ -128,7 +128,7 @@ export function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="font-body text-body-sm text-fog hover:text-volt transition-colors duration-micro"
+                    className="font-body text-body-sm text-fog hover:text-volt transition-colors duration-micro inline-block py-0.5"
                   >
                     {item.label}
                   </Link>
@@ -138,7 +138,7 @@ export function Footer() {
           </div>
 
           {/* Column 3: Categories */}
-          <div className="md:col-span-3 flex flex-col gap-3.5">
+          <div className="sm:col-span-1 lg:col-span-3 flex flex-col gap-3.5">
             <h3 className="font-eyebrow text-eyebrow uppercase text-volt">
               Categories
             </h3>
@@ -146,8 +146,8 @@ export function Footer() {
               {CATEGORY_LINKS.map((cat) => (
                 <li key={cat.slug}>
                   <Link
-                    href={`/explore-products?category=${cat.slug}`}
-                    className="font-body text-body-sm text-fog hover:text-volt transition-colors duration-micro"
+                    href={`${ROUTES.explore}?category=${cat.slug}`}
+                    className="font-body text-body-sm text-fog hover:text-volt transition-colors duration-micro inline-block py-0.5"
                   >
                     {cat.label}
                   </Link>
@@ -157,41 +157,41 @@ export function Footer() {
           </div>
 
           {/* Column 4: Contact */}
-          <div className="md:col-span-3 flex flex-col gap-3.5">
+          <div className="sm:col-span-1 lg:col-span-3 flex flex-col gap-3.5 min-w-0">
             <h3 className="font-eyebrow text-eyebrow uppercase text-volt">
               Contact
             </h3>
-            <ul className="flex flex-col gap-3">
-              <li className="flex items-start gap-2.5">
+            <ul className="flex flex-col gap-3 min-w-0">
+              <li className="flex items-start gap-2.5 min-w-0">
                 <Mail
                   size={18}
                   strokeWidth={1.75}
                   className="text-volt mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
-                <span className="font-body text-body-sm text-fog">
+                <span className="font-body text-body-sm text-fog min-w-0 break-all">
                   hello@pixelmart.io
                 </span>
               </li>
-              <li className="flex items-start gap-2.5">
+              <li className="flex items-start gap-2.5 min-w-0">
                 <Phone
                   size={18}
                   strokeWidth={1.75}
                   className="text-volt mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
-                <span className="font-body text-body-sm text-fog tabular-nums">
+                <span className="font-body text-body-sm text-fog tabular-nums min-w-0">
                   +880 1711-000420
                 </span>
               </li>
-              <li className="flex items-start gap-2.5">
+              <li className="flex items-start gap-2.5 min-w-0">
                 <MapPin
                   size={18}
                   strokeWidth={1.75}
                   className="text-volt mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
-                <span className="font-body text-body-sm text-fog">
+                <span className="font-body text-body-sm text-fog min-w-0">
                   House 24, Road 11, Banani, Dhaka 1213
                 </span>
               </li>
@@ -204,15 +204,15 @@ export function Footer() {
           <p className="font-caption text-caption text-fog">
             © 2026 PixelMart. All rights reserved.
           </p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-6">
             <Link
-              href="/privacy"
+              href={ROUTES.privacy}
               className="font-caption text-caption text-fog hover:text-volt transition-colors duration-micro"
             >
               Privacy Policy
             </Link>
             <Link
-              href="/terms"
+              href={ROUTES.terms}
               className="font-caption text-caption text-fog hover:text-volt transition-colors duration-micro"
             >
               Terms &amp; Conditions
@@ -222,7 +222,7 @@ export function Footer() {
 
         {/* Subtle large cropped wordmark rising on scroll */}
         <div
-          className="select-none pointer-events-none leading-none text-center overflow-hidden -mb-6 sm:-mb-10 pt-2"
+          className="select-none pointer-events-none leading-none text-center overflow-hidden -mb-4 sm:-mb-8 lg:-mb-10 pt-2"
           aria-hidden="true"
         >
           <motion.span
@@ -231,7 +231,7 @@ export function Footer() {
                 ? { opacity: 0.06 }
                 : { y: wordmarkY, opacity: wordmarkOpacity }
             }
-            className="font-display font-bold tracking-tight text-snow block text-[96px] sm:text-[180px] leading-[0.85]"
+            className="font-display font-bold tracking-tight text-snow block text-[clamp(3.25rem,15vw,11.25rem)] leading-[0.85]"
           >
             PixelMart
           </motion.span>

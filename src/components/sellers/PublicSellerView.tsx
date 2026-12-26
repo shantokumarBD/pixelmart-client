@@ -21,7 +21,7 @@ export function PublicSellerView({ data }: { data: PublicSellerProfileData }) {
 
   return (
     <main className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 pt-6 pb-20 flex flex-col gap-8">
-      {/* Hero Banner + Overlapping Volt Avatar (P04) */}
+      {/* Hero Banner + Overlapping Volt Avatar */}
       <section aria-label="Seller profile header" className="flex flex-col">
         <div className="relative w-full h-44 sm:h-60 rounded-card bg-midnight overflow-hidden border border-fog">
           <div
@@ -35,8 +35,8 @@ export function PublicSellerView({ data }: { data: PublicSellerProfileData }) {
           />
         </div>
 
-        <div className="px-4 sm:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="flex flex-col sm:flex-row sm:items-start gap-5">
+        <div className="px-3 sm:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-5">
             <div className="relative -mt-12 sm:-mt-14 shrink-0 z-10">
               <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-volt shadow-md">
                 {seller.image ? (
@@ -60,7 +60,7 @@ export function PublicSellerView({ data }: { data: PublicSellerProfileData }) {
               </div>
             </div>
 
-            <div className="pt-1 sm:pt-4 flex flex-col gap-2 max-w-xl">
+            <div className="pt-1 sm:pt-4 flex flex-col gap-2 max-w-xl min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="font-heading text-h2 sm:text-h1 text-midnight">
                   {seller.storeName}
@@ -75,7 +75,7 @@ export function PublicSellerView({ data }: { data: PublicSellerProfileData }) {
               </div>
 
               {seller.storeDescription || seller.bio ? (
-                <p className="text-sm text-slate leading-relaxed">
+                <p className="text-sm text-slate leading-relaxed break-words">
                   {seller.storeDescription || seller.bio}
                 </p>
               ) : null}
@@ -105,27 +105,37 @@ export function PublicSellerView({ data }: { data: PublicSellerProfileData }) {
           </div>
 
           {/* Summary Stat Chips */}
-          <div className="grid grid-cols-3 gap-3 shrink-0">
-            <Card className="px-4 py-3 gap-0.5 text-center">
-              <span className="font-heading text-lg font-bold text-midnight tabular-nums flex items-center justify-center gap-1">
-                <Package size={15} strokeWidth={1.75} aria-hidden="true" />
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full md:w-auto shrink-0">
+            <Card className="px-2 sm:px-4 py-2.5 sm:py-3 gap-0.5 text-center">
+              <span className="font-heading text-base sm:text-lg font-bold text-midnight tabular-nums flex items-center justify-center gap-1">
+                <Package
+                  size={14}
+                  strokeWidth={1.75}
+                  className="shrink-0"
+                  aria-hidden="true"
+                />
                 {seller.approvedProductsCount}
               </span>
               <span className="text-[11px] text-slate">Products</span>
             </Card>
-            <Card className="px-4 py-3 gap-0.5 text-center">
-              <span className="font-heading text-lg font-bold text-midnight tabular-nums flex items-center justify-center gap-1">
-                <ShoppingBag size={15} strokeWidth={1.75} aria-hidden="true" />
+            <Card className="px-2 sm:px-4 py-2.5 sm:py-3 gap-0.5 text-center">
+              <span className="font-heading text-base sm:text-lg font-bold text-midnight tabular-nums flex items-center justify-center gap-1">
+                <ShoppingBag
+                  size={14}
+                  strokeWidth={1.75}
+                  className="shrink-0"
+                  aria-hidden="true"
+                />
                 {seller.totalSales}
               </span>
               <span className="text-[11px] text-slate">Sales</span>
             </Card>
-            <Card className="px-4 py-3 gap-0.5 text-center">
-              <span className="font-heading text-lg font-bold text-midnight tabular-nums flex items-center justify-center gap-1">
+            <Card className="px-2 sm:px-4 py-2.5 sm:py-3 gap-0.5 text-center">
+              <span className="font-heading text-base sm:text-lg font-bold text-midnight tabular-nums flex items-center justify-center gap-1">
                 <Star
-                  size={15}
+                  size={14}
                   strokeWidth={1.75}
-                  className="text-amber fill-amber"
+                  className="text-amber fill-amber shrink-0"
                   aria-hidden="true"
                 />
                 {seller.averageRating > 0
@@ -140,7 +150,7 @@ export function PublicSellerView({ data }: { data: PublicSellerProfileData }) {
 
       {/* Approved Catalog Grid */}
       <section aria-label="Creator products" className="flex flex-col gap-5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-heading text-h3 text-midnight">
             Published Digital Assets ({products.length})
           </h2>

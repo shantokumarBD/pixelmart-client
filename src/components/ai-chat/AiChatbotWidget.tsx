@@ -472,17 +472,17 @@ export function AiChatbotWidget() {
       />
 
       {isOpen ? (
-        <Card className="fixed bottom-20 right-4 z-40 flex h-[min(560px,calc(100vh-7rem))] w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden border-fog bg-snow py-0 shadow-2xl sm:right-5 sm:w-[400px]">
-          <div className="flex items-center justify-between gap-2 border-b border-fog bg-midnight px-4 py-3 text-white">
-            <div className="flex items-center gap-2">
-              <span className="flex size-8 items-center justify-center rounded-full bg-volt text-midnight">
+        <Card className="fixed bottom-20 right-4 z-50 flex h-[min(560px,calc(100dvh-6.25rem))] w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden border-fog bg-snow py-0 shadow-2xl sm:right-5 sm:w-[400px]">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-fog bg-midnight px-4 py-3 text-white">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-volt text-midnight">
                 <Sparkles className="size-4" />
               </span>
-              <div>
-                <p className="text-sm font-bold leading-tight">
+              <div className="min-w-0">
+                <p className="text-sm font-bold leading-tight truncate">
                   PixelMart AI Assistant
                 </p>
-                <p className="text-[11px] text-chalk/75">
+                <p className="text-[11px] text-chalk/75 truncate">
                   {isAuthenticated
                     ? "Compare & smart shopping active"
                     : "Guest finder active"}
@@ -490,7 +490,7 @@ export function AiChatbotWidget() {
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
               <Button
                 type="button"
                 variant="ghost"
@@ -527,18 +527,18 @@ export function AiChatbotWidget() {
           </div>
 
           {!isAuthenticated ? (
-            <div className="flex items-center justify-between gap-2 border-b border-fog bg-chalk px-3.5 py-2 text-[11px] text-slate">
-              <span>Sign in for multi-turn compare & actions</span>
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-fog bg-chalk px-3.5 py-2 text-xs text-slate">
+              <span>Sign in for multi-turn compare &amp; actions</span>
               <Link
                 href={ROUTES.login}
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
-                  className: "h-6 px-2.5 text-[11px]",
+                  className: "h-9 sm:h-7 px-3 text-xs sm:text-[11px]",
                 })}
                 onClick={() => setIsOpen(false)}
               >
-                <LogIn className="size-3" />
+                <LogIn className="size-3.5" />
                 Sign in
               </Link>
             </div>
@@ -560,7 +560,7 @@ export function AiChatbotWidget() {
               e.preventDefault();
               void sendMessage(inputText);
             }}
-            className="flex items-center gap-2 border-t border-fog bg-snow p-3"
+            className="flex shrink-0 items-center gap-2 border-t border-fog bg-snow p-3"
           >
             <Input
               value={inputText}
@@ -588,7 +588,7 @@ export function AiChatbotWidget() {
         </Card>
       ) : null}
 
-      <div className="fixed bottom-5 right-5 z-30">
+      <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-30">
         <Button
           type="button"
           size="default"

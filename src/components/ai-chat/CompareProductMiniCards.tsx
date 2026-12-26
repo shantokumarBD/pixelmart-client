@@ -94,7 +94,7 @@ export function CompareProductMiniCards({
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="h-7 px-2.5 text-[11px]"
+                        className="h-9 sm:h-7 px-3 sm:px-2.5 text-xs sm:text-[11px]"
                         onClick={() => onOpenProduct(product.slug)}
                       >
                         View
@@ -106,7 +106,7 @@ export function CompareProductMiniCards({
                           type="button"
                           variant="default"
                           size="sm"
-                          className="h-7 px-2.5 text-[11px]"
+                          className="h-9 sm:h-7 px-3 sm:px-2.5 text-xs sm:text-[11px]"
                           onClick={() => onAddToCart(product)}
                         >
                           <ShoppingBag className="size-3" />

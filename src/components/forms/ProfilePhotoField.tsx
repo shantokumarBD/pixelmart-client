@@ -99,8 +99,8 @@ export function ProfilePhotoField({
         value={hasUnsupportedHost ? initialUrl : imageUrl}
       />
 
-      <div className="flex items-center gap-3 p-2.5 rounded-input bg-chalk border border-fog">
-        <div className="w-14 h-14 rounded-full bg-lilac border border-fog overflow-hidden shrink-0 flex items-center justify-center">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-3 sm:p-2.5 rounded-input bg-chalk border border-fog">
+        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-lilac border border-fog overflow-hidden shrink-0 flex items-center justify-center">
           {imageUrl && !previewFailed ? (
             <Image
               src={imageUrl}
@@ -116,7 +116,7 @@ export function ProfilePhotoField({
           )}
         </div>
 
-        <div className="flex-1 min-w-0 flex flex-col gap-2">
+        <div className="w-full flex-1 min-w-0 flex flex-col gap-2">
           <div
             role="tablist"
             aria-label="Profile photo source"
@@ -127,7 +127,7 @@ export function ProfilePhotoField({
               role="tab"
               aria-selected={mode === "link"}
               onClick={() => setMode("link")}
-              className={`h-7 px-3 rounded-full whitespace-nowrap font-label text-label-sm transition-colors duration-micro ${
+              className={`h-9 sm:h-7 px-2.5 sm:px-3 rounded-full whitespace-nowrap font-label text-xs sm:text-label-sm transition-colors duration-micro cursor-pointer ${
                 mode === "link"
                   ? "bg-midnight text-snow"
                   : "text-slate hover:text-midnight"
@@ -141,7 +141,7 @@ export function ProfilePhotoField({
               role="tab"
               aria-selected={mode === "upload"}
               onClick={() => setMode("upload")}
-              className={`h-7 px-3 rounded-full whitespace-nowrap font-label text-label-sm transition-colors duration-micro ${
+              className={`h-9 sm:h-7 px-2.5 sm:px-3 rounded-full whitespace-nowrap font-label text-xs sm:text-label-sm transition-colors duration-micro cursor-pointer ${
                 mode === "upload"
                   ? "bg-midnight text-snow"
                   : "text-slate hover:text-midnight"
@@ -161,7 +161,7 @@ export function ProfilePhotoField({
                 setImageUrl(e.target.value.trim());
               }}
               placeholder="https://i.ibb.co/... or Upload tab"
-              className="h-9 px-3 text-caption"
+              className="h-10 sm:h-9 px-3 text-caption"
             />
           ) : (
             <div>
@@ -175,7 +175,7 @@ export function ProfilePhotoField({
               />
               <label
                 htmlFor={fileInputId}
-                className="w-full h-9 px-3 rounded-input bg-snow border border-fog hover:bg-fog/50 text-caption text-midnight font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-micro"
+                className="w-full h-10 sm:h-9 px-3 rounded-input bg-snow border border-fog hover:bg-fog/50 text-caption text-midnight font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-micro"
               >
                 <Upload size={16} strokeWidth={1.75} className="text-iris shrink-0" aria-hidden="true" />
                 <span className="truncate">
