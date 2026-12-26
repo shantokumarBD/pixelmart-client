@@ -63,9 +63,9 @@ export function ReviewFormModal({
         aria-modal="true"
         aria-labelledby="review-form-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md p-0 gap-0 shadow-[0_24px_48px_-12px_rgba(11,18,32,0.28)] overflow-hidden"
+        className="w-full max-w-md max-h-[90dvh] p-0 gap-0 shadow-[0_24px_48px_-12px_rgba(11,18,32,0.28)] flex flex-col overflow-hidden"
       >
-        <div className="p-5 border-b border-fog flex items-start justify-between gap-3">
+        <div className="p-4 sm:p-5 border-b border-fog flex items-start justify-between gap-3 shrink-0">
           <div className="flex flex-col gap-0.5 min-w-0">
             <h2
               id="review-form-modal-title"
@@ -88,10 +88,13 @@ export function ReviewFormModal({
           </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 flex flex-col gap-4">
+        <form
+          onSubmit={handleSubmit}
+          className="flex-1 overflow-y-auto p-4 sm:p-5 flex flex-col gap-4"
+        >
           <div className="flex flex-col gap-2">
             <Label>Your Rating</Label>
-            <div className="flex items-center gap-3 p-3 rounded-input bg-chalk border border-fog">
+            <div className="flex flex-wrap items-center gap-3 p-3 rounded-input bg-chalk border border-fog">
               <StarRating value={rating} onChange={setRating} size={24} />
               <span className="text-sm font-semibold text-midnight tabular-nums">
                 {rating} / 5

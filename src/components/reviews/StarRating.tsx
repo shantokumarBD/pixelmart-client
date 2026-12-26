@@ -13,7 +13,7 @@ export function StarRating({ value, onChange, size = 18 }: StarRatingProps) {
 
   return (
     <div
-      className="inline-flex items-center gap-1"
+      className="inline-flex items-center gap-0.5 sm:gap-1"
       aria-label={`${value} out of 5 stars`}
     >
       {[1, 2, 3, 4, 5].map((star) => {
@@ -37,7 +37,7 @@ export function StarRating({ value, onChange, size = 18 }: StarRatingProps) {
             type="button"
             onClick={() => onChange(star)}
             aria-label={`Rate ${star} star${star === 1 ? "" : "s"}`}
-            className="p-0.5 rounded-sm hover:scale-110 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iris"
+            className="min-w-9 min-h-9 p-1.5 rounded-full inline-flex items-center justify-center hover:scale-110 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iris"
           >
             <Star
               size={size}

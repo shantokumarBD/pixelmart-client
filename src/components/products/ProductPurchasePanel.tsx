@@ -198,12 +198,14 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
   return (
     <div className="flex flex-col gap-5">
       {/* Main Purchase Snow Card */}
-      <div className="bg-snow border border-fog rounded-card p-6 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex flex-col gap-5">
+      <div className="bg-snow border border-fog rounded-card p-4 sm:p-6 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex flex-col gap-5">
         <div className="flex flex-col gap-2.5">
           <span className="self-start inline-flex items-center h-7 px-3 rounded-full bg-lilac border border-fog font-label text-label-sm text-midnight">
             {product.categoryName}
           </span>
-          <h1 className="font-h2 text-h2 text-midnight">{product.title}</h1>
+          <h1 className="font-h2 text-2xl sm:text-h2 text-midnight">
+            {product.title}
+          </h1>
 
           <div className="flex items-center gap-2">
             <Star
@@ -227,8 +229,8 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
         </div>
 
         {/* Price Row */}
-        <div className="flex items-center gap-3">
-          <span className="font-price text-h1 font-extrabold text-midnight tabular-nums">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <span className="font-price text-3xl sm:text-h1 font-extrabold text-midnight tabular-nums">
             {formatPaisa(effectivePrice)}
           </span>
           {hasDiscount ? (
@@ -325,7 +327,9 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
               variant="outline"
               size="sm"
               onClick={handleToggleWishlist}
-              className={isWishlisted ? "bg-rose/60 border-error/30" : ""}
+              className={`min-w-0 h-10 sm:h-9 px-2.5 sm:px-3 ${
+                isWishlisted ? "bg-rose/60 border-error/30" : ""
+              }`}
             >
               <Heart
                 size={15}
@@ -341,11 +345,13 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
               variant="outline"
               size="sm"
               onClick={handleToggleCompare}
-              className={isCompared ? "bg-lilac border-iris/40" : ""}
+              className={`min-w-0 h-10 sm:h-9 px-2.5 sm:px-3 ${
+                isCompared ? "bg-lilac border-iris/40" : ""
+              }`}
             >
               <GitCompareArrows size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>
-                {isCompared ? `Compared (${compareIds.length}/3)` : "Compare"}
+                {isCompared ? `Compare (${compareIds.length}/3)` : "Compare"}
               </span>
             </Button>
           </div>
@@ -384,9 +390,9 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
       </div>
 
       {/* File Info Card */}
-      <div className="bg-snow border border-fog rounded-card p-5 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex flex-col gap-4">
-        <div className="grid grid-cols-3 gap-3 pb-3.5 border-b border-fog">
-          <div className="flex flex-col gap-1">
+      <div className="bg-snow border border-fog rounded-card p-4 sm:p-5 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex flex-col gap-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 pb-3.5 border-b border-fog">
+          <div className="flex flex-col gap-1 min-w-0">
             <span className="font-caption text-caption text-slate">
               File type
             </span>
@@ -394,19 +400,19 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
               {product.fileType}
             </span>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 min-w-0">
             <span className="font-caption text-caption text-slate">
               File size
             </span>
-            <span className="font-label text-label-md text-midnight tabular-nums">
+            <span className="font-label text-xs sm:text-label-md text-midnight tabular-nums truncate">
               {formatFileSize(product.fileSizeBytes)}
             </span>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 min-w-0">
             <span className="font-caption text-caption text-slate">
               Updated
             </span>
-            <span className="font-label text-label-md text-midnight tabular-nums">
+            <span className="font-label text-xs sm:text-label-md text-midnight tabular-nums truncate">
               {formatDate(product.updatedAt)}
             </span>
           </div>
@@ -418,7 +424,7 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
               <Link
                 key={tag}
                 href={`/explore-products?search=${encodeURIComponent(tag)}`}
-                className="inline-flex items-center h-7 px-3 rounded-full bg-chalk border border-fog font-label text-label-sm text-midnight hover:bg-fog transition-colors duration-micro"
+                className="inline-flex items-center h-8 px-3 rounded-full bg-chalk border border-fog font-label text-label-sm text-midnight hover:bg-fog transition-colors duration-micro"
               >
                 {tag}
               </Link>
@@ -428,7 +434,7 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
       </div>
 
       {/* Seller Card */}
-      <div className="bg-snow border border-fog rounded-card p-5 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex items-center justify-between gap-4">
+      <div className="bg-snow border border-fog rounded-card p-4 sm:p-5 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-12 h-12 rounded-full bg-lilac border border-fog overflow-hidden shrink-0 flex items-center justify-center ring-2 ring-volt">
             {product.sellerImage ? (

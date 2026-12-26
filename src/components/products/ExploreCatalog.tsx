@@ -161,7 +161,7 @@ export function ExploreCatalog({
           {/* Pill Search Bar */}
           <form
             onSubmit={handleSearchSubmit}
-            className="flex-1 min-w-[200px] max-w-[360px] flex items-center h-10 rounded-full bg-chalk border border-fog pl-3.5 pr-1.5 focus-within:bg-snow focus-within:border-iris focus-within:ring-2 focus-within:ring-iris/20 transition-all duration-micro"
+            className="w-full sm:flex-1 sm:min-w-[200px] sm:max-w-[360px] flex items-center h-11 sm:h-10 rounded-full bg-chalk border border-fog pl-3.5 pr-1.5 focus-within:bg-snow focus-within:border-iris focus-within:ring-2 focus-within:ring-iris/20 transition-all duration-micro"
           >
             <Search
               size={16}
@@ -176,21 +176,21 @@ export function ExploreCatalog({
               defaultValue={filters.search}
               placeholder="Search UI kits, templates, code..."
               aria-label="Search products"
-              className="w-full bg-transparent px-2.5 text-body-sm text-midnight placeholder:text-slate focus:outline-none"
+              className="w-full min-w-0 bg-transparent px-2.5 text-body-sm text-midnight placeholder:text-slate focus:outline-none"
             />
             {filters.search ? (
               <button
                 type="button"
                 aria-label="Clear search"
                 onClick={() => pushParams({ search: "" })}
-                className="w-7 h-7 rounded-full bg-snow border border-fog text-midnight hover:bg-fog inline-flex items-center justify-center shrink-0 mr-1"
+                className="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-snow border border-fog text-midnight hover:bg-fog inline-flex items-center justify-center shrink-0 mr-1 cursor-pointer"
               >
                 <X size={14} strokeWidth={1.75} aria-hidden="true" />
               </button>
             ) : null}
             <button
               type="submit"
-              className="h-7 px-3 rounded-full bg-volt text-on-volt font-label text-label-sm shrink-0 hover:brightness-95 transition-all duration-micro"
+              className="h-8 sm:h-7 px-3.5 sm:px-3 rounded-full bg-volt text-on-volt font-label text-label-sm shrink-0 hover:brightness-95 transition-all duration-micro cursor-pointer"
             >
               Search
             </button>
@@ -200,7 +200,7 @@ export function ExploreCatalog({
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden flex-1 sm:flex-none h-10 px-4 rounded-full bg-chalk border border-fog font-label text-label-sm text-midnight inline-flex items-center justify-center gap-2"
+              className="lg:hidden flex-1 sm:flex-none h-10 px-4 rounded-full bg-chalk border border-fog font-label text-label-sm text-midnight inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden="true" />
               <span>Filters</span>
@@ -274,7 +274,7 @@ export function ExploreCatalog({
                     key={chip.key}
                     type="button"
                     onClick={() => pushParams(chip.clear)}
-                    className="inline-flex items-center gap-1.5 h-8 pl-3 pr-2.5 rounded-full bg-snow border border-fog font-label text-label-sm text-midnight hover:bg-chalk"
+                    className="inline-flex items-center gap-1.5 min-h-9 sm:min-h-8 h-auto py-1 pl-3 pr-2.5 rounded-full bg-snow border border-fog font-label text-label-sm text-midnight hover:bg-chalk cursor-pointer"
                   >
                     <span>{chip.label}</span>
                     <X size={14} strokeWidth={1.75} className="text-slate" aria-hidden="true" />
@@ -345,7 +345,7 @@ export function ExploreCatalog({
                 type="button"
                 aria-label="Close filters"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="w-9 h-9 rounded-full bg-snow border border-fog inline-flex items-center justify-center text-midnight"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-snow border border-fog inline-flex items-center justify-center text-midnight cursor-pointer"
               >
                 <X size={18} strokeWidth={1.75} aria-hidden="true" />
               </button>

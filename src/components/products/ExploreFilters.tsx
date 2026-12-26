@@ -58,7 +58,7 @@ export function ExploreFilters({
         <button
           type="button"
           onClick={onReset}
-          className="font-label text-label-sm text-iris hover:underline"
+          className="font-label text-label-sm text-iris hover:underline min-h-9 lg:min-h-0 px-1.5 lg:px-0 cursor-pointer"
         >
           Reset all
         </button>
@@ -69,7 +69,7 @@ export function ExploreFilters({
         <summary className="cursor-pointer list-none py-1 font-label text-label-md text-midnight">
           Category
         </summary>
-        <div className="flex flex-col gap-2 pt-3">
+        <div className="flex flex-col gap-1.5 pt-3">
           {categories.map((cat, index) => {
             const isSelected =
               selectedCategory === cat.slug || selectedCategory === cat._id;
@@ -82,7 +82,7 @@ export function ExploreFilters({
                 onClick={() =>
                   onUpdate({ category: isSelected ? "" : cat.slug })
                 }
-                className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-input text-left text-body-sm transition-colors duration-micro ${
+                className={`flex items-center justify-between gap-2 px-2.5 py-2 lg:py-1.5 min-h-9 lg:min-h-0 rounded-input text-left text-body-sm transition-colors duration-micro cursor-pointer ${
                   isSelected
                     ? "bg-volt/40 font-semibold text-midnight"
                     : "text-midnight hover:bg-chalk"
@@ -140,7 +140,7 @@ export function ExploreFilters({
             </div>
           </div>
 
-          <Button type="submit" variant="outline" size="sm" className="w-full">
+          <Button type="submit" variant="outline" size="sm" className="w-full h-9 lg:h-8">
             Apply price
           </Button>
         </form>
@@ -162,7 +162,7 @@ export function ExploreFilters({
                 onClick={() =>
                   onUpdate({ rating: isSelected ? "" : String(stars) })
                 }
-                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-input text-left text-body-sm transition-colors duration-micro ${
+                className={`flex items-center gap-2 px-2.5 py-2 lg:py-1.5 min-h-9 lg:min-h-0 rounded-input text-left text-body-sm transition-colors duration-micro cursor-pointer ${
                   isSelected
                     ? "bg-volt/40 font-semibold text-midnight"
                     : "text-midnight hover:bg-chalk"
@@ -185,7 +185,7 @@ export function ExploreFilters({
         <summary className="cursor-pointer list-none py-1 font-label text-label-md text-midnight">
           File type
         </summary>
-        <div className="flex flex-wrap gap-1.5 pt-3">
+        <div className="flex flex-wrap gap-2 lg:gap-1.5 pt-3">
           {DIGITAL_FILE_TYPES.map((type) => {
             const isSelected = selectedFileType === type;
 
@@ -197,7 +197,7 @@ export function ExploreFilters({
                 onClick={() =>
                   onUpdate({ fileType: isSelected ? "" : type })
                 }
-                className={`inline-flex items-center h-7 px-2.5 rounded-full border font-label text-label-sm transition-colors duration-micro ${
+                className={`inline-flex items-center min-h-9 lg:min-h-7 h-auto px-3 lg:px-2.5 rounded-full border font-label text-label-sm transition-colors duration-micro cursor-pointer ${
                   isSelected
                     ? "bg-volt border-midnight/20 text-on-volt"
                     : "bg-chalk border-fog text-midnight hover:bg-fog"

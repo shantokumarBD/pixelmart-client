@@ -43,7 +43,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
             {product.categoryName}
           </Link>
           <ChevronRight size={15} strokeWidth={1.75} aria-hidden="true" />
-          <span className="text-midnight font-medium truncate max-w-[260px]">
+          <span className="text-midnight font-medium truncate max-w-[200px] sm:max-w-[260px]">
             {product.title}
           </span>
         </nav>
@@ -78,14 +78,14 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
           <div
             role="tablist"
             aria-label="Product tabs"
-            className="flex items-center gap-8 border-b border-fog"
+            className="flex items-center gap-5 sm:gap-8 overflow-x-auto border-b border-fog"
           >
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === "description"}
               onClick={() => setActiveTab("description")}
-              className={`pb-3.5 font-h4 text-h4 border-b-2 -mb-px transition-colors duration-micro ${
+              className={`pb-3.5 min-h-11 font-h4 text-base sm:text-h4 border-b-2 -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-micro ${
                 activeTab === "description"
                   ? "border-midnight text-midnight"
                   : "border-transparent text-slate hover:text-midnight"
@@ -99,7 +99,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
               role="tab"
               aria-selected={activeTab === "details"}
               onClick={() => setActiveTab("details")}
-              className={`pb-3.5 font-h4 text-h4 border-b-2 -mb-px transition-colors duration-micro ${
+              className={`pb-3.5 min-h-11 font-h4 text-base sm:text-h4 border-b-2 -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-micro ${
                 activeTab === "details"
                   ? "border-midnight text-midnight"
                   : "border-transparent text-slate hover:text-midnight"
@@ -113,7 +113,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
               role="tab"
               aria-selected={activeTab === "reviews"}
               onClick={() => setActiveTab("reviews")}
-              className={`pb-3.5 font-h4 text-h4 border-b-2 -mb-px transition-colors duration-micro ${
+              className={`pb-3.5 min-h-11 font-h4 text-base sm:text-h4 border-b-2 -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-micro ${
                 activeTab === "reviews"
                   ? "border-midnight text-midnight"
                   : "border-transparent text-slate hover:text-midnight"
@@ -127,13 +127,13 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
           </div>
 
           {activeTab === "description" ? (
-            <div className="bg-snow border border-fog rounded-card p-6 sm:p-8 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex flex-col gap-6">
-              <p className="font-body text-h4 text-midnight leading-relaxed max-w-3xl">
+            <div className="bg-snow border border-fog rounded-card p-5 sm:p-8 shadow-[0_1px_2px_rgba(11,18,32,0.06)] flex flex-col gap-6">
+              <p className="font-body text-base sm:text-h4 text-midnight leading-relaxed max-w-3xl break-words">
                 {product.shortDescription}
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-4 border-t border-fog">
-                <div className="md:col-span-7 font-body text-body text-slate leading-relaxed whitespace-pre-line">
+                <div className="md:col-span-7 min-w-0 font-body text-body text-slate leading-relaxed whitespace-pre-line break-words">
                   {product.fullDescription}
                 </div>
 
@@ -178,7 +178,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
           ) : null}
 
           {activeTab === "details" ? (
-            <div className="bg-snow border border-fog rounded-card p-6 sm:p-8 shadow-[0_1px_2px_rgba(11,18,32,0.06)] grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div className="bg-snow border border-fog rounded-card p-5 sm:p-8 shadow-[0_1px_2px_rgba(11,18,32,0.06)] grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div className="flex flex-col gap-1">
                 <span className="font-caption text-caption text-slate">
                   Category

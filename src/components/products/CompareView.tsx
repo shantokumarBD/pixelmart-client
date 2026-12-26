@@ -135,7 +135,7 @@ export function CompareView({
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {initialProducts.length > 0 || initialIds.length > 0 ? (
             <Button
               type="button"
@@ -177,16 +177,16 @@ export function CompareView({
       ) : (
         <Card className="p-0 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] border-collapse text-left">
+            <table className="w-full min-w-[780px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-fog bg-chalk/60">
-                  <th className="w-40 p-4 text-xs font-bold uppercase tracking-wide text-slate align-middle">
+                  <th className="sticky left-0 z-10 w-28 sm:w-40 bg-chalk p-3 sm:p-4 text-xs font-bold uppercase tracking-wide text-slate align-middle border-r border-fog/60">
                     Specification
                   </th>
                   {initialProducts.map((product) => (
-                    <th key={product._id} className="p-4 align-top">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
+                    <th key={product._id} className="p-3 sm:p-4 align-top">
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="flex flex-col lg:flex-row lg:items-center gap-2.5 lg:gap-3 min-w-0">
                           <div className="relative w-20 h-14 shrink-0 rounded-xl overflow-hidden border border-fog bg-snow">
                             <Image
                               src={product.thumbnailUrl}
@@ -204,7 +204,7 @@ export function CompareView({
                             >
                               {product.title}
                             </Link>
-                            <span className="mt-0.5 block text-[11px] font-medium text-slate">
+                            <span className="mt-0.5 block text-[11px] font-medium text-slate truncate">
                               {product.categoryName}
                             </span>
                           </div>
@@ -214,7 +214,7 @@ export function CompareView({
                           type="button"
                           aria-label={`Remove ${product.title}`}
                           onClick={() => handleRemoveItem(product._id)}
-                          className="size-7 rounded-full border border-fog bg-snow text-slate hover:bg-error-tint hover:text-error inline-flex items-center justify-center shrink-0 cursor-pointer"
+                          className="size-9 sm:size-7 rounded-full border border-fog bg-snow text-slate hover:bg-error-tint hover:text-error inline-flex items-center justify-center shrink-0 cursor-pointer"
                         >
                           <X className="size-3.5" />
                         </button>
@@ -226,13 +226,15 @@ export function CompareView({
 
               <tbody className="divide-y divide-fog text-sm">
                 <tr>
-                  <td className="p-4 font-semibold text-slate">Price</td>
+                  <td className="sticky left-0 z-10 bg-snow p-3 sm:p-4 font-semibold text-slate border-r border-fog/60">
+                    Price
+                  </td>
                   {initialProducts.map((p) => {
                     const effective = p.discountPrice ?? p.price;
                     return (
                       <td
                         key={p._id}
-                        className="p-4 font-price font-extrabold text-midnight tabular-nums"
+                        className="p-3 sm:p-4 font-price font-extrabold text-midnight tabular-nums"
                       >
                         {formatPaisa(effective)}
                         {p.discountPrice !== null &&
@@ -247,9 +249,11 @@ export function CompareView({
                 </tr>
 
                 <tr>
-                  <td className="p-4 font-semibold text-slate">File Format</td>
+                  <td className="sticky left-0 z-10 bg-snow p-3 sm:p-4 font-semibold text-slate border-r border-fog/60">
+                    File Format
+                  </td>
                   {initialProducts.map((p) => (
-                    <td key={p._id} className="p-4 text-midnight">
+                    <td key={p._id} className="p-3 sm:p-4 text-midnight">
                       <span className="inline-flex items-center rounded-full bg-sky px-2.5 py-0.5 text-xs font-bold">
                         {p.fileType}
                       </span>
@@ -263,9 +267,11 @@ export function CompareView({
                 </tr>
 
                 <tr>
-                  <td className="p-4 font-semibold text-slate">Rating</td>
+                  <td className="sticky left-0 z-10 bg-snow p-3 sm:p-4 font-semibold text-slate border-r border-fog/60">
+                    Rating
+                  </td>
                   {initialProducts.map((p) => (
-                    <td key={p._id} className="p-4">
+                    <td key={p._id} className="p-3 sm:p-4">
                       <span className="inline-flex items-center gap-1 font-semibold text-midnight">
                         <Star className="size-4 fill-amber text-amber" />
                         {p.averageRating > 0
@@ -280,11 +286,13 @@ export function CompareView({
                 </tr>
 
                 <tr>
-                  <td className="p-4 font-semibold text-slate">Total Sales</td>
+                  <td className="sticky left-0 z-10 bg-snow p-3 sm:p-4 font-semibold text-slate border-r border-fog/60">
+                    Total Sales
+                  </td>
                   {initialProducts.map((p) => (
                     <td
                       key={p._id}
-                      className="p-4 font-semibold text-midnight tabular-nums"
+                      className="p-3 sm:p-4 font-semibold text-midnight tabular-nums"
                     >
                       {p.totalSales}
                     </td>
@@ -292,9 +300,11 @@ export function CompareView({
                 </tr>
 
                 <tr>
-                  <td className="p-4 font-semibold text-slate">Creator</td>
+                  <td className="sticky left-0 z-10 bg-snow p-3 sm:p-4 font-semibold text-slate border-r border-fog/60">
+                    Creator
+                  </td>
                   {initialProducts.map((p) => (
-                    <td key={p._id} className="p-4">
+                    <td key={p._id} className="p-3 sm:p-4">
                       <Link
                         href={ROUTES.sellerProfile(p.sellerId)}
                         className="text-iris font-semibold hover:underline"
@@ -306,13 +316,13 @@ export function CompareView({
                 </tr>
 
                 <tr>
-                  <td className="p-4 font-semibold text-slate align-top">
+                  <td className="sticky left-0 z-10 bg-snow p-3 sm:p-4 font-semibold text-slate align-top border-r border-fog/60">
                     Summary
                   </td>
                   {initialProducts.map((p) => (
                     <td
                       key={p._id}
-                      className="p-4 text-xs text-slate leading-relaxed align-top"
+                      className="p-3 sm:p-4 text-xs text-slate leading-relaxed align-top"
                     >
                       {p.shortDescription}
                     </td>
@@ -320,9 +330,11 @@ export function CompareView({
                 </tr>
 
                 <tr>
-                  <td className="p-4 font-semibold text-slate">Actions</td>
+                  <td className="sticky left-0 z-10 bg-snow p-3 sm:p-4 font-semibold text-slate border-r border-fog/60">
+                    Actions
+                  </td>
                   {initialProducts.map((p) => (
-                    <td key={p._id} className="p-4">
+                    <td key={p._id} className="p-3 sm:p-4">
                       <div className="flex flex-wrap items-center gap-2">
                         {canBuy ? (
                           <Button

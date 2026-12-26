@@ -67,13 +67,13 @@ export function CompareProductPicker({
 
         <form
           onSubmit={handleSearch}
-          className="flex items-center gap-2 w-full sm:w-80"
+          className="flex items-center gap-2 w-full sm:w-80 min-w-0"
         >
           <Input
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
             placeholder="Search templates, UI kits..."
-            className="h-9 text-xs"
+            className="h-9 text-xs min-w-0 flex-1"
             aria-label="Search products to compare"
           />
           <Button
@@ -134,7 +134,7 @@ export function CompareProductPicker({
                   variant={isAdded ? "outline" : "default"}
                   disabled={isAdded || isFull}
                   onClick={() => onAddProduct(item._id)}
-                  className="h-7 px-2.5 text-[11px] shrink-0"
+                  className="h-9 sm:h-7 px-3 sm:px-2.5 text-xs sm:text-[11px] shrink-0"
                 >
                   {isAdded ? (
                     <>

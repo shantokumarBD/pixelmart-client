@@ -194,7 +194,7 @@ export function ProductCard({
             </div>
 
             {/* Translucent 70% frosted slide-up quick-action panel */}
-            <div className="absolute inset-x-0 bottom-0 z-10 px-3 py-2 bg-snow/75 backdrop-blur-md border-t border-fog flex items-center justify-between gap-2 transition-all duration-standard lg:translate-y-full lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100">
+            <div className="absolute inset-x-0 bottom-0 z-10 px-3 py-1.5 lg:py-2 bg-snow/75 backdrop-blur-md border-t border-fog flex items-center justify-between gap-2 transition-all duration-standard lg:translate-y-full lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100">
               <div className="flex items-center gap-1.5 min-w-0">
                 {product.tags[0] ? (
                   <span className="inline-flex items-center h-5 px-2 rounded-full bg-snow border border-fog font-caption text-[11px] text-midnight truncate max-w-[90px]">
@@ -246,16 +246,17 @@ export function ProductCard({
                       : `Save ${product.title} to wishlist`
                   }
                   onClick={handleQuickWishlist}
-                  className={`w-7 h-7 rounded-full border inline-flex items-center justify-center transition-transform duration-micro hover:scale-110 active:scale-90 cursor-pointer ${
+                  className={`w-9 h-9 lg:w-7 lg:h-7 rounded-full border inline-flex items-center justify-center transition-transform duration-micro hover:scale-110 active:scale-90 cursor-pointer ${
                     wishlisted
                       ? "bg-rose border-rose text-midnight"
                       : "bg-snow border-fog text-midnight"
                   }`}
                 >
                   <Heart
-                    size={13}
+                    className={`size-4 lg:size-3.5 ${
+                      wishlisted ? "fill-error text-error" : ""
+                    }`}
                     strokeWidth={1.75}
-                    className={wishlisted ? "fill-error text-error" : ""}
                     aria-hidden="true"
                   />
                 </button>
@@ -268,16 +269,24 @@ export function ProductCard({
                       : `Add ${product.title} to cart`
                   }
                   onClick={handleQuickCart}
-                  className={`w-7 h-7 rounded-full inline-flex items-center justify-center transition-transform duration-micro hover:scale-110 active:scale-90 cursor-pointer ${
+                  className={`w-9 h-9 lg:w-7 lg:h-7 rounded-full inline-flex items-center justify-center transition-transform duration-micro hover:scale-110 active:scale-90 cursor-pointer ${
                     isInCart || justAdded
                       ? "bg-volt text-on-volt"
                       : "bg-midnight text-snow"
                   }`}
                 >
                   {isInCart || justAdded ? (
-                    <Check size={14} strokeWidth={2.2} aria-hidden="true" />
+                    <Check
+                      className="size-4 lg:size-3.5"
+                      strokeWidth={2.2}
+                      aria-hidden="true"
+                    />
                   ) : (
-                    <ShoppingCart size={13} strokeWidth={1.75} aria-hidden="true" />
+                    <ShoppingCart
+                      className="size-4 lg:size-3.5"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                   )}
                 </button>
               </div>
