@@ -1,15 +1,29 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { CheckCircle2, Loader2, ShieldAlert, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  Loader2,
+  Lock,
+  LogIn,
+  ShieldAlert,
+  Sparkles,
+  Tag,
+} from "lucide-react";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
 import { CompareProductMiniCards } from "@/components/ai-chat/CompareProductMiniCards";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   aiActionSchema,
   aiProductSummarySchema,
+  lockedFeatureSchema,
+  recommendedCouponSchema,
   type AiAction,
   type AiProductSummary,
+  type LockedFeatureType,
 } from "@/validations/ai";
 
 export const chatDisplayMessageSchema = z.object({
@@ -20,6 +34,8 @@ export const chatDisplayMessageSchema = z.object({
   products: z.array(aiProductSummarySchema).default([]),
   reasonsByProductId: z.record(z.string(), z.string()).optional(),
   pendingCheckout: aiActionSchema.nullable().optional(),
+  lockedFeature: lockedFeatureSchema.nullable().optional(),
+  recommendedCoupon: recommendedCouponSchema.nullable().optional(),
 });
 
 export const chatDisplayListSchema = z.array(chatDisplayMessageSchema);
@@ -28,19 +44,60 @@ export type ChatDisplayMessage = z.infer<typeof chatDisplayMessageSchema>;
 interface AiChatMessageListProps {
   messages: ChatDisplayMessage[];
   isSending: boolean;
+  isAuthenticated: boolean;
   canBuy: boolean;
+  currentProductSlug?: string;
+  loginHref: string;
+  cartProductIds: string[];
+  isWishlisted: (productId: string) => boolean;
   onSelectPrompt: (prompt: string) => void;
-  onOpenProduct: (slug: string) => void;
+  onOpenProduct: (slug: string, title?: string) => void;
   onAddToCart: (product: AiProductSummary) => void;
+  onToggleWishlist: (product: AiProductSummary) => void;
+  onLockedAction: (feature: LockedFeatureType, productTitle?: string) => void;
   onConfirmCheckout: (messageId: string, action: AiAction) => void;
   onCancelCheckout: (messageId: string) => void;
 }
 
-const STARTER_PROMPTS = [
-  "SaaS landing page template under ৳1500",
-  "Compare top UI kits by rating & price",
-  "Minimal Next.js starter with clean code",
-] as const;
+const LOCKED_FEATURE_TITLES: Record<LockedFeatureType, string> = {
+  CART: "Cart Actions Locked",
+  WISHLIST: "Wishlist Saving Locked",
+  COMPARE: "Side-by-Side Compare Locked",
+  CHECKOUT: "Direct Checkout Locked",
+  ORDERS: "Orders & Updates Locked",
+  COUPONS: "Promo Coupons Locked",
+};
+
+function getStarterPrompts(
+  isAuthenticated: boolean,
+  hasProductSlug: boolean
+): readonly string[] {
+  if (hasProductSlug) {
+    return isAuthenticated
+      ? [
+          "Summarize this product & latest version",
+          "Compare this with similar alternatives",
+          "Any active coupon for this purchase?",
+        ]
+      : [
+          "Summarize this product's key features",
+          "Show similar templates under ৳1500",
+          "Who is this asset best suited for?",
+        ];
+  }
+
+  return isAuthenticated
+    ? [
+        "Compare top 2 UI kits by rating & price",
+        "Any active discount coupon codes right now?",
+        "Minimal Next.js starter under ৳1500",
+      ]
+    : [
+        "SaaS landing page template under ৳1500",
+        "Best rated UI kits on PixelMart",
+        "Show Figma assets on Explore page",
+      ];
+}
 
 function FormattedReplyText({
   text,
@@ -93,18 +150,41 @@ function FormattedReplyText({
 export function AiChatMessageList({
   messages,
   isSending,
+  isAuthenticated,
   canBuy,
+  currentProductSlug,
+  loginHref,
+  cartProductIds,
+  isWishlisted,
   onSelectPrompt,
   onOpenProduct,
   onAddToCart,
+  onToggleWishlist,
+  onLockedAction,
   onConfirmCheckout,
   onCancelCheckout,
 }: AiChatMessageListProps) {
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, isSending]);
+
+  async function handleCopyCoupon(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(code);
+      setTimeout(() => setCopiedCode(null), 2000);
+    } catch {
+      // Ignore clipboard failures on restricted environments
+    }
+  }
+
+  const starterPrompts = getStarterPrompts(
+    isAuthenticated,
+    Boolean(currentProductSlug)
+  );
 
   if (messages.length === 0 && !isSending) {
     return (
@@ -114,16 +194,19 @@ export function AiChatMessageList({
         </div>
         <div>
           <p className="text-sm font-bold text-midnight">
-            How can I help you shop today?
+            {currentProductSlug
+              ? "Ask about this digital asset"
+              : "How can I help you shop today?"}
           </p>
           <p className="mt-1 text-xs text-slate">
-            Describe your project, budget in ৳ BDT, or ask to compare approved
-            digital assets.
+            {isAuthenticated
+              ? "Compare bundles, check coupons, manage cart & wishlist, or explore products."
+              : "Discover approved products by stack or budget in ৳ BDT. Sign in to unlock Cart, Wishlist & Compare."}
           </p>
         </div>
 
         <div className="space-y-2 pt-2 text-left">
-          {STARTER_PROMPTS.map((prompt) => (
+          {starterPrompts.map((prompt) => (
             <button
               key={prompt}
               type="button"
@@ -166,13 +249,86 @@ export function AiChatMessageList({
                 </div>
               </div>
 
+              {msg.recommendedCoupon ? (
+                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-iris/30 bg-lilac/50 px-3 py-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <Tag className="size-3.5 shrink-0 text-iris" />
+                      <span className="font-mono text-xs font-extrabold tracking-wide text-midnight">
+                        {msg.recommendedCoupon.code}
+                      </span>
+                      <span className="rounded-full bg-volt px-2 py-0.5 text-[10px] font-bold text-on-volt">
+                        {msg.recommendedCoupon.discountPercent}% OFF
+                      </span>
+                    </div>
+                    {msg.recommendedCoupon.minSubtotalBdt > 0 ? (
+                      <p className="mt-0.5 text-[10px] text-slate">
+                        Min order ৳{msg.recommendedCoupon.minSubtotalBdt}
+                      </p>
+                    ) : null}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 px-2.5 text-[11px] shrink-0"
+                    onClick={() =>
+                      void handleCopyCoupon(msg.recommendedCoupon!.code)
+                    }
+                  >
+                    {copiedCode === msg.recommendedCoupon.code ? (
+                      <>
+                        <Check className="size-3 text-emerald-700" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="size-3" />
+                        Copy
+                      </>
+                    )}
+                  </Button>
+                </div>
+              ) : null}
+
               <CompareProductMiniCards
                 products={msg.products}
                 reasonsByProductId={msg.reasonsByProductId}
+                isAuthenticated={isAuthenticated}
                 canBuy={canBuy}
+                cartProductIds={cartProductIds}
+                isWishlisted={isWishlisted}
                 onOpenProduct={onOpenProduct}
                 onAddToCart={onAddToCart}
+                onToggleWishlist={onToggleWishlist}
+                onLockedAction={onLockedAction}
               />
+
+              {msg.lockedFeature ? (
+                <div className="mt-3 rounded-xl border border-fog bg-snow p-3">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-midnight">
+                    <Lock className="size-3.5 text-iris" />
+                    <span>{LOCKED_FEATURE_TITLES[msg.lockedFeature]}</span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate">
+                    Sign in to your Buyer account to unlock this feature—your
+                    current chat stays saved.
+                  </p>
+                  <div className="mt-2.5">
+                    <Link
+                      href={loginHref}
+                      className={buttonVariants({
+                        variant: "default",
+                        size: "sm",
+                        className: "h-9 sm:h-7 px-3.5 text-xs sm:text-[11px]",
+                      })}
+                    >
+                      <LogIn className="size-3.5" />
+                      Sign in to Unlock
+                    </Link>
+                  </div>
+                </div>
+              ) : null}
 
               {msg.pendingCheckout &&
               msg.pendingCheckout.type === "GO_CHECKOUT" ? (

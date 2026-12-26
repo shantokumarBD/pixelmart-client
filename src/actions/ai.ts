@@ -29,11 +29,13 @@ interface ApiEnvelope {
 
 export async function recommendProductsAction(
   rawQuery: string,
-  history: ChatHistoryItem[] = []
+  history: ChatHistoryItem[] = [],
+  currentProductSlug?: string
 ): Promise<RecommendProductsResult> {
   const parsedInput = recommendInputSchema.safeParse({
     query: rawQuery,
     history,
+    ...(currentProductSlug ? { currentProductSlug } : {}),
   });
   if (!parsedInput.success) {
     return {
