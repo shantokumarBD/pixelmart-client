@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
   motion,
   useMotionValue,
@@ -13,186 +12,101 @@ import {
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   MoveHorizontal,
   Pause,
-  Star,
+  Play,
 } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { ROUTES } from "@/constants/domain";
+import { Button } from "@/components/ui/button";
 import type { PublicProduct } from "@/lib/api/catalog";
 import { formatPaisa } from "@/lib/format";
-import { SPRING_UI } from "@/lib/motion";
+import { DECK_FILE_TINTS, FeaturedDeckCard } from "./FeaturedDeckCard";
 
-interface DeckCardProps {
+interface SidePeekCardProps {
   product: PublicProduct;
-  offset: number;
-  total: number;
+  side: "left" | "right";
   dragX: MotionValue<number>;
   prefersReducedMotion: boolean;
-  onDragStart: () => void;
-  onDragEnd: () => void;
-  onSwipeNext: () => void;
-  onSwipePrev: () => void;
+  onSelect: () => void;
 }
 
-function DeckCard({
+function SidePeekCard({
   product,
-  offset,
-  total,
+  side,
   dragX,
   prefersReducedMotion,
-  onDragStart,
-  onDragEnd,
-  onSwipeNext,
-  onSwipePrev,
-}: DeckCardProps) {
-  const isFront = offset === 0;
-  const isVisible = offset <= 2;
+  onSelect,
+}: SidePeekCardProps) {
+  const isLeft = side === "left";
 
-  const frontRotate = useTransform(dragX, [-160, 0, 160], [-8, 0, 8]);
-  const nextPillOpacity = useTransform(dragX, [24, 88], [0, 1]);
-  const prevPillOpacity = useTransform(dragX, [-88, -24], [1, 0]);
-  const backScaleBoost = useTransform(
+  const peekX = useTransform(
     dragX,
-    [-160, 0, 160],
-    [0.99, 0.95, 0.99]
+    [-180, 0, 180],
+    isLeft ? [-64, -24, 16] : [-16, 24, 64]
+  );
+  const peekScale = useTransform(
+    dragX,
+    [-180, 0, 180],
+    isLeft ? [0.74, 0.82, 0.91] : [0.91, 0.82, 0.74]
+  );
+  const peekRotateY = useTransform(
+    dragX,
+    [-180, 0, 180],
+    isLeft ? [18, 14, 6] : [-6, -14, -18]
+  );
+  const peekOpacity = useTransform(
+    dragX,
+    [-180, 0, 180],
+    isLeft ? [0.45, 0.68, 0.92] : [0.92, 0.68, 0.45]
   );
 
   const effectivePrice = product.discountPrice ?? product.price;
-  const hasDiscount =
-    product.discountPrice !== null && product.discountPrice < product.price;
+  const frameTint = DECK_FILE_TINTS[product.fileType] ?? "bg-rose/70";
 
   return (
-    <motion.div
+    <motion.button
+      type="button"
+      onClick={onSelect}
+      aria-label={`View ${isLeft ? "previous" : "next"} featured asset: ${product.title}`}
       style={{
-        zIndex: total - offset,
-        pointerEvents: isFront ? "auto" : "none",
-        x: isFront ? dragX : 0,
-        rotate: isFront && !prefersReducedMotion ? frontRotate : 0,
-        scale:
-          offset === 1 && !prefersReducedMotion
-            ? backScaleBoost
-            : isVisible
-            ? 1 - offset * 0.05
-            : 0.86,
-        transformOrigin: "center top",
+        transformPerspective: 1400,
+        x: prefersReducedMotion ? (isLeft ? -24 : 24) : peekX,
+        scale: prefersReducedMotion ? 0.82 : peekScale,
+        rotateY: prefersReducedMotion ? (isLeft ? 14 : -14) : peekRotateY,
+        opacity: prefersReducedMotion ? 0.7 : peekOpacity,
       }}
-      initial={false}
-      animate={{
-        y: isVisible ? offset * 12 : 30,
-        opacity: isFront ? 1 : offset === 1 ? 0.9 : offset === 2 ? 0.72 : 0,
-      }}
-      transition={SPRING_UI}
-      drag={isFront && total > 1 && !prefersReducedMotion ? "x" : false}
-      dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={0.42}
-      onDragStart={onDragStart}
-      onDragEnd={(_event, info) => {
-        onDragEnd();
-        if (info.offset.x > 65) {
-          onSwipeNext();
-        } else if (info.offset.x < -65) {
-          onSwipePrev();
-        }
-        dragX.set(0);
-      }}
-      className={`absolute top-0 w-full max-w-[780px] rounded-card border border-fog bg-snow p-4 sm:p-6 shadow-[0_12px_32px_-12px_rgba(11,18,32,0.14)] grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-7 items-center select-none will-change-transform ${
-        isFront && total > 1 ? "cursor-grab active:cursor-grabbing" : ""
-      }`}
+      className={`hidden lg:flex absolute ${
+        isLeft ? "left-0" : "right-0"
+      } w-[330px] h-[296px] bg-snow border border-fog rounded-card p-4 shadow-[0_12px_28px_-14px_rgba(11,18,32,0.12)] z-10 flex-col justify-between overflow-hidden text-left cursor-pointer group/peek focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iris`}
     >
-      {/* Drag Direction Badges (Front Card Only) */}
-      {isFront && !prefersReducedMotion ? (
-        <>
-          <motion.span
-            style={{ opacity: nextPillOpacity }}
-            aria-hidden="true"
-            className="pointer-events-none absolute top-4 right-4 z-30 inline-flex items-center gap-1 h-7 px-3 rounded-full bg-volt text-on-volt font-label text-label-sm shadow-sm"
-          >
-            <span>Next</span>
-            <ArrowRight size={13} strokeWidth={2} />
-          </motion.span>
-          <motion.span
-            style={{ opacity: prevPillOpacity }}
-            aria-hidden="true"
-            className="pointer-events-none absolute top-4 left-4 z-30 inline-flex items-center gap-1 h-7 px-3 rounded-full bg-lilac text-midnight font-label text-label-sm border border-fog shadow-sm"
-          >
-            <ArrowLeft size={13} strokeWidth={2} />
-            <span>Previous</span>
-          </motion.span>
-        </>
-      ) : null}
-
-      {/* Left Thumbnail Column */}
-      <div className="md:col-span-6 relative h-[200px] sm:h-[268px] rounded-thumb overflow-hidden border border-fog bg-lilac">
+      <div
+        className={`relative aspect-[4/3] w-full rounded-thumb ${frameTint} border border-fog overflow-hidden`}
+      >
         <Image
           src={product.thumbnailUrl}
           alt={product.title}
           fill
-          sizes="(max-width: 768px) 92vw, 380px"
-          className="object-cover pointer-events-none"
+          sizes="320px"
+          className="object-cover pointer-events-none transition-transform duration-standard group-hover/peek:scale-[1.03]"
         />
-        <span className="absolute top-3 left-3 inline-flex items-center h-7 px-3 rounded-full bg-snow/95 border border-fog font-label text-label-sm text-midnight">
+        <span className="absolute top-2.5 left-2.5 inline-flex items-center h-6 px-2.5 rounded-full bg-snow/90 border border-fog font-label text-label-sm text-midnight">
           {product.categoryName}
         </span>
       </div>
 
-      {/* Right Details Column */}
-      <div className="md:col-span-6 flex flex-col justify-between h-full py-1 gap-4">
-        <div className="flex flex-col gap-2.5">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-chalk border border-fog font-label text-label-sm text-midnight">
-              .{product.fileType}
-            </span>
-            <span className="inline-flex items-center gap-1 font-label text-label-sm text-midnight tabular-nums">
-              <Star
-                size={15}
-                strokeWidth={1.75}
-                className="text-amber fill-amber"
-                aria-hidden="true"
-              />
-              {product.averageRating > 0
-                ? product.averageRating.toFixed(1)
-                : "New"}
-              {product.reviewCount > 0 ? (
-                <span className="text-slate font-normal">
-                  ({product.reviewCount})
-                </span>
-              ) : null}
-            </span>
-          </div>
-
-          <h3 className="font-heading text-h3 sm:text-h2 text-midnight line-clamp-2">
-            {product.title}
-          </h3>
-
-          <p className="font-body text-body-sm text-slate truncate">
-            by {product.sellerName}
-          </p>
-        </div>
-
-        <div className="flex items-center justify-between gap-3 pt-3 border-t border-fog">
-          <div className="flex items-baseline gap-2 tabular-nums">
-            <span className="font-price font-extrabold text-xl sm:text-2xl text-midnight">
-              {formatPaisa(effectivePrice)}
-            </span>
-            {hasDiscount ? (
-              <span className="font-price text-body-sm text-slate line-through">
-                {formatPaisa(product.price)}
-              </span>
-            ) : null}
-          </div>
-
-          <Link
-            href={ROUTES.productDetails(product.slug)}
-            className={buttonVariants({ size: "sm" })}
-          >
-            <span>Inspect Asset</span>
-            <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
-          </Link>
-        </div>
+      <div className="pt-3 flex items-center justify-between gap-2 w-full">
+        <h4 className="font-heading text-base font-semibold text-midnight line-clamp-1">
+          {product.title}
+        </h4>
+        <span className="font-price font-extrabold text-price-md text-midnight tabular-nums shrink-0">
+          {formatPaisa(effectivePrice)}
+        </span>
       </div>
-    </motion.div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-snow/35 backdrop-blur-[1.5px] transition-opacity duration-micro group-hover/peek:opacity-0"
+      />
+    </motion.button>
   );
 }
 
@@ -205,11 +119,12 @@ export function SpotlightStackSection({
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [manualPause, setManualPause] = useState(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
   const dragX = useMotionValue(0);
 
   const total = stackItems.length;
-  const isPaused = isHovered || isDragging;
+  const isPaused = isHovered || isDragging || manualPause;
 
   useEffect(() => {
     if (total <= 1 || isPaused || prefersReducedMotion) {
@@ -227,6 +142,12 @@ export function SpotlightStackSection({
     return null;
   }
 
+  const safeIndex = activeIndex % total;
+  const activeProduct = stackItems[safeIndex];
+  const prevProduct =
+    total >= 3 ? stackItems[(safeIndex - 1 + total) % total] : null;
+  const nextProduct = total >= 2 ? stackItems[(safeIndex + 1) % total] : null;
+
   function handleNext(): void {
     dragX.set(0);
     setActiveIndex((prev) => (prev + 1) % total);
@@ -237,113 +158,279 @@ export function SpotlightStackSection({
     setActiveIndex((prev) => (prev - 1 + total) % total);
   }
 
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    if (total <= 1) return;
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      handleNext();
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      handlePrev();
+    }
+  }
+
   return (
     <section
       aria-label="Interactive featured deck"
-      className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-12"
+      className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-10"
     >
       <div
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className="rounded-card border border-fog bg-snow/70 p-6 sm:p-10 flex flex-col gap-7"
+        className="relative w-full rounded-card border border-fog bg-chalk overflow-hidden px-4 sm:px-8 py-7 sm:py-10 shadow-[0_10px_32px_-16px_rgba(11,18,32,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iris"
       >
-        {/* Top Row: Title + Paused Pill + Counter + Arrows */}
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        {/* Radial Chalk -> Volt -> Lilac spotlight aura */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 58% 54% at 50% 52%, rgba(200,242,61,0.22) 0%, rgba(230,225,255,0.28) 44%, rgba(244,245,240,0) 76%)",
+          }}
+        />
+
+        {/* Header Row */}
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4 mb-6 sm:mb-8">
           <div className="flex flex-col gap-1.5">
-            <span className="font-heading text-eyebrow uppercase text-slate">
-              Featured Deck
-            </span>
-            <h2 className="font-heading text-h2 text-midnight">
-              Swipe through our featured deck
+            <div className="inline-flex items-center gap-2">
+              <span className="w-2 h-2 bg-volt shrink-0" aria-hidden="true" />
+              <span className="font-eyebrow text-eyebrow uppercase text-midnight">
+                Featured Deck
+              </span>
+            </div>
+            <h2 className="font-h2 text-2xl sm:text-h2 text-midnight">
+              Spotlight drops you can ship today
             </h2>
           </div>
 
           {total > 1 ? (
-            <div className="flex flex-wrap items-center gap-2.5">
-              {isPaused && !prefersReducedMotion ? (
-                <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-butter border border-fog font-label text-label-sm text-midnight">
-                  <Pause size={13} strokeWidth={2} aria-hidden="true" />
-                  <span>Paused</span>
-                </span>
-              ) : null}
-
-              <span className="inline-flex items-center h-9 px-3.5 rounded-full bg-snow border border-fog font-label text-label-sm text-midnight tabular-nums">
-                {String(activeIndex + 1).padStart(2, "0")} /{" "}
+            <>
+              <span className="sm:hidden inline-flex items-center h-7 px-3 rounded-full bg-snow border border-fog font-label text-label-sm text-midnight tabular-nums">
+                {String(safeIndex + 1).padStart(2, "0")} /{" "}
                 {String(total).padStart(2, "0")}
               </span>
 
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-sm"
-                aria-label="Previous card"
-                onClick={handlePrev}
-              >
-                <ArrowLeft className="size-4" />
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-sm"
-                aria-label="Next card"
-                onClick={handleNext}
-              >
-                <ArrowRight className="size-4" />
-              </Button>
-            </div>
+              <div className="hidden sm:inline-flex items-center gap-2 p-1.5 rounded-full bg-snow border border-fog shadow-[0_6px_18px_-10px_rgba(11,18,32,0.1)]">
+                <span className="inline-flex items-center h-8 px-3.5 rounded-full bg-chalk font-label text-label-sm text-midnight tabular-nums">
+                  {String(safeIndex + 1).padStart(2, "0")} /{" "}
+                  {String(total).padStart(2, "0")}
+                </span>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label={
+                    manualPause
+                      ? "Resume auto-rotation"
+                      : "Pause auto-rotation"
+                  }
+                  onClick={() => setManualPause((prev) => !prev)}
+                  className={`size-8 rounded-full ${
+                    manualPause
+                      ? "bg-butter border-fog text-midnight"
+                      : "bg-snow border-fog text-midnight"
+                  }`}
+                >
+                  {manualPause ? (
+                    <Play className="size-3.5" aria-hidden="true" />
+                  ) : (
+                    <Pause className="size-3.5" aria-hidden="true" />
+                  )}
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label="Previous card"
+                  onClick={handlePrev}
+                  className="size-8 rounded-full bg-snow border-fog text-midnight"
+                >
+                  <ArrowLeft className="size-4" aria-hidden="true" />
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="icon-sm"
+                  aria-label="Next card"
+                  onClick={handleNext}
+                  className="size-8 rounded-full"
+                >
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Button>
+              </div>
+            </>
           ) : null}
         </div>
 
-        {/* Center Draggable Stack */}
-        <div className="relative w-full h-[460px] md:h-[348px] flex items-start justify-center overflow-x-clip">
-          {stackItems.map((product, index) => {
-            const offset = (index - activeIndex + total) % total;
+        {/* 3D Perspective Coverflow Stage (Desktop) + Peeking Strip (Mobile/Tablet) */}
+        <div
+          className="relative z-10 w-full lg:min-h-[372px] flex items-stretch lg:items-center justify-start lg:justify-center gap-3"
+          style={{ perspective: "1400px" }}
+        >
+          {prevProduct ? (
+            <SidePeekCard
+              product={prevProduct}
+              side="left"
+              dragX={dragX}
+              prefersReducedMotion={prefersReducedMotion}
+              onSelect={handlePrev}
+            />
+          ) : null}
 
-            return (
-              <DeckCard
-                key={product._id}
-                product={product}
-                offset={offset}
-                total={total}
-                dragX={dragX}
-                prefersReducedMotion={prefersReducedMotion}
-                onDragStart={() => setIsDragging(true)}
-                onDragEnd={() => setIsDragging(false)}
-                onSwipeNext={handleNext}
-                onSwipePrev={handlePrev}
-              />
-            );
-          })}
+          <div
+            className={`relative z-30 flex justify-center ${
+              nextProduct ? "w-[calc(100%-3.25rem)] sm:w-full" : "w-full"
+            }`}
+          >
+            <FeaturedDeckCard
+              product={activeProduct}
+              total={total}
+              dragX={dragX}
+              prefersReducedMotion={prefersReducedMotion}
+              onDragStart={() => setIsDragging(true)}
+              onDragEnd={() => setIsDragging(false)}
+              onSwipeNext={handleNext}
+              onSwipePrev={handlePrev}
+            />
+          </div>
+
+          {/* Mobile / Tablet slim peeking edge */}
+          {nextProduct ? (
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label={`Next asset: ${nextProduct.title}`}
+              className="lg:hidden w-11 sm:w-14 shrink-0 bg-snow border border-fog rounded-card p-2 opacity-65 hover:opacity-90 transition-opacity flex flex-col gap-2.5 overflow-hidden cursor-pointer"
+            >
+              <div
+                className={`relative w-full h-36 rounded-thumb ${
+                  DECK_FILE_TINTS[nextProduct.fileType] ?? "bg-aqua/70"
+                } overflow-hidden`}
+              >
+                <Image
+                  src={nextProduct.thumbnailUrl}
+                  alt=""
+                  fill
+                  sizes="64px"
+                  className="object-cover"
+                />
+              </div>
+              <span className="h-2.5 w-7 rounded bg-fog" />
+              <span className="h-2.5 w-5 rounded bg-chalk" />
+            </button>
+          ) : null}
+
+          {nextProduct ? (
+            <SidePeekCard
+              product={nextProduct}
+              side="right"
+              dragX={dragX}
+              prefersReducedMotion={prefersReducedMotion}
+              onSelect={handleNext}
+            />
+          ) : null}
         </div>
 
-        {/* Bottom Progress Dots + Hint */}
+        {/* Bottom Control Dock (Desktop Capsule + Mobile Compact Dots) */}
         {total > 1 ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="flex items-center gap-2">
+          <div className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="hidden lg:block w-[170px]" aria-hidden="true" />
+
+            {/* Desktop & Tablet Capsule Thumbnail Progress Dock */}
+            <div className="hidden sm:inline-flex items-center gap-1.5 p-1.5 rounded-full bg-snow border border-fog shadow-[0_6px_18px_-10px_rgba(11,18,32,0.08)] mx-auto lg:mx-0">
               {stackItems.map((item, idx) => {
-                const isActive = idx === activeIndex;
+                const isActive = idx === safeIndex;
                 return (
                   <button
                     key={item._id}
                     type="button"
-                    aria-label={`Show featured asset ${idx + 1}`}
+                    aria-label={`Show featured asset ${idx + 1}: ${item.title}`}
                     onClick={() => {
                       dragX.set(0);
                       setActiveIndex(idx);
                     }}
-                    className={`h-2 rounded-full transition-all duration-micro cursor-pointer ${
+                    className={`relative h-8 rounded-full flex items-center gap-2 overflow-hidden cursor-pointer transition-all duration-micro ${
                       isActive
-                        ? "w-6 bg-midnight"
-                        : "w-2 bg-fog hover:bg-slate"
+                        ? "px-3.5 bg-midnight text-snow"
+                        : "px-2 bg-chalk hover:bg-fog/70"
                     }`}
-                  />
+                  >
+                    <span className="relative w-4 h-4 rounded overflow-hidden border border-fog shrink-0">
+                      <Image
+                        src={item.thumbnailUrl}
+                        alt=""
+                        fill
+                        sizes="16px"
+                        className="object-cover"
+                      />
+                    </span>
+                    {isActive ? (
+                      <>
+                        <span className="font-label text-label-sm whitespace-nowrap">
+                          {item.categoryName}
+                        </span>
+                        <motion.span
+                          key={`${safeIndex}-${String(isPaused)}`}
+                          aria-hidden="true"
+                          initial={{ scaleX: isPaused || prefersReducedMotion ? 0.5 : 0 }}
+                          animate={{ scaleX: isPaused || prefersReducedMotion ? 0.5 : 1 }}
+                          transition={
+                            isPaused || prefersReducedMotion
+                              ? { duration: 0.2 }
+                              : { duration: 3.5, ease: "linear" }
+                          }
+                          style={{ transformOrigin: "left" }}
+                          className="absolute bottom-0 inset-x-0 h-1 bg-volt rounded-full"
+                        />
+                      </>
+                    ) : null}
+                  </button>
                 );
               })}
             </div>
 
-            <span className="inline-flex items-center gap-1.5 font-caption text-caption text-slate">
-              <MoveHorizontal size={14} strokeWidth={1.75} aria-hidden="true" />
-              <span>Drag or use arrows</span>
+            {/* Mobile Compact Dot Progress Bar */}
+            <div className="flex sm:hidden items-center justify-between w-full pt-1">
+              <div className="flex items-center gap-1.5">
+                {stackItems.map((item, idx) => {
+                  const isActive = idx === safeIndex;
+                  return (
+                    <button
+                      key={item._id}
+                      type="button"
+                      aria-label={`Go to featured asset ${idx + 1}`}
+                      onClick={() => {
+                        dragX.set(0);
+                        setActiveIndex(idx);
+                      }}
+                      className={`h-2 rounded-full transition-all duration-micro cursor-pointer ${
+                        isActive
+                          ? "w-7 bg-midnight relative overflow-hidden"
+                          : "w-2 bg-fog"
+                      }`}
+                    >
+                      {isActive ? (
+                        <span className="absolute inset-y-0 left-0 w-1/2 bg-volt rounded-full" />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="font-caption text-caption text-slate">Swipe</span>
+            </div>
+
+            <span className="hidden lg:inline-flex items-center gap-1.5 font-caption text-caption text-slate">
+              <MoveHorizontal
+                size={15}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>Drag, click sides, or use arrows</span>
             </span>
           </div>
         ) : null}
